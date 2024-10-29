@@ -783,7 +783,7 @@ exports.upload_document = async (req, res) => {
           // req.body.psdocnme,
           req.body.psdocnme,
           req.user.psusrunm,
-          "10"
+          "3"
         );
       } catch (err) {
         await t.rollback();
@@ -956,7 +956,7 @@ exports.update_document = async (req, res) => {
                   // req.body.psdocnme,
                   req.body.psdocnme,
                   req.user.psusurnm,
-                  "10"
+                  "3"
                 );
               } catch (err) {
                 await t.rollback();
