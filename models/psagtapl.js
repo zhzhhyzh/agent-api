@@ -19,7 +19,7 @@ module.exports = (sequelize, Sequelize) => {
       },
       psaplidt: {
         type: Sequelize.STRING(10),
-        allowNull: false,
+        // allowNull: false,
         // Applicant ID Type
       },
       psapldat: {

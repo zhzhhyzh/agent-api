@@ -329,46 +329,46 @@ exports.create = async (req, res) => {
       "APPLSUB",
       "EML"
     );
-    if (notipf) {
-      let member = await psmbrprf.findOne({
-        where: { psmbruid: req.body.psmbruid },
-        raw: true,
-      });
+    // if (notipf) {
+    //   let member = await psmbrprf.findOne({
+    //     where: { psmbruid: req.body.psmbruid },
+    //     raw: true,
+    //   });
 
-      if (member) {
-        let receivers = await common.formatReceiver([member.psmbreml], "EML");
-        let members_with_lang =
-          receivers &&
-          receivers.members_lang &&
-          receivers.members_lang.length > 0
-            ? receivers.members_lang
-            : receivers.not_found;
+    //   if (member) {
+    //     let receivers = await common.formatReceiver([member.psmbreml], "EML");
+    //     let members_with_lang =
+    //       receivers &&
+    //       receivers.members_lang &&
+    //       receivers.members_lang.length > 0
+    //         ? receivers.members_lang
+    //         : receivers.not_found;
 
-        if (members_with_lang.length > 0) {
-          let toSend = await common.formatEmailRecvContent(
-            members_with_lang,
-            notipf,
-            {
-              psaplsal: application.application.psaplsal,
-              psaplnme: application.application.psaplnme,
-              psaplref: application.application.psaplref,
-              // psapltyp: application.application.psapltyp,
-              psapldat: await common.formatDateTime(
-                application.application.psapldat,
-                "12"
-              ),
-            }
-          );
+    //     if (members_with_lang.length > 0) {
+    //       let toSend = await common.formatEmailRecvContent(
+    //         members_with_lang,
+    //         notipf,
+    //         {
+    //           psaplsal: application.application.psaplsal,
+    //           psaplnme: application.application.psaplnme,
+    //           psaplref: application.application.psaplref,
+    //           // psapltyp: application.application.psapltyp,
+    //           psapldat: await common.formatDateTime(
+    //             application.application.psapldat,
+    //             "12"
+    //           ),
+    //         }
+    //       );
 
-          await notification_common
-            .bulkSendEmail(toSend, "ADH", "SYS", "ALI", notipf.psnotcde)
-            .catch((err) => {
-              console.log("Send Email Error", err);
-            });
-          // return returnSuccessMessage(req, 200, "EMAILSENT", res);
-        }
-      }
-    }
+    //       await notification_common
+    //         .bulkSendEmail(toSend, "ADH", "SYS", "ALI", notipf.psnotcde)
+    //         .catch((err) => {
+    //           console.log("Send Email Error", err);
+    //         });
+    //       // return returnSuccessMessage(req, 200, "EMAILSENT", res);
+    //     }
+    //   }
+    // }
 
     let gencode = await common.retrieveSpecificGenCodes(req, "APRV", "PEN");
     let description = gencode.prgedesc ? gencode.prgedesc : "";
