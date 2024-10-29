@@ -1,0 +1,95 @@
+const Validator = require("validator");
+const isEmpty = require("./is-empty");
+const _ = require("lodash");
+
+module.exports = function validatePsprdcom(data, type) {
+    let errors = {};
+    data.psprdcde = !isEmpty(data.psprdcde) ? data.psprdcde : "";
+    data.pscomstp = !isEmpty(data.pscomstp) ? data.pscomstp : "N";
+    data.pscomdsg = !isEmpty(data.pscomdsg) ? data.pscomdsg : "";
+    data.pscomfyr = !isEmpty(data.pscomfyr) ? data.pscomfyr : 0;
+    data.pscomsyr = !isEmpty(data.pscomsyr) ? data.pscomsyr : 0;
+    data.pscomtyp = !isEmpty(data.pscomtyp) ? data.pscomtyp : 0;
+    data.pscomorc = !isEmpty(data.pscomorc) ? data.pscomorc : 0;
+    data.pscomefd = !isEmpty(data.pscomefd) ? data.pscomefd : new Date();
+    data.pscomsts = !isEmpty(data.pscomsts) ? data.pscomsts : "Y";
+    // data.pscomstd = !isEmpty(data.pscomstd) ? data.pscomstd : new Date();
+
+    if (Validator.isEmpty(data.psprdcde)) {
+        errors.psprdcde = "FIELDISREQUIRED";
+    } else {
+        if (data.psprdcde.length > 10) errors.psprdcde = "INVALIDVALUELENGTH&10";
+    }
+
+    if (Validator.isEmpty(data.pscomstp)) {
+        errors.pscomstp = "FIELDISREQUIRED";
+    } else {
+        if (data.pscomstp.length > 10) errors.pscomstp = "INVALIDVALUELENGTH&10";
+    }
+
+    if (Validator.isEmpty(data.pscomdsg)) {
+        errors.pscomdsg = "FIELDISREQUIRED";
+    } else {
+        if (data.pscomdsg.length > 10) errors.pscomdsg = "INVALIDVALUELENGTH&10";
+    }
+
+    if (!Validator.isEmpty("" + data.pscomfyr) && isNaN(parseInt(data.pscomfyr)))
+        errors.pscomfyr = "INVALIDDATAVALUE";
+    else if (data.pscomfyr <= 0) errors.pscomfyr = "Amount must be grater than 0";
+
+    if (!Validator.isEmpty("" + data.pscomsyr) && isNaN(parseInt(data.pscomsyr)))
+        errors.pscomsyr = "INVALIDDATAVALUE";
+
+    if (!Validator.isEmpty("" + data.pscomtyr) && isNaN(parseInt(data.pscomtyr)))
+        errors.pscomtyr = "INVALIDDATAVALUE";
+
+    if (!Validator.isEmpty("" + data.pscomorc) && isNaN(parseInt(data.pscomorc)))
+        errors.pscomorc = "INVALIDDATAVALUE";
+
+    if (Validator.isEmpty(data.pscomsts)) {
+        errors.pscomsts = "FIELDISREQUIRED";
+    } else {
+        if (data.pscomsts.length > 10) errors.pscomsts = "INVALIDVALUELENGTH&10";
+    }
+
+    if (!Validator.isEmpty('' + data.pscomefd)) {
+        // Validate it is a valid date
+        let newDate = new Date(data.pscomefd);
+        if (!(newDate instanceof Date) || isNaN(newDate)) {
+            errors.pscomefd = 'INVALIDDATAVALUE';
+        }
+
+        // else {
+        //     // Validate it is not a future date
+        //     let currentDate = new Date();
+        //     if (newDate > currentDate) {
+        //       errors.pscomefd = 'FUTUREDATE';
+        //     }
+        //   }
+    } else {
+        if (type == 'C') errors.pscomefd = "FIELDISREQUIRED";
+    }
+
+    // if (!Validator.isEmpty('' + data.pscomstd)) {
+    //     // Validate it is a valid date
+    //     let newDate = new Date(data.pscomstd);
+    //     if (!(newDate instanceof Date) || isNaN(newDate)) {
+    //         errors.pscomstd = 'INVALIDDATAVALUE';
+    //     }
+
+    //     // else {
+    //     //     // Validate it is not a future date
+    //     //     let currentDate = new Date();
+    //     //     if (newDate > currentDate) {
+    //     //       errors.pscomstd = 'FUTUREDATE';
+    //     //     }
+    //     //   }
+    // } else {
+    //     if (type == 'C') errors.pscomstd = "FIELDISREQUIRED";
+    // }
+
+    return {
+        errors,
+        isValid: isEmpty(errors),
+    };
+};
