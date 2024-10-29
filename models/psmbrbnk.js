@@ -47,11 +47,11 @@ module.exports = (sequelize, Sequelize) => {
         defaultValue: "Y",
         // Default Bank Account Indicator (General Code - YESORNO)
       },
-      psspophn: {
-        type: Sequelize.STRING(255),
-        allowNull: false,
-        // Spouse Phone Number
-      },
+      // psspophn: {
+      //   type: Sequelize.STRING(255),
+      //   allowNull: false,
+      //   // Spouse Phone Number
+      // },
       crtuser: {
         type: Sequelize.STRING(255),
         // Created User
