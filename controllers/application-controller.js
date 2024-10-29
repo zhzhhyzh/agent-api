@@ -240,7 +240,7 @@ exports.findOne = async (req, res) => {
             obj.psadradsh = "";
           }
 
-          if(obj.psaplsts==="PEN"||obj.psaplsts==="PPY"){
+          if(obj.psaplsts==="PPY"){
             obj.userType = "AGT"
           }else{
             obj.userType = "ADM"
