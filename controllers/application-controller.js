@@ -4,19 +4,17 @@ const _ = require("lodash");
 const fs = require("fs");
 // Table File
 const psagtapl = db.psagtapl;
-const psmbrspo = db.psmbrspo;
 const psmbradr = db.psmbradr;
-const psmbrcom = db.psmbrcom;
-const psmbrfap = db.psmbrfap;
 const psapldoc = db.psapldoc;
 const prgencde = db.prgencde;
-const psaplckl = db.psaplckl;
 const psmbrprf = db.psmbrprf;
+const psusrprf = db.psusrprf;
 const pstiepar = db.pstiepar;
 const psfappar = db.psfappar;
 const psnotipf = db.psnotipf;
 const pstrcpar = db.pstrcpar;
 const psodrmas = db.psodrmas;
+const psmbrbnk = db.psmbrbnk;
 
 // Common Function
 const Op = db.Sequelize.Op;
@@ -29,15 +27,13 @@ const applicationCommon = require("../common/application_common");
 const generalConfig = require("../constant/generalConfig");
 const general = require("../common/general");
 const notification_common = require("../common/notification_common");
-const file_common = require("../common/file_common");
-const order_common = require("../common/order_common");
-const member_common = require("../common/member_common");
-const wallet_common = require("../common/wallet_common");
+// const file_common = require("../common/file_common");
+// const order_common = require("../common/order_common");
+// const member_common = require("../common/member_common");
+// const wallet_common = require("../common/wallet_common");
 
 // Input Validation
 const validateApplicationInput = require("../validation/application-validation");
-const validatePsmbrfapInput = require("../validation/psmbrfap-validation");
-const { default: psmbrbnk } = require("../models/psmbrbnk");
 const { errors } = require("puppeteer");
 
 exports.list = async (req, res) => {
@@ -105,156 +101,157 @@ exports.list = async (req, res) => {
       [Op.and]: [{ [Op.gte]: start }, { [Op.lte]: end }],
     };
   }
-  const { count, rows } = await psagtapl.findAndCountAll({
-    limit: parseInt(limit),
-    offset: from,
-    where: option,
-    raw: true,
-  });
+  try {
+    const { count, rows } = await psagtapl.findAndCountAll({
+      limit: parseInt(limit),
+      offset: from,
+      where: option,
+      raw: true,
+    });
 
-  let newRows = [];
-  for (var i = 0; i < rows.length; i++) {
-    let obj = rows[i];
-    let tier = await pstiepar.findOne({ where: { pstiecde: obj.psapltyp } });
-    if (tier) obj.psapltypdsc = tier.pstiedsc;
-    else obj.psapltypdsc = "";
+    let newRows = [];
+    for (var i = 0; i < rows.length; i++) {
+      let obj = rows[i];
+      // let tier = await pstiepar.findOne({ where: { pstiecde: obj.psapltyp } });
+      // if (tier) obj.psapltypdsc = tier.pstiedsc;
+      // else obj.psapltypdsc = "";
 
-    if (!_.isEmpty(obj.crtuser)) {
-      obj.crtuser = await member_common.get_display_name(obj.crtuser);
+      if (!_.isEmpty(obj.crtuser)) {
+        obj.crtuser = await get_display_name(obj.crtuser);
+      }
+      if (!_.isEmpty(obj.psaplidt)) {
+        let gencode = await common.retrieveSpecificGenCodes(
+          req,
+          "IDTYPE",
+          obj.psaplidt
+        );
+        obj.psaplidtdsc = gencode.prgedesc ? gencode.prgedesc : "";
+      }
+      if (!_.isEmpty(obj.psaplsts)) {
+        let gencode = await common.retrieveSpecificGenCodes(
+          req,
+          "APRV",
+          obj.psaplsts
+        );
+        obj.psaplstsdsc = gencode.prgedesc ? gencode.prgedesc : "";
+      }
+      if (!_.isEmpty(obj.psaplsps)) {
+        let gencode = await common.retrieveSpecificGenCodes(
+          req,
+          "YESORNO",
+          obj.psaplsps
+        );
+        obj.psaplspsdsc = gencode.prgedesc ? gencode.prgedesc : "";
+      }
+      if (!_.isEmpty(obj.psaplcom)) {
+        let gencode = await common.retrieveSpecificGenCodes(
+          req,
+          "YESORNO",
+          obj.psaplcom
+        );
+        obj.psaplcomdsc = gencode.prgedesc ? gencode.prgedesc : "";
+      }
+      newRows.push(obj);
     }
-    if (!_.isEmpty(obj.psaplidt)) {
-      let gencode = await common.retrieveSpecificGenCodes(
-        req,
-        "IDTYPE",
-        obj.psaplidt
+
+    // let add = await common.checkAction(req.user, 'prapl', 'add');
+    // let edit = await common.checkAction(req.user, 'prapl', 'edit');
+    // let del = await common.checkAction(req.user, 'prapl', 'delete');
+
+    if (count > 0)
+      return returnSuccess(
+        200,
+        {
+          total: count,
+          data: newRows,
+          extra: { file: "psagtapl", key: ["psaplref"] },
+        },
+        res
       );
-      obj.psaplidtdsc = gencode.prgedesc ? gencode.prgedesc : "";
-    }
-    if (!_.isEmpty(obj.psaplsts)) {
-      let gencode = await common.retrieveSpecificGenCodes(
-        req,
-        "APRV",
-        obj.psaplsts
+    else
+      return returnSuccess(
+        200,
+        { total: 0, data: [], extra: { file: "psagtapl", key: ["psaplref"] } },
+        res
       );
-      obj.psaplstsdsc = gencode.prgedesc ? gencode.prgedesc : "";
-    }
-    if (!_.isEmpty(obj.psaplsps)) {
-      let gencode = await common.retrieveSpecificGenCodes(
-        req,
-        "YESORNO",
-        obj.psaplsps
-      );
-      obj.psaplspsdsc = gencode.prgedesc ? gencode.prgedesc : "";
-    }
-    if (!_.isEmpty(obj.psaplcom)) {
-      let gencode = await common.retrieveSpecificGenCodes(
-        req,
-        "YESORNO",
-        obj.psaplcom
-      );
-      obj.psaplcomdsc = gencode.prgedesc ? gencode.prgedesc : "";
-    }
-    newRows.push(obj);
+  } catch (err) {
+    console.log(err);
   }
-
-  // let add = await common.checkAction(req.user, 'prapl', 'add');
-  // let edit = await common.checkAction(req.user, 'prapl', 'edit');
-  // let del = await common.checkAction(req.user, 'prapl', 'delete');
-
-  if (count > 0)
-    return returnSuccess(
-      200,
-      {
-        total: count,
-        data: newRows,
-        extra: { file: "psagtapl", key: ["psaplref"] },
-      },
-      res
-    );
-  else
-    return returnSuccess(
-      200,
-      { total: 0, data: [], extra: { file: "psagtapl", key: ["psaplref"] } },
-      res
-    );
 };
 
 exports.findOne = async (req, res) => {
   let id = req.query.id;
   let tab = req.query.tab;
-  if (!id ) return returnError(req, 500, "RECORDIDISREQUIRED", res);
+  if (!id) return returnError(req, 500, "RECORDIDISREQUIRED", res);
   else {
-      await psagtapl
-        .findOne({
-          where: {
-            psaplref: id,
-          },
-          raw: true,
-        })
-        .then(async (obj) => {
-          if (obj) {
-            if (!_.isEmpty(obj.psaplidt)) {
-              let gencode = await common.retrieveSpecificGenCodes(
-                req,
-                "IDTYPE",
-                obj.psaplidt
-              );
-              obj.psaplidtdsc = gencode.prgedesc ? gencode.prgedesc : "";
-            }
-            if (!_.isEmpty(obj.psaplsts)) {
-              let gencode = await common.retrieveSpecificGenCodes(
-                req,
-                "APRV",
-                obj.psaplsts
-              );
-              obj.psaplstsdsc = gencode.prgedesc ? gencode.prgedesc : "";
-            }
-        
-
-            let psmbrbnkobj = await psmbrbnk.findOne({
-              where: { psaplref: id },
-              raw: true,
-            });
-
-            let psmbradrobj = await psmbradr.findOne({
-              where: { psaplref: id, psadrtyp: "REG" },
-              raw: true,
-            });
-            let psmbradrh = await psmbradr.findOne({
-              where: { psaplref: id, psadrtyp: "HOME" },
-              raw: true,
-            });
-            if (psmbradrh) {
-              obj.psadrad1h = psmbradrh.psadrad1;
-              obj.psadrad2h = psmbradrh.psadrad2;
-              obj.psadrad3h = psmbradrh.psadrad3;
-              obj.psadrad4h = psmbradrh.psadrad4;
-              obj.psadradph = psmbradrh.psadradp;
-              obj.psadradch = psmbradrh.psadradc;
-              obj.psadradsh = psmbradrh.psadrads;
-            } else {
-              obj.psadrad1h = "";
-              obj.psadrad2h = "";
-              obj.psadrad3h = "";
-              obj.psadrad4h = "";
-              obj.psadradph = "";
-              obj.psadradch = "";
-              obj.psadradsh = "";
-            }
-
-
-            return returnSuccess(
-              200,
-              { ...obj, ...psmbrbnkobj, ...psmbradrobj, },
-              res
+    await psagtapl
+      .findOne({
+        where: {
+          psaplref: id,
+        },
+        raw: true,
+      })
+      .then(async (obj) => {
+        if (obj) {
+          if (!_.isEmpty(obj.psaplidt)) {
+            let gencode = await common.retrieveSpecificGenCodes(
+              req,
+              "IDTYPE",
+              obj.psaplidt
             );
-          } else return returnError(req, 500, "NORECORDFOUND", res);
-        })
-        .catch((err) => {
-          console.log(err);
-          return returnError(req, 500, "UNEXPECTEDERROR", res);
-        });
-    
+            obj.psaplidtdsc = gencode.prgedesc ? gencode.prgedesc : "";
+          }
+          if (!_.isEmpty(obj.psaplsts)) {
+            let gencode = await common.retrieveSpecificGenCodes(
+              req,
+              "APRV",
+              obj.psaplsts
+            );
+            obj.psaplstsdsc = gencode.prgedesc ? gencode.prgedesc : "";
+          }
+
+          let psmbrbnkobj = await psmbrbnk.findOne({
+            where: { psaplref: id },
+            raw: true,
+          });
+
+          let psmbradrobj = await psmbradr.findOne({
+            where: { psaplref: id, psadrtyp: "REG" },
+            raw: true,
+          });
+          let psmbradrh = await psmbradr.findOne({
+            where: { psaplref: id, psadrtyp: "HOME" },
+            raw: true,
+          });
+          if (psmbradrh) {
+            obj.psadrad1h = psmbradrh.psadrad1;
+            obj.psadrad2h = psmbradrh.psadrad2;
+            obj.psadrad3h = psmbradrh.psadrad3;
+            obj.psadrad4h = psmbradrh.psadrad4;
+            obj.psadradph = psmbradrh.psadradp;
+            obj.psadradch = psmbradrh.psadradc;
+            obj.psadradsh = psmbradrh.psadrads;
+          } else {
+            obj.psadrad1h = "";
+            obj.psadrad2h = "";
+            obj.psadrad3h = "";
+            obj.psadrad4h = "";
+            obj.psadradph = "";
+            obj.psadradch = "";
+            obj.psadradsh = "";
+          }
+
+          return returnSuccess(
+            200,
+            { ...obj, ...psmbrbnkobj, ...psmbradrobj },
+            res
+          );
+        } else return returnError(req, 500, "NORECORDFOUND", res);
+      })
+      .catch((err) => {
+        console.log(err);
+        return returnError(req, 500, "UNEXPECTEDERROR", res);
+      });
   }
 };
 
@@ -262,7 +259,7 @@ exports.create = async (req, res) => {
   //Validation
   const { errors, isValid } = validateApplicationInput(req.body, "A");
   if (!isValid) return returnError(req, 400, errors, res);
-
+  console.log("RNANNN");
   const t = await connection.sequelize.transaction();
 
   let application = await create_application_information(req, t).catch(
@@ -333,36 +330,48 @@ exports.create = async (req, res) => {
       "EML"
     );
     if (notipf) {
-      let receivers = await common.formatReceiver([member.psmbreml], "EML");
-      let members_with_lang =
-        receivers && receivers.members_lang && receivers.members_lang.length > 0
-          ? receivers.members_lang
-          : receivers.not_found;
+      let member = await psmbrprf.findOne({
+        where: { psmbruid: req.body.psmbruid },
+        raw: true,
+      });
 
-      if (members_with_lang.length > 0) {
-        let toSend = await common.formatEmailRecvContent(
-          members_with_lang,
-          notipf,
-          {
-            psaplsal: application.application.psaplsal,
-            psaplnme: application.application.psaplnme,
-            psaplref: application.application.psaplref,
-            psapltyp: application.application.psapltyp,
-            psapldat: await common.formatDateTime(
-              application.application.psapldat,
-              "12"
-            ),
-          }
-        );
+      if (member) {
+        let receivers = await common.formatReceiver([member.psmbreml], "EML");
+        let members_with_lang =
+          receivers &&
+          receivers.members_lang &&
+          receivers.members_lang.length > 0
+            ? receivers.members_lang
+            : receivers.not_found;
 
-        await notification_common
-          .bulkSendEmail(toSend, "ADH", "SYS", "ALI", notipf.psnotcde)
-          .catch((err) => {
-            console.log("Send Email Error", err);
-          });
-        // return returnSuccessMessage(req, 200, "EMAILSENT", res);
+        if (members_with_lang.length > 0) {
+          let toSend = await common.formatEmailRecvContent(
+            members_with_lang,
+            notipf,
+            {
+              psaplsal: application.application.psaplsal,
+              psaplnme: application.application.psaplnme,
+              psaplref: application.application.psaplref,
+              psapltyp: application.application.psapltyp,
+              psapldat: await common.formatDateTime(
+                application.application.psapldat,
+                "12"
+              ),
+            }
+          );
+
+          await notification_common
+            .bulkSendEmail(toSend, "ADH", "SYS", "ALI", notipf.psnotcde)
+            .catch((err) => {
+              console.log("Send Email Error", err);
+            });
+          // return returnSuccessMessage(req, 200, "EMAILSENT", res);
+        }
       }
     }
+
+    let gencode = await common.retrieveSpecificGenCodes(req, "APRV", "PEN");
+    let description = gencode.prgedesc ? gencode.prgedesc : "";
 
     return returnSuccess(
       200,
@@ -428,7 +437,7 @@ exports.update = async (req, res) => {
       application.application.oldData.psaplref +
         application.address.oldData.psadrtyp,
       "A",
-      member.psmbruid,
+      req.user.psusrunm,
       "Member Address Information" // Actually Useless
     );
     // Write Maintenance Log -- Address
@@ -452,79 +461,110 @@ exports.update = async (req, res) => {
       req.user.psusrunm,
       "Member Bank Information" // Actually Useless
     );
+    try {
+      // Send Email & Push Notification
+      let notipf = await notification_common.getTemplateInformation(
+        "APPLSUB",
+        "EML"
+      );
+      if (notipf) {
+        let member = await psmbrprf.findOne({
+          where: { psmbruid: req.body.psmbruid },
+          raw: true,
+        });
+        if (member) {
+          let receivers = await common.formatReceiver([member.psmbreml], "EML");
+          let members_with_lang =
+            receivers &&
+            receivers.members_lang &&
+            receivers.members_lang.length > 0
+              ? receivers.members_lang
+              : receivers.not_found;
 
-    // Send Email & Push Notification
-    let notipf = await notification_common.getTemplateInformation(
-      "APPLSUB",
-      "EML"
-    );
-    if (notipf) {
-      let receivers = await common.formatReceiver([member.psmbreml], "EML");
-      let members_with_lang =
-        receivers && receivers.members_lang && receivers.members_lang.length > 0
-          ? receivers.members_lang
-          : receivers.not_found;
+          if (members_with_lang.length > 0) {
+            let toSend = await common.formatEmailRecvContent(
+              members_with_lang,
+              notipf,
+              {
+                psaplsal: application.application.psaplsal,
+                psaplnme: application.application.psaplnme,
+                psaplref: application.application.psaplref,
+                psapltyp: application.application.psapltyp,
+                psapldat: await common.formatDateTime(
+                  application.application.psapldat,
+                  "12"
+                ),
+              }
+            );
 
-      if (members_with_lang.length > 0) {
-        let toSend = await common.formatEmailRecvContent(
-          members_with_lang,
-          notipf,
-          {
-            psaplsal: application.application.psaplsal,
-            psaplnme: application.application.psaplnme,
-            psaplref: application.application.psaplref,
-            psapltyp: application.application.psapltyp,
-            psapldat: await common.formatDateTime(
-              application.application.psapldat,
-              "12"
-            ),
+            await notification_common
+              .bulkSendEmail(toSend, "ADH", "SYS", "ALI", notipf.psnotcde)
+              .catch((err) => {
+                console.log("Send Email Error", err);
+              });
+            // return returnSuccessMessage(req, 200, "EMAILSENT", res);
           }
-        );
-
-        await notification_common
-          .bulkSendEmail(toSend, "ADH", "SYS", "ALI", notipf.psnotcde)
-          .catch((err) => {
-            console.log("Send Email Error", err);
-          });
-        // return returnSuccessMessage(req, 200, "EMAILSENT", res);
+        }
       }
-    }
 
-    return returnSuccess(
-      200,
-      {
-        application_number: application.application.psaplref,
-        application_date: await common.formatDate(
-          application.application.psapldat,
-          "-"
-        ),
-        application_status: description,
-      },
-      res
-    );
+      let gencode = await common.retrieveSpecificGenCodes(
+        req,
+        "APRV",
+        application.application.oldData.psaplsts
+      );
+      let description = gencode.prgedesc ? gencode.prgedesc : "";
+
+      return returnSuccess(
+        200,
+        {
+          application_number: application.application.newData.psaplref,
+          application_date: await common.formatDate(
+            application.application.newData.psapldat,
+            "-"
+          ),
+          application_status: description,
+        },
+        res
+      );
+    } catch (err) {
+      console.log(err);
+    }
   }
 };
 exports.approval = async (req, res) => {
   //Validation
-  const isValid = true
-  if(!req.body.psaplsts) errors.psaplsts = "FIELDISREQUIRED"
-  if (!isValid) return returnError(req, 400, errors, res);
-// Retrieve existing application data
-const existingApplication = await psagtapl.findOne({where:{psaplref:applicationId},raw:true});
-if (!existingApplication) return returnError(req,500,"NORECORDFOUND",res);
+  try {
+    let isValid = true;
+    let errors = {};
+    if (!req.body.id) return returnError(req, 500, "RECORDIDISREQUIRED", res);
+    if (!req.body.psaplsts) {
+      isValid = false;
+      errors.psaplsts = "FIELDISREQUIRED";
+    }
+    if (!isValid) return returnError(req, 400, errors, res);
+    // Retrieve existing application data
+    const existingApplication = await psagtapl.findOne({
+      where: { psaplref: req.body.id },
+      raw: true,
+    });
+    if (!existingApplication)
+      return returnError(req, 500, "NORECORDFOUND", res);
 
-// Update Application Information
-let updatedApp = await psagtapl.update(
-  {
+    // Update Application Information
+    await psagtapl.update(
+      {
+        psaplsts: req.body.psaplsts || existingApplication.psaplsts, // Application Status
+        psaplstd: new Date(), // Application Status Date
+        psaplapv: req.user.psusrunm, // Application Approver
+        psaplrmk: req.body.psaplrmk, // Application Approver Remarks
 
-    psaplsts: req.body.psaplsts || existingApplication.psaplsts, // Application Status
-    psaplstd: new Date(), // Application Status Date
-    psaplapv: req.user.psusrunm, // Application Approver
-    psaplrmk: req.body.psaplrmk || existingApplication.psaplrmk, // Application Approver Remarks
-  
-    mntuser: req.user.psusrunm, // Maintained User
-  },
-);
+        mntuser: req.user.psusrunm, // Maintained User
+      },
+      { where: { psaplref: req.body.id } }
+    );
+    let updatedApp = await psagtapl.findOne({
+      where: { psaplref: req.body.id },
+    });
 
     // Write Maintenance Log -- Application
     common.writeMntLog(
@@ -537,259 +577,178 @@ let updatedApp = await psagtapl.update(
       "Membership Application" // Actually Useless
     );
 
-   
     // Send Email & Push Notification
     let notipf = await notification_common.getTemplateInformation(
-      req.body.psaplsts==="APV"?"APPLAPV":"APPLREJ",
+      req.body.psaplsts === "APV" ? "APLAPV" : "APLREJ",
       "EML"
     );
     if (notipf) {
-      let receivers = await common.formatReceiver([member.psmbreml], "EML");
-      let members_with_lang =
-        receivers && receivers.members_lang && receivers.members_lang.length > 0
-          ? receivers.members_lang
-          : receivers.not_found;
+      let member = await psmbrprf.findOne({
+        where: { psmbruid: req.body.psmbruid },
+        raw: true,
+      });
+      if (member) {
+        let receivers = await common.formatReceiver([member.psmbreml], "EML");
+        let members_with_lang =
+          receivers &&
+          receivers.members_lang &&
+          receivers.members_lang.length > 0
+            ? receivers.members_lang
+            : receivers.not_found;
 
-      if (members_with_lang.length > 0) {
-        let toSend = await common.formatEmailRecvContent(
-          members_with_lang,
-          notipf,
-          {
-            psaplsal: application.application.psaplsal,
-            psaplnme: application.application.psaplnme,
-            psaplref: application.application.psaplref,
-            psapltyp: application.application.psapltyp,
-            psapldat: await common.formatDateTime(
-              application.application.psapldat,
-              "12"
-            ),
-          }
-        );
+        if (members_with_lang.length > 0) {
+          let toSend = await common.formatEmailRecvContent(
+            members_with_lang,
+            notipf,
+            {
+              psaplsal: application.application.psaplsal,
+              psaplnme: application.application.psaplnme,
+              psaplref: application.application.psaplref,
+              psapltyp: application.application.psapltyp,
+              psapldat: await common.formatDateTime(
+                application.application.psapldat,
+                "12"
+              ),
+            }
+          );
 
-        await notification_common
-          .bulkSendEmail(toSend, "ADH", "SYS", "ALI", notipf.psnotcde)
-          .catch((err) => {
-            console.log("Send Email Error", err);
-          });
-        // return returnSuccessMessage(req, 200, "EMAILSENT", res);
+          await notification_common
+            .bulkSendEmail(toSend, "ADH", "SYS", "ALI", notipf.psnotcde)
+            .catch((err) => {
+              console.log("Send Email Error", err);
+            });
+          // return returnSuccessMessage(req, 200, "EMAILSENT", res);
+        }
       }
     }
 
-    return returnSuccess(
-      200,
-      "RECORDUPDATED",
-      res
-    );
-  
+    return returnSuccess(200, "RECORDUPDATED", res);
+  } catch (err) {
+    console.log(err);
+  }
 };
 
-exports.delete = (req, res) => {
+exports.delete = async (req, res) => {
   const id = req.body.id;
   if (!id) return returnError(req, 500, "RECORDIDISREQUIRED", res);
-  psagtapl
-    .findOne({
-      where: {
-        psaplref: id,
-      },
-      raw: true,
-    })
-    .then((apl) => {
-      if (apl) {
-        psagtapl
-          .destroy({
-            where: { id: apl.id },
-          })
-          .then(() => {
-            psmbrbnk
-              .findOne({
-                where: {
-                  psaplref: id,
-                },
-                raw: true,
-              })
-              .then((spo) => {
-                // if (spo) {
-                psmbrbnk
-                  .destroy({
-                    where: { psaplref: apl.psaplref },
-                  })
-                  .then(() => {
-                    psmbradr
-                      .findAll({
-                        where: {
-                          psaplref: id,
-                        },
-                        raw: true,
-                      })
-                      .then((adr) => {
-                        // if (adr) {
-                        psmbradr
-                          .destroy({
-                            where: { id: adr.map((item) => item.id) },
-                          })
 
-                          .then(() => {
-                            psapldoc
-                              .findAll({
-                                where: {
-                                  psaplref: id,
-                                },
-                                raw: true,
-                              })
-                              .then((docs) => {
-                                // if (fap.length>0) {
-                                psapldoc
-                                  .destroy({
-                                    where: {
-                                      id: docs.map((item) => item.id),
-                                    },
-                                  })
+  const transaction = await db.sequelize.transaction(); // Start a new transaction
 
-                                  .then(() => {
-                                    common.writeMntLog(
-                                      "psagtapl",
-                                      null,
-                                      null,
-                                      apl.psaplref || "",
-                                      "D",
-                                      req.user.psusrunm
-                                    );
+  try {
+    const apl = await findApplication(id, transaction);
+    if (!apl) {
+      await transaction.rollback(); // Roll back transaction if application is not found
+      return returnError(req, 500, "NORECORDFOUND", res);
+    }
 
-                                    if (spo) {
-                                      common.writeMntLog(
-                                        "psmbrbnk",
-                                        null,
-                                        null,
-                                        spo.psaplref || "",
-                                        "D",
-                                        req.user.psusrunm
-                                      );
-                                    }
+    await deleteApplication(apl, transaction);
+    const spo = await findBankDetails(id, transaction);
+    if (spo) await deleteBankDetails(spo, transaction);
 
-                                    for (var i = 0; i < adr.length; i++) {
-                                      common.writeMntLog(
-                                        "psmbradr",
-                                        null,
-                                        null,
-                                        id + "-" + adr[i].psadrtyp,
-                                        "D",
-                                        req.user.psusrunm
-                                      );
-                                    }
+    const adr = await findAddresses(id, transaction);
+    if (adr.length > 0) await deleteAddresses(adr, transaction);
 
-                                    for (var i = 0; i < docs.length; i++) {
-                                      if (
-                                        fs.existsSync(
-                                          generalConfig.applicationDocument +
-                                            docs[i].psdocnme
-                                        )
-                                      )
-                                        fs.unlinkSync(
-                                          generalConfig.applicationDocument +
-                                            docs[i].psdocnme
-                                        );
-                                      common.writeMntLog(
-                                        "psapldoc",
-                                        null,
-                                        null,
-                                        docs[i].psdocfnm || "",
-                                        "D",
-                                        req.user.psusrunm
-                                      );
-                                    }
+    const docs = await findDocuments(id, transaction);
+    if (docs.length > 0) await deleteDocuments(docs, transaction);
 
-                                    return returnSuccessMessage(
-                                      req,
-                                      200,
-                                      "RECORDDELETED",
-                                      res
-                                    );
-                                  })
-                                  .catch((err) => {
-                                    console.log(err);
-                                    return returnError(
-                                      req,
-                                      500,
-                                      "UNEXPECTEDERROR",
-                                      res
-                                    );
-                                  });
-                                // } else
-                                //   return returnError(
-                                //     req,
-                                //     500,
-                                //     "NORECORDFOUND",
-                                //     res
-                                //   );
-                              })
-                              .catch((err) => {
-                                console.log(err);
-                                return returnError(
-                                  req,
-                                  500,
-                                  "UNEXPECTEDERROR",
-                                  res
-                                );
-                              });
-                          })
-                          .catch((err) => {
-                            console.log(err);
-                            return returnError(
-                              req,
-                              500,
-                              "UNEXPECTEDERROR",
-                              res
-                            );
-                          });
-                        // } else
-                        //   return returnError(
-                        //     req,
-                        //     500,
-                        //     "NORECORDFOUND",
-                        //     res
-                        //   );
-                      })
-                      .catch((err) => {
-                        console.log(err);
-                        return returnError(req, 500, "UNEXPECTEDERROR", res);
-                      });
-                  })
-                  .catch((err) => {
-                    console.log(err);
-                    return returnError(req, 500, "UNEXPECTEDERROR", res);
-                  });
-                // } else
-                //   return returnError(
-                //     req,
-                //     500,
-                //     "NORECORDFOUND",
-                //     res
-                //   );
-              })
-              .catch((err) => {
-                console.log(err);
-                return returnError(req, 500, "UNEXPECTEDERROR", res);
-              });
-          })
-          .catch((err) => {
-            console.log(err);
-            return returnError(req, 500, "UNEXPECTEDERROR", res);
-          });
-        // }
-        // else
-        //   return returnError(
-        //     req,
-        //     500,
-        //     "NORECORDFOUND",
-        //     res
-        //   );
-      }
-    })
-    .catch((err) => {
-      console.log(err);
-      return returnError(req, 500, "UNEXPECTEDERROR", res);
-    });
+    await writeLogs(apl, spo, adr, docs, req.user.psusrunm, transaction);
+
+    await transaction.commit(); // Commit the transaction if all operations succeed
+
+    return returnSuccessMessage(req, 200, "RECORDDELETED", res);
+  } catch (err) {
+    await transaction.rollback(); // Roll back the transaction in case of an error
+    console.log(err);
+    return returnError(req, 500, "UNEXPECTEDERROR", res);
+  }
 };
+
+// Helper Functions
+async function findApplication(id, transaction) {
+  return await psagtapl.findOne({
+    where: { psaplref: id },
+    raw: true,
+    transaction,
+  });
+}
+
+async function deleteApplication(apl, transaction) {
+  return await psagtapl.destroy({
+    where: { id: apl.id },
+    transaction,
+  });
+}
+
+async function findBankDetails(id, transaction) {
+  return await psmbrbnk.findOne({
+    where: { psaplref: id },
+    raw: true,
+    transaction,
+  });
+}
+
+async function deleteBankDetails(spo, transaction) {
+  return await psmbrbnk.destroy({
+    where: { psaplref: spo.psaplref },
+    transaction,
+  });
+}
+
+async function findAddresses(id, transaction) {
+  return await psmbradr.findAll({
+    where: { psaplref: id },
+    raw: true,
+    transaction,
+  });
+}
+
+async function deleteAddresses(adr, transaction) {
+  const ids = adr.map((item) => item.id);
+  return await psmbradr.destroy({
+    where: { id: ids },
+    transaction,
+  });
+}
+
+async function findDocuments(id, transaction) {
+  return await psapldoc.findAll({
+    where: { psaplref: id },
+    raw: true,
+    transaction,
+  });
+}
+
+async function deleteDocuments(docs, transaction) {
+  const ids = docs.map((item) => item.id);
+  await psapldoc.destroy({
+    where: { id: ids },
+    transaction,
+  });
+
+  for (const doc of docs) {
+    const filePath = generalConfig.applicationDocument + doc.psdocnme;
+    if (fs.existsSync(filePath)) {
+      fs.unlinkSync(filePath);
+    }
+  }
+}
+
+async function writeLogs(apl, spo, adr, docs, username, transaction) {
+  await common.writeMntLog("psagtapl", null, null, apl.psaplref || "", "D", username, transaction);
+
+  if (spo) {
+    await common.writeMntLog("psmbrbnk", null, null, spo.psaplref || "", "D", username, transaction);
+  }
+
+  for (const address of adr) {
+    await common.writeMntLog("psmbradr", null, null, apl.psaplref + "-" + address.psadrtyp, "D", username, transaction);
+  }
+
+  for (const doc of docs) {
+    await common.writeMntLog("psapldoc", null, null, doc.psdocfnm || "", "D", username, transaction);
+  }
+}
+
 
 exports.upload_document = async (req, res) => {
   if (!req.body.psdocnme)
@@ -1108,7 +1067,7 @@ function create_application_information(req, t) {
           psaplidt: req.body.psaplidt, // Applicant ID Type
           psapldat: new Date(), // Application Date
           psapltyp: req.body.psapltyp, // Application Type
-          psaplsts: req.body.psaplsts || "PEN", // Application Status (default to "PEN")
+          psaplsts: "PEN", // Application Status (default to "PEN")
           psaplstd: new Date(), // Application Status Date
           psaplapv: req.body.psaplapv || null, // Application Approver (if applicable)
           psaplrmk: req.body.psaplrmk || null, // Application Approver Remarks (if applicable)
@@ -1134,13 +1093,13 @@ function create_application_information(req, t) {
     else return reject(false);
 
     // Create Applicant's Address
-    let addr_resp = await create_address(t, psaplref, req).catch((err) => {
+    let addr_resp = await create_address(t, req, psaplref).catch((err) => {
       console.log("Create Applicant Address Error", err);
       return false;
     });
     if (!addr_resp) return resolve({ error: true, errors: "CREATEADDRERROR" });
     // Create Applicant's Address
-    let addr_home_resp = await create_address_home(t, psaplref, req).catch(
+    let addr_home_resp = await create_address_home(t, req, psaplref).catch(
       (err) => {
         console.log("Create Applicant Address Error", err);
         return false;
@@ -1168,36 +1127,33 @@ function create_application_information(req, t) {
   });
 }
 
-function create_address(t, req, psaplref) {
-  return new Promise(async (resolve, reject) => {
-    await psmbradr
-      .create(
-        {
-          psaplref, // Application Reference
-          psmbruid: req.body.psmbruid, // Agent ID
-          pscifuid: req.body.pscifuid, // Customer ID
-          psadrtyp: req.body.psadrtyp, // Address Type
-          psadrad1: req.body.psadrad1, // Address Line 1
-          psadrad2: req.body.psadrad2 || "", // Address Line 2 (optional)
-          psadrad3: req.body.psadrad3 || "", // Address Line 3 (optional)
-          psadrad4: req.body.psadrad4 || "", // Address Line 4 (optional)
-          psadradp: req.body.psadradp, // Address Postal Code
-          psadradc: req.body.psadradc, // Address City
-          psadrads: req.body.psadrads, // Address State
-          crtuser: req.user.psusrunm, // Created User
-          mntuser: req.user.psusrunm, // Maintained User
-        },
+async function create_address(t, req, psaplref) {
+  try {
+    const createdAddress = await psmbradr.create(
+      {
+        psaplref, // Application Reference
+        psmbruid: req.body.psmbruid, // Agent ID
+        pscifuid: req.body.pscifuid, // Customer ID
+        psadrtyp: "REG", // Address Type
+        psadrad1: req.body.psadrad1, // Address Line 1
+        psadrad2: req.body.psadrad2, // Address Line 2 (optional)
+        psadrad3: req.body.psadrad3, // Address Line 3 (optional)
+        psadrad4: req.body.psadrad4, // Address Line 4 (optional)
+        psadradp: req.body.psadradp, // Address Postal Code
+        psadradc: req.body.psadradc, // Address City
+        psadrads: req.body.psadrads, // Address State
+        crtuser: req.user.psusrunm, // Created User
+        mntuser: req.user.psusrunm, // Maintained User
+      },
+      { transaction: t }
+    );
 
-        { transaction: t }
-      )
-      .then((resp) => {
-        let created = resp.get({ plain: true });
-        return resolve(created);
-      })
-      .catch((err) => {
-        return reject(err);
-      });
-  });
+    // Get plain data from createdAddress
+    const created = createdAddress.get({ plain: true });
+    return created;
+  } catch (error) {
+    throw error;
+  }
 }
 
 function create_address_home(t, req, psaplref) {
@@ -1208,7 +1164,7 @@ function create_address_home(t, req, psaplref) {
           psaplref, // Application Reference
           psmbruid: req.body.psmbruid, // Agent ID
           pscifuid: req.body.pscifuid, // Customer ID
-          psadrtyp: req.body.psadrtyph, // Address Type
+          psadrtyp: "HOME", // Address Type
           psadrad1: req.body.psadrad1h, // Address Line 1
           psadrad2: req.body.psadrad2h || "", // Address Line 2 (optional)
           psadrad3: req.body.psadrad3h || "", // Address Line 3 (optional)
@@ -1272,37 +1228,42 @@ function update_application_information(req, t, applicationId) {
   return new Promise(async (resolve, reject) => {
     try {
       // Retrieve existing application data
-      const existingApplication = await psagtapl.findOne({where:{psaplref:applicationId},raw:true});
+      const existingApplication = await psagtapl.findOne({
+        where: { psaplref: applicationId },
+        raw: true,
+      });
       if (!existingApplication) return reject("NORECORDFOUND");
 
       // Update Application Information
-      let updatedApp = await psagtapl.update(
+      await psagtapl.update(
         {
-          psaplnme: req.body.psaplnme || existingApplication.psaplnme, // Applicant Name
-          psaplidn: req.body.psaplidn || existingApplication.psaplidn, // Applicant ID Number
-          psaplidt: req.body.psaplidt || existingApplication.psaplidt, // Applicant ID Type
+          psaplnme: req.body.psaplnme, // Applicant Name
+          psaplidn: req.body.psaplidn, // Applicant ID Number
+          psaplidt: req.body.psaplidt, // Applicant ID Type
           // psapldat: new Date(), // Application Date
-          psapltyp: req.body.psapltyp || existingApplication.psapltyp, // Application Type
-          // psaplsts: req.body.psaplsts || existingApplication.psaplsts, // Application Status
+          psapltyp: req.body.psapltyp, // Application Type
           psaplstd: new Date(), // Application Status Date
-          psaplapv: req.body.psaplapv || existingApplication.psaplapv, // Application Approver
-          psaplrmk: req.body.psaplrmk || existingApplication.psaplrmk, // Application Approver Remarks
-          psaplnnm: req.body.psaplnnm || existingApplication.psaplnnm, // Applicant Nickname
+          psaplapv: req.body.psaplapv, // Application Approver
+          psaplrmk: req.body.psaplrmk, // Application Approver Remarks
+          psaplnnm: req.body.psaplnnm, // Applicant Nickname
           // psaplrcb: req.body.psaplrcb || existingApplication.psaplrcb, // Recruited By
-          psapldob: req.body.psapldob || existingApplication.psapldob, // Date of Birth
-          psaplacd: req.body.psaplacd || existingApplication.psaplacd, // Highest Academic Qualification
-          psaplcop: req.body.psaplcop || existingApplication.psaplcop, // Current Occupation
-          psaplicn: req.body.psaplicn || existingApplication.psaplicn, // Income Tax Number
-          psapleml: req.body.psapleml || existingApplication.psapleml, // Applicant Email Address
-          psaplphn: req.body.psaplphn || existingApplication.psaplphn, // Applicant Phone Number
+          psapldob: req.body.psapldob, // Date of Birth
+          psaplacd: req.body.psaplacd, // Highest Academic Qualification
+          psaplcop: req.body.psaplcop, // Current Occupation
+          psaplicn: req.body.psaplicn, // Income Tax Number
+          psapleml: req.body.psapleml, // Applicant Email Address
+          psaplphn: req.body.psaplphn, // Applicant Phone Number
           crtuser: req.user.psusrunm, // Maintained User (creator remains the same)
           mntuser: req.user.psusrunm, // Maintained User
         },
-        { transaction: t }
+        { where: { psaplref: applicationId }, transaction: t }
       );
-
+      const updatedApp = await psagtapl.findOne({
+        where: { psaplref: applicationId },
+        transaction: t,
+      });
       // Create Address Update Logic
-      let addr_resp = await update_address(t, req, updatedApp.psaplref).catch(
+      let addr_resp = await update_address(t, req, applicationId).catch(
         (err) => {
           console.log("Update Applicant Address Error", err);
           return false;
@@ -1315,7 +1276,7 @@ function update_application_information(req, t, applicationId) {
       let addr_home_resp = await update_address_home(
         t,
         req,
-        updatedApp.psaplref
+        applicationId
       ).catch((err) => {
         console.log("Update Applicant Home Address Error", err);
         return false;
@@ -1356,12 +1317,12 @@ function update_address(t, req, psaplref) {
     try {
       // Retrieve existing address
       const existingAddress = await psmbradr.findOne({
-        where: { psaplref, psadrtyp: req.body.psadrtyp },
+        where: { psaplref, psadrtyp: "REG" },
       });
       if (!existingAddress) return reject("NORECORDFOUND");
 
       // Update Address Information
-      let updatedAddress = await psmbradr.update(
+      await psmbradr.update(
         {
           psadrad1: req.body.psadrad1, // Address Line 1
           psadrad2: req.body.psadrad2, // Address Line 2
@@ -1372,9 +1333,13 @@ function update_address(t, req, psaplref) {
           psadrads: req.body.psadrads, // Address State
           mntuser: req.user.psusrunm, // Maintained User
         },
-        { transaction: t }
+        { where: { psaplref, psadrtyp: "REG" }, transaction: t }
       );
-
+      // Fetch the updated address
+      const updatedAddress = await psmbradr.findOne({
+        where: { psaplref, psadrtyp: "REG" },
+        transaction: t,
+      });
       return resolve({
         oldData: existingAddress,
         newData: updatedAddress.get({ plain: true }),
@@ -1390,12 +1355,12 @@ function update_address_home(t, req, psaplref) {
     try {
       // Retrieve existing home address
       const existingHomeAddress = await psmbradr.findOne({
-        where: { psaplref, psadrtyp: req.body.psadrtyph },
+        where: { psaplref, psadrtyp: "HOME" },
       });
       if (!existingHomeAddress) return reject("NORECORDFOUND");
 
       // Update Home Address Information
-      let updatedHomeAddress = await psmbradr.update(
+      await psmbradr.update(
         {
           psadrad1: req.body.psadrad1h, // Address Line 1
           psadrad2: req.body.psadrad2h, // Address Line 2
@@ -1406,8 +1371,13 @@ function update_address_home(t, req, psaplref) {
           psadrads: req.body.psadradsh, // Address State
           mntuser: req.user.psusrunm, // Maintained User
         },
-        { transaction: t }
+        { where: { psaplref, psadrtyp: "HOME" }, transaction: t }
       );
+
+      let updatedHomeAddress = await psmbradr.findOne({
+        where: { psaplref, psadrtyp: "HOME" },
+        transaction: t,
+      });
       return resolve({
         oldData: existingHomeAddress,
         newData: updatedHomeAddress.get({ plain: true }),
@@ -1428,7 +1398,7 @@ function update_bank_information(t, req, reference) {
       if (!existingBankInfo) return reject("NORECORDFOUND");
 
       // Update Bank Information
-      let updatedBankInfo = await psmbrbnk.update(
+      await psmbrbnk.update(
         {
           psmbruid: req.body.psmbruid, // Agent ID
           pscifuid: req.body.pscifuid, // Customer ID
@@ -1441,8 +1411,14 @@ function update_bank_information(t, req, reference) {
           psspophn: req.body.psspophn, // Spouse Phone Number
           mntuser: req.user.psusrunm, // Maintained User
         },
-        { transaction: t }
+        { where: { psaplref: reference }, transaction: t }
       );
+
+      let updatedBankInfo = await psmbrbnk.findOne({
+        where: { psaplref: reference },
+        transaction: t,
+      });
+      console.log("HEREE", updatedBankInfo);
       return resolve({
         oldData: existingBankInfo,
         newData: updatedBankInfo.get({ plain: true }),
@@ -1450,5 +1426,27 @@ function update_bank_information(t, req, reference) {
     } catch (error) {
       return reject(error);
     }
+  });
+}
+
+function get_display_name(id) {
+  return new Promise(async (resolve, reject) => {
+    let name = "";
+
+    let member = await psmbrprf.findOne({
+      where: { [Op.or]: [{ psmbruid: id }, { psmbreml: id }] },
+      raw: true,
+    });
+    if (member)
+      name = member.psmbrfnm
+        ? member.psmbrfnm
+        : member.psmbrpnm
+        ? member.psmbrpnm
+        : member.psmbrnme;
+    else {
+      let user = await psusrprf.findOne({ where: { psusrunm: id }, raw: true });
+      if (user) name = user.psusrnam;
+    }
+    return resolve(name);
   });
 }

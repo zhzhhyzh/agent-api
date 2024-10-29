@@ -1,6 +1,6 @@
-import { v4 as uuidv4 } from 'uuid'; // For generating UUIDV4 for psbnkref
+const { v4: uuidv4 } = require('uuid');
 
-export default (sequelize, Sequelize) => {
+module.exports = (sequelize, Sequelize) => {
   const psmbrbnk = sequelize.define(
     "psmbrbnk",
     {
