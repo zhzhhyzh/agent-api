@@ -5,7 +5,6 @@ const router = express.Router();
 const authenticateRoute = require('../common/authenticate');
 // -- Load Controller -- //
 const application = require("../controllers/application-controller");
-const app_application = require("../controllers/app-application-controller");
 
 // @route   GET api/application/detail
 // @desc    Find Application
@@ -57,9 +56,9 @@ router.post("/delete_document", authenticateRoute, application.delete_document);
 // @access  Private
 router.post("/upload_document", authenticateRoute, application.upload_document);
 
-// @route   POST api/application/app_application
-// @desc    Mobile APP Membership Application
+// @route   POST api/application/approval
+// @desc   Application Approval
 // @access  Private
-router.post("/app_application", authenticateRoute, app_application.app_application);
+router.post("/approval", authenticateRoute, application.approval);
 
 module.exports = router;
