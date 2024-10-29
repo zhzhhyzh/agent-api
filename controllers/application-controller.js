@@ -352,7 +352,7 @@ exports.create = async (req, res) => {
               psaplsal: application.application.psaplsal,
               psaplnme: application.application.psaplnme,
               psaplref: application.application.psaplref,
-              psapltyp: application.application.psapltyp,
+              // psapltyp: application.application.psapltyp,
               psapldat: await common.formatDateTime(
                 application.application.psapldat,
                 "12"
@@ -489,7 +489,7 @@ exports.update = async (req, res) => {
                 psaplsal: application.application.psaplsal,
                 psaplnme: application.application.psaplnme,
                 psaplref: application.application.psaplref,
-                psapltyp: application.application.psapltyp,
+                // psapltyp: application.application.psapltyp,
                 psapldat: await common.formatDateTime(
                   application.application.psapldat,
                   "12"
@@ -604,7 +604,7 @@ exports.approval = async (req, res) => {
               psaplsal: application.application.psaplsal,
               psaplnme: application.application.psaplnme,
               psaplref: application.application.psaplref,
-              psapltyp: application.application.psapltyp,
+              // psapltyp: application.application./psapltyp,
               psapldat: await common.formatDateTime(
                 application.application.psapldat,
                 "12"
@@ -1066,7 +1066,7 @@ function create_application_information(req, t) {
           psaplidn: req.body.psaplidn, // Applicant ID Number
           psaplidt: req.body.psaplidt, // Applicant ID Type
           psapldat: new Date(), // Application Date
-          psapltyp: req.body.psapltyp, // Application Type
+          // psapltyp: req.body.psapltyp, // Application Type
           psaplsts: "PEN", // Application Status (default to "PEN")
           psaplstd: new Date(), // Application Status Date
           psaplapv: req.body.psaplapv || null, // Application Approver (if applicable)
@@ -1202,7 +1202,7 @@ function create_bank_information(t, req, reference) {
           psbnkacn: req.body.psbnkacn, // Bank Account Number
           psbnkhol: req.body.psbnkhol, // Bank Account Holder Name
           psbnkrgn: req.body.psbnkrgn, // Bank Account NRIC / Reg No
-          psbnkdft: req.body.psbnkdft, // Default Bank Account Indicator
+          psbnkdft: 'Y', // Default Bank Account Indicator
           psspophn: req.body.psspophn, // Spouse Phone Number
           crtuser: req.user.psusrunm, // Created User
           mntuser: req.user.psusrunm, // Maintained User
@@ -1241,7 +1241,7 @@ function update_application_information(req, t, applicationId) {
           psaplidn: req.body.psaplidn, // Applicant ID Number
           psaplidt: req.body.psaplidt, // Applicant ID Type
           // psapldat: new Date(), // Application Date
-          psapltyp: req.body.psapltyp, // Application Type
+          // psapltyp: req.body.psapltyp, // Application Type
           psaplstd: new Date(), // Application Status Date
           psaplapv: req.body.psaplapv, // Application Approver
           psaplrmk: req.body.psaplrmk, // Application Approver Remarks
