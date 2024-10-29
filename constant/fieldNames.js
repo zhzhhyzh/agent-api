@@ -417,27 +417,7 @@ const psrsvarm = "Reservation Admin Remarks";
 const psrsvpic = "Reservation Admin PIC";
 const psrsvjrm = "Reservation Join Room";
 const psrsvprf = "Reservation Parent Reservation Reference";
-//psprdpar
-const psprdcde = "Product Code";
-const psprdref = "Prodect SKU";
-const psprdnme = "Product Name";
-const psprddsc = "Product Description";
-const psprdlds = "Product Local Description";
-const psprdcat = "Product Category";
-const psprdgrp = "Product Group";
-const psprdbrn = "Product Brand";
-const psprdmcn = "Product Manufactured Country";
-const psprdven = "Product Vendor";
-const psprdlic = "Product License";
-const psprdsts = "Product Status";
-const psprdast = "Available Stock";
-const psprdrst = "Restock Level";
-const psprdbpc = "Base Price";
-const psprdprc = "Selling Price";
-const psprddst = "Discount Type";
-const psprddsv = "Discount Value";
-const psprdtyp = "Product Type";
-const psprdrmk = "Remarks";
+
 //psprdimg
 // const psdocfnm = "Image File Name"; //TODO
 const psimgsqn = "Image Sequence";
@@ -555,6 +535,62 @@ const prwrkusr = "Workgroup User";
 const prwrkgrp = "Workgroup Usergroup";
 const prspvind = "Workgroup Supervisor Indicator";
 const prlstasdt = "Last Assignation Datetime";
+//psprdpar
+const psprdcde = "Product Code";
+const psprddsc = "Product Description";
+const psprdccr = "Currency Code";
+const psprdiss = "Issuer";
+const psprddmg = "Distribution Manager";
+const psprdmin = "Minimum Placement Amount";
+const psprdmul = "Multiple of";
+const psprdten = "Trust Tenure (Year)";
+const psprdpmd = "Payment Deliverable";
+const psprdfsz = "Fund Size";
+const psprdoa1 = "Office Address Line 1";
+const psprdoa2 = "Office Address Line 2";
+const psprdoa3 = "Office Address Line 3";
+const psprdoa4 = "Office Address Line 4";
+const psprdopc = "Office Post Code";
+const psprdoct = "Office City";
+const psprdost = "Office State";
+const psprdocn = "Office Country";
+const psprdotl = "Office Phone Number";
+const psprdoex = "Office Phone Extension";
+const psprdoem = "Office Email";
+const psprdows = "Website";
+//psprdcom
+const pscomstp = "Sales Type";
+const pscomfyr = "First Year Commission";
+const pscomsyr = "Second Year Commission";
+const pscomtyr = "Third Year Commission";
+const pscomorc = "Overriding Commission";
+const pscomefd = "Effective Date";
+const pscomsts = "Commission Status";
+const pscomstd = "Status Date";
+//psdsgpar
+const psdsgcde = "Designation Code";
+const psdsgsqn = "Sequence";
+const psdsgdsc = "Designation Description";
+const psdsgsts = "Designation Status";
+const pddsgstd = "Status Date";
+const psdsgvfq = "Validity Frequency";
+const psdsgvfv = "Validity Term";
+const psdsgagf = "Agent Fee";
+const psdsgaft = "Agent Fee Type";
+const psdsgmts = "Maintain Sales (Annual)";
+const psdsgugs = "Group Sales";
+const psdsgups = "Personal Sales";
+const psdsgusd = "Duration";
+const psdsgust = "Duration Terms";
+const psdsgunr = "New Recruits";
+const psdsguss = "Number of Sales";
+const psdsgudr = "Duration";
+const psdsgudt = "Duration Terms";
+const psdsgupn = "No. of Promotion";
+const psdsgupr = "Promotion Designation";
+const psdsgupd = "Duration";
+const psdsgupt = "Duration Terms";
+
 
 module.exports = {
   //common
@@ -659,7 +695,7 @@ module.exports = {
   psannsts: psannsts,
   psannnot: psannnot,
   psanndat: psanndat,
-  psannimg:psannimg,
+  psannimg: psannimg,
   //psusrprf
   psusrunm: psusrunm,
   psusrnam: psusrnam,
@@ -927,14 +963,12 @@ module.exports = {
   psrsvjrm,
   psrsvprf,
   //psprdtyp
-  psprdtyp: psprdtyp,
   pstypcde: pstypcde,
   pstypdsc: pstypdsc,
   pstyplds: pstyplds,
   pstypsts: pstypsts,
   pstypstd: pstypstd,
   //psprdcat
-  psprdcat: psprdcat,
   pscatcde: pscatcde,
   pscatdsc: pscatdsc,
   pscatlds: pscatlds,
@@ -956,27 +990,7 @@ module.exports = {
   //psprdimg
   psdocfnm,
   psimgsqn,
-  //psprdpar
-  psprdcde,
-  psprdref,
-  psprdnme,
-  psprddsc,
-  psprdcat,
-  psprdgrp,
-  psprdbrn,
-  psprdmcn,
-  psprdven,
-  psprdlic,
-  psprdsts,
-  psprdbpc,
-  psprdprc,
-  psprddst,
-  psprddsv,
-  psprdtyp,
-  psprdrmk,
-  psprdrst,
-  psprdast,
-  psprdlds,
+
   //pswalpar
   pswalcde,
   pswallds,
@@ -1108,4 +1122,60 @@ module.exports = {
   prwrkgrp: prwrkgrp,
   prspvind: prspvind,
   prlstasdt: prlstasdt,
+
+  //psprdpar
+  psprdcde: psprdcde,
+  psprddsc: psprddsc,
+  psprdccr: psprdccr,
+  psprdiss: psprdiss,
+  psprddmg: psprddmg,
+  psprdmin: psprdmin,
+  psprdmul: psprdmul,
+  psprdten: psprdten,
+  psprdpmd: psprdpmd,
+  psprdfsz: psprdfsz,
+  psprdoa1: psprdoa1,
+  psprdoa2: psprdoa2,
+  psprdoa3: psprdoa3,
+  psprdoa4: psprdoa4,
+  psprdopc: psprdopc,
+  psprdoct: psprdoct,
+  psprdost: psprdost,
+  psprdocn: psprdocn,
+  psprdotl: psprdotl,
+  psprdoex: psprdoex,
+  psprdoem: psprdoem,
+  psprdows: psprdows,
+  //psprdcom
+  pscomstp: pscomstp,
+  pscomfyr: pscomfyr,
+  pscomsyr: pscomsyr,
+  pscomtyr: pscomtyr,
+  pscomorc: pscomorc,
+  pscomefd: pscomefd,
+  pscomsts: pscomsts,
+  pscomstd: pscomstd,
+  //psdsgpar
+  psdsgcde: psdsgcde,
+  psdsgsqn: psdsgsqn,
+  psdsgdsc: psdsgdsc,
+  psdsgsts: psdsgsts,
+  pddsgstd: pddsgstd,
+  psdsgvfq: psdsgvfq,
+  psdsgvfv: psdsgvfv,
+  psdsgagf: psdsgagf,
+  psdsgaft: psdsgaft,
+  psdsgmts: psdsgmts,
+  psdsgugs: psdsgugs,
+  psdsgups: psdsgups,
+  psdsgusd: psdsgusd,
+  psdsgust: psdsgust,
+  psdsgunr: psdsgunr,
+  psdsguss: psdsguss,
+  psdsgudr: psdsgudr,
+  psdsgudt: psdsgudt,
+  psdsgupn: psdsgupn,
+  psdsgupr: psdsgupr,
+  psdsgupd: psdsgupd,
+  psdsgupt: psdsgupt,
 };
