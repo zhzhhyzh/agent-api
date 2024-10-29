@@ -1,5 +1,3 @@
-// Application Documents
-
 module.exports = (sequelize, Sequelize) => {
   const psapldoc = sequelize.define(
     "psapldoc",
@@ -11,39 +9,37 @@ module.exports = (sequelize, Sequelize) => {
       },
       psdocnme: {
         type: Sequelize.STRING(255),
+        allowNull: false,
         // Document Name
       },
       psdocdsc: {
         type: Sequelize.STRING(255),
-        defaultValue: ""
         // Document Description
       },
       psdoctyp: {
         type: Sequelize.STRING(10),
         allowNull: false,
-        // Document Type (DOCTYP)
+        // Document Type (General Code - DOCTYP)
       },
       psdocsqn: {
-        type: Sequelize.NUMBER,
-        defaultValue: 1,
-        // Document Sequence Number
+        type: Sequelize.INTEGER,
+        // Document Sequence
       },
       psdocsts: {
         type: Sequelize.STRING(10),
-        defaultValue: "Y"
-        // Document Status
+        // Document Status (General Code - YESORNO)
       },
       crtuser: {
-        type: Sequelize.STRING(255)
-        // Creation User
+        type: Sequelize.STRING(255),
+        // Created User
       },
       mntuser: {
-        type: Sequelize.STRING(255)
-        // Maintenance User
+        type: Sequelize.STRING(255),
+        // Maintained User
       }
     },
-    { freezeTableName: true },
     {
+      freezeTableName: true,
       indexes: [
         {
           unique: true,
