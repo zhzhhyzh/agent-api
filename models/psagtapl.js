@@ -29,7 +29,7 @@ module.exports = (sequelize, Sequelize) => {
       },
       psapltyp: {
         type: Sequelize.STRING(10),
-        allowNull: false,
+        // allowNull: false,
         // Application Type
       },
       psaplsts: {
