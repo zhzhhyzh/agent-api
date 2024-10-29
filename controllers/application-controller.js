@@ -329,46 +329,46 @@ exports.create = async (req, res) => {
       "APPLSUB",
       "EML"
     );
-    if (notipf) {
-      let member = await psmbrprf.findOne({
-        where: { psmbruid: req.body.psmbruid },
-        raw: true,
-      });
+    // if (notipf) {
+    //   let member = await psmbrprf.findOne({
+    //     where: { psmbruid: req.body.psmbruid },
+    //     raw: true,
+    //   });
 
-      if (member) {
-        let receivers = await common.formatReceiver([member.psmbreml], "EML");
-        let members_with_lang =
-          receivers &&
-          receivers.members_lang &&
-          receivers.members_lang.length > 0
-            ? receivers.members_lang
-            : receivers.not_found;
+    //   if (member) {
+    //     let receivers = await common.formatReceiver([member.psmbreml], "EML");
+    //     let members_with_lang =
+    //       receivers &&
+    //       receivers.members_lang &&
+    //       receivers.members_lang.length > 0
+    //         ? receivers.members_lang
+    //         : receivers.not_found;
 
-        if (members_with_lang.length > 0) {
-          let toSend = await common.formatEmailRecvContent(
-            members_with_lang,
-            notipf,
-            {
-              psaplsal: application.application.psaplsal,
-              psaplnme: application.application.psaplnme,
-              psaplref: application.application.psaplref,
-              psapltyp: application.application.psapltyp,
-              psapldat: await common.formatDateTime(
-                application.application.psapldat,
-                "12"
-              ),
-            }
-          );
+    //     if (members_with_lang.length > 0) {
+    //       let toSend = await common.formatEmailRecvContent(
+    //         members_with_lang,
+    //         notipf,
+    //         {
+    //           psaplsal: application.application.psaplsal,
+    //           psaplnme: application.application.psaplnme,
+    //           psaplref: application.application.psaplref,
+    //           // psapltyp: application.application.psapltyp,
+    //           psapldat: await common.formatDateTime(
+    //             application.application.psapldat,
+    //             "12"
+    //           ),
+    //         }
+    //       );
 
-          await notification_common
-            .bulkSendEmail(toSend, "ADH", "SYS", "ALI", notipf.psnotcde)
-            .catch((err) => {
-              console.log("Send Email Error", err);
-            });
-          // return returnSuccessMessage(req, 200, "EMAILSENT", res);
-        }
-      }
-    }
+    //       await notification_common
+    //         .bulkSendEmail(toSend, "ADH", "SYS", "ALI", notipf.psnotcde)
+    //         .catch((err) => {
+    //           console.log("Send Email Error", err);
+    //         });
+    //       // return returnSuccessMessage(req, 200, "EMAILSENT", res);
+    //     }
+    //   }
+    // }
 
     let gencode = await common.retrieveSpecificGenCodes(req, "APRV", "PEN");
     let description = gencode.prgedesc ? gencode.prgedesc : "";
@@ -489,7 +489,7 @@ exports.update = async (req, res) => {
                 psaplsal: application.application.psaplsal,
                 psaplnme: application.application.psaplnme,
                 psaplref: application.application.psaplref,
-                psapltyp: application.application.psapltyp,
+                // psapltyp: application.application.psapltyp,
                 psapldat: await common.formatDateTime(
                   application.application.psapldat,
                   "12"
@@ -604,7 +604,7 @@ exports.approval = async (req, res) => {
               psaplsal: application.application.psaplsal,
               psaplnme: application.application.psaplnme,
               psaplref: application.application.psaplref,
-              psapltyp: application.application.psapltyp,
+              // psapltyp: application.application./psapltyp,
               psapldat: await common.formatDateTime(
                 application.application.psapldat,
                 "12"
@@ -783,7 +783,7 @@ exports.upload_document = async (req, res) => {
           // req.body.psdocnme,
           req.body.psdocnme,
           req.user.psusrunm,
-          "10"
+          "3"
         );
       } catch (err) {
         await t.rollback();
@@ -956,7 +956,7 @@ exports.update_document = async (req, res) => {
                   // req.body.psdocnme,
                   req.body.psdocnme,
                   req.user.psusurnm,
-                  "10"
+                  "3"
                 );
               } catch (err) {
                 await t.rollback();
@@ -1066,7 +1066,7 @@ function create_application_information(req, t) {
           psaplidn: req.body.psaplidn, // Applicant ID Number
           psaplidt: req.body.psaplidt, // Applicant ID Type
           psapldat: new Date(), // Application Date
-          psapltyp: req.body.psapltyp, // Application Type
+          // psapltyp: req.body.psapltyp, // Application Type
           psaplsts: "PEN", // Application Status (default to "PEN")
           psaplstd: new Date(), // Application Status Date
           psaplapv: req.body.psaplapv || null, // Application Approver (if applicable)
@@ -1202,7 +1202,7 @@ function create_bank_information(t, req, reference) {
           psbnkacn: req.body.psbnkacn, // Bank Account Number
           psbnkhol: req.body.psbnkhol, // Bank Account Holder Name
           psbnkrgn: req.body.psbnkrgn, // Bank Account NRIC / Reg No
-          psbnkdft: req.body.psbnkdft, // Default Bank Account Indicator
+          psbnkdft: 'Y', // Default Bank Account Indicator
           psspophn: req.body.psspophn, // Spouse Phone Number
           crtuser: req.user.psusrunm, // Created User
           mntuser: req.user.psusrunm, // Maintained User
@@ -1241,7 +1241,7 @@ function update_application_information(req, t, applicationId) {
           psaplidn: req.body.psaplidn, // Applicant ID Number
           psaplidt: req.body.psaplidt, // Applicant ID Type
           // psapldat: new Date(), // Application Date
-          psapltyp: req.body.psapltyp, // Application Type
+          // psapltyp: req.body.psapltyp, // Application Type
           psaplstd: new Date(), // Application Status Date
           psaplapv: req.body.psaplapv, // Application Approver
           psaplrmk: req.body.psaplrmk, // Application Approver Remarks

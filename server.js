@@ -125,17 +125,17 @@ app.use(async function (req, res, next) {
 })
 
 process.on('uncaughtException', async error => {
-    // logError(error)
-    // console.log("UnCaught", error.original);
-    // let exist = fs.existsSync("./logs");
-    // if (!exist) fs.mkdirSync("./logs");
+//     // logError(error)
+//     // console.log("UnCaught", error.original);
+//     // let exist = fs.existsSync("./logs");
+//     // if (!exist) fs.mkdirSync("./logs");
 
-    // exist = fs.existsSync("./logs/error.log");
-    // if (exist)
-    //     fs.appendFileSync("./logs/error.log", error ? error.original ? JSON.stringify(error.original) : JSON.stringify(error) : "");
-    // else
-    //     fs.writeFileSync("./logs/error.log", error ? error.original ? JSON.stringify(error.original) : JSON.stringify(error) : "");
-    common.logging("ERROR", "[" + moment().format("DD-MM-YYYY, h:mm:ss a") + "]" + error ? error.original ? JSON.stringify(error.original) : JSON.stringify(error) : "" + "\n");
+//     // exist = fs.existsSync("./logs/error.log");
+//     // if (exist)
+//     //     fs.appendFileSync("./logs/error.log", error ? error.original ? JSON.stringify(error.original) : JSON.stringify(error) : "");
+//     // else
+//     //     fs.writeFileSync("./logs/error.log", error ? error.original ? JSON.stringify(error.original) : JSON.stringify(error) : "");
+//     common.logging("ERROR", "[" + moment().format("DD-MM-YYYY, h:mm:ss a") + "]" + error ? error.original ? JSON.stringify(error.original) : JSON.stringify(error) : "" + "\n");
     console.log(error);
     process.exit(1)
 })
@@ -151,7 +151,7 @@ process.on('unhandledRejection', async error => {
     //     fs.appendFileSync("./logs/error.log", error ? error.original ? JSON.stringify(error.original) : JSON.stringify(error) : "");
     // else
     //     fs.writeFileSync("./logs/error.log", error ? error.original ? JSON.stringify(error.original) : JSON.stringify(error) : "");
-    common.logging("ERROR", "[" + moment().format("DD-MM-YYYY, h:mm:ss a") + "]" + error ? error.original ? JSON.stringify(error.original) : JSON.stringify(error) : "" + "\n");
+    // common.logging("ERROR", "[" + moment().format("DD-MM-YYYY, h:mm:ss a") + "]" + error ? error.original ? JSON.stringify(error.original) : JSON.stringify(error) : "" + "\n");
     console.log(error);
     process.exit(1)
 })

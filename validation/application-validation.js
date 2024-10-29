@@ -35,15 +35,13 @@ module.exports = function validateApplicationInput(data, type) {
   // data.psadrtyp = !isEmpty(data.psadrtyp) ? data.psadrtyp : '';
   data.psadrad1 = !isEmpty(data.psadrad1) ? data.psadrad1 : '';
   data.psadrad2 = !isEmpty(data.psadrad2) ? data.psadrad2 : '';
-  data.psadrad3 = !isEmpty(data.psadrad3) ? data.psadrad3 : '';
-  data.psadrad4 = !isEmpty(data.psadrad4) ? data.psadrad4 : '';
+ 
   data.psadradp = !isEmpty(data.psadradp) ? data.psadradp : '';
   data.psadradc = !isEmpty(data.psadradc) ? data.psadradc : '';
   data.psadrads = !isEmpty(data.psadrads) ? data.psadrads : '';
   data.psadrad1h = !isEmpty(data.psadrad1h) ? data.psadrad1h : '';
   data.psadrad2h = !isEmpty(data.psadrad2h) ? data.psadrad2h : '';
-  data.psadrad3h = !isEmpty(data.psadrad3h) ? data.psadrad3h : '';
-  data.psadrad4h = !isEmpty(data.psadrad4h) ? data.psadrad4h : '';
+
   data.psadradph = !isEmpty(data.psadradph) ? data.psadradph : '';
   data.psadradch = !isEmpty(data.psadradch) ? data.psadradch : '';
   data.psadradsh = !isEmpty(data.psadradsh) ? data.psadradsh : '';
@@ -76,15 +74,15 @@ module.exports = function validateApplicationInput(data, type) {
     errors.psaplidt = 'INVALIDVALUELENGTH&10';
   }
 
-  if (Validator.isEmpty(data.psapldat)) {
-    errors.psapldat = "FIELDISREQUIRED";
-  }
+  // if (Validator.isEmpty(data.psapldat)) {
+  //   errors.psapldat = "FIELDISREQUIRED";
+  // }
 
-  if (Validator.isEmpty(data.psapltyp)) {
-    errors.psapltyp = "FIELDISREQUIRED";
-  } else if (data.psapltyp.length > 10) {
-    errors.psapltyp = 'INVALIDVALUELENGTH&10';
-  }
+  // if (Validator.isEmpty(data.psapltyp)) {
+  //   errors.psapltyp = "FIELDISREQUIRED";
+  // } else if (data.psapltyp.length > 10) {
+  //   errors.psapltyp = 'INVALIDVALUELENGTH&10';
+  // }
 
   // if (Validator.isEmpty(data.psaplsts)) {
   //   errors.psaplsts = "FIELDISREQUIRED";
@@ -153,17 +151,17 @@ module.exports = function validateApplicationInput(data, type) {
     errors.psbnkrgn = 'INVALIDVALUELENGTH&255';
   }
 
-  if (Validator.isEmpty(data.psbnkdft)) {
-    errors.psbnkdft = "FIELDISREQUIRED";
-  } else if (data.psbnkdft.length > 10) {
-    errors.psbnkdft = 'INVALIDVALUELENGTH&10';
-  }
+  // if (Validator.isEmpty(data.psbnkdft)) {
+  //   errors.psbnkdft = "FIELDISREQUIRED";
+  // } else if (data.psbnkdft.length > 10) {
+  //   errors.psbnkdft = 'INVALIDVALUELENGTH&10';
+  // }
 
-  if (Validator.isEmpty(data.psspophn)) {
-    errors.psspophn = "FIELDISREQUIRED";
-  } else if (data.psspophn.length > 255) {
-    errors.psspophn = 'INVALIDVALUELENGTH&255';
-  }
+  // if (Validator.isEmpty(data.psspophn)) {
+  //   errors.psspophn = "FIELDISREQUIRED";
+  // } else if (data.psspophn.length > 255) {
+  //   errors.psspophn = 'INVALIDVALUELENGTH&255';
+  // }
 
   // Validate address fields
   // if (Validator.isEmpty(data.psadrtyp)) {
@@ -182,18 +180,6 @@ module.exports = function validateApplicationInput(data, type) {
     errors.psadrad2 = "FIELDISREQUIRED";
   } else if (data.psadrad2.length > 255) {
     errors.psadrad2 = 'INVALIDVALUELENGTH&255';
-  }
-
-  if (Validator.isEmpty(data.psadrad3)) {
-    errors.psadrad3 = "FIELDISREQUIRED";
-  } else if (data.psadrad3.length > 255) {
-    errors.psadrad3 = 'INVALIDVALUELENGTH&255';
-  }
-
-  if (Validator.isEmpty(data.psadrad4)) {
-    errors.psadrad4 = "FIELDISREQUIRED";
-  } else if (data.psadrad4.length > 255) {
-    errors.psadrad4 = 'INVALIDVALUELENGTH&255';
   }
 
   if (Validator.isEmpty(data.psadradp)) {
@@ -224,18 +210,6 @@ module.exports = function validateApplicationInput(data, type) {
     errors.psadrad2h = "FIELDISREQUIRED";
   } else if (data.psadrad2h.length > 255) {
     errors.psadrad2h = 'INVALIDVALUELENGTH&255';
-  }
-
-  if (Validator.isEmpty(data.psadrad3h)) {
-    errors.psadrad3h = "FIELDISREQUIRED";
-  } else if (data.psadrad3h.length > 255) {
-    errors.psadrad3h = 'INVALIDVALUELENGTH&255';
-  }
-
-  if (Validator.isEmpty(data.psadrad4h)) {
-    errors.psadrad4h = "FIELDISREQUIRED";
-  } else if (data.psadrad4h.length > 255) {
-    errors.psadrad4h = 'INVALIDVALUELENGTH&255';
   }
 
   if (Validator.isEmpty(data.psadradph)) {
