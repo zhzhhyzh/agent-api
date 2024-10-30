@@ -240,11 +240,8 @@ exports.findOne = async (req, res) => {
             obj.psadradsh = "";
           }
 
-          if(obj.psaplsts==='NEW'){
-            obj.psusrtyp = "AGT"
-          }else{
-            obj.psusrtyp = "ADM"
-          }
+          obj.viewable = checkAuthorityMapping(obj.psaplsts,req.user.psusrtyp)
+
 
           return returnSuccess(
             200,
@@ -536,16 +533,18 @@ exports.update = async (req, res) => {
   }
 };
 exports.approval = async (req, res) => {
+
+  
   //Validation
   try {
-    let isValid = true;
-    let errors = {};
+    let isValid2 = true;
+    let errors2 = {};
     if (!req.body.id) return returnError(req, 500, "RECORDIDISREQUIRED", res);
     if (!req.body.psaplsts) {
-      isValid = false;
-      errors.psaplsts = "FIELDISREQUIRED";
+      isValid2 = false;
+      errors2.psaplsts = "FIELDISREQUIRED";
     }
-    if (!isValid) return returnError(req, 400, errors, res);
+    if (!isValid2) return returnError(req, 400, errors2, res);
     // Retrieve existing application data
     const existingApplication = await psagtapl.findOne({
       where: { psaplref: req.body.id },
@@ -554,8 +553,14 @@ exports.approval = async (req, res) => {
     if (!existingApplication)
       return returnError(req, 500, "NORECORDFOUND", res);
 
-    if(existingApplication.psaplsts==="NEW"&&req.user.psusrtyp!=="AGT") return returnError(req,500,"INVALIDAUTHORITY",res)
-    else if(req.user.psusrtyp!=="ADM") return returnError(req,500,"INVALIDAUTHORITY",res)
+    if(req.body.psaplsts==="PEN"){
+      //Validation
+      const { errors, isValid } = validateApplicationInput(req.body, "S");
+      if (!isValid) return returnError(req, 400, errors, res);
+
+    }
+   
+   if(!checkAuthorityMapping(existingApplication.psaplsts,req.user.psusrtyp)) return returnError(req,500,"INVALIDAUTHORITY",res)
     // Update Application Information
     await psagtapl.update(
       {
@@ -757,9 +762,14 @@ async function writeLogs(apl, spo, adr, docs, username, transaction) {
 
 
 exports.upload_document = async (req, res) => {
+  let isValid = true;
+  let err = {}
   if (!req.body.psdocnme)
-    return returnError(req, 400, { psdocnme: "FIELDISREQUIRED" }, res);
-  // if (!req.body.id) return returnError(req, 500, "RECORDIDISREQUIRED", res);
+  { isValid = false; err.psdocnme = "FIELDISREQUIRED"}
+  // if (!req.body.psdoctyp)
+  //   { isValid = false; err.psdoctyp = "FIELDISREQUIRED"}
+
+  if(!isValid)return returnError(req, 400, err, res);
   const t = await connection.sequelize.transaction();
 
   let all = await psapldoc.findAll({
@@ -1047,7 +1057,7 @@ function create_application_information(req, t) {
   return new Promise(async (resolve, reject) => {
     // Retrieve Application Prefix
     let prefix = await common.retrieveSpecificGenCodes(req, "APLREF", "PREFIX");
-    if (!prefix || _.isEmpty(prefix.prgedesc)) prefix = "A";
+    if (!prefix || _.isEmpty(prefix.prgedesc)) prefix = "";
     else prefix = prefix.prgedesc;
 
     let date = await common.formatDate(new Date(), "");
@@ -1241,9 +1251,8 @@ function update_application_information(req, t, applicationId) {
       });
       if (!existingApplication) return reject("NORECORDFOUND");
 
-      if(existingApplication.psaplsts==="NEW"&&req.user.psusrtyp!=="AGT") return returnError(req,500,"INVALIDAUTHORITY",res)
-        else if(req.user.psusrtyp!=="ADM") return returnError(req,500,"INVALIDAUTHORITY",res)
-      
+      if(!checkAuthorityMapping(existingApplication.psaplsts,req.user.psusrtyp)) return returnError(req,500,"INVALIDAUTHORITY",res)
+
       // Update Application Information
       await psagtapl.update(
         {
@@ -1460,3 +1469,6 @@ function get_display_name(id) {
     return resolve(name);
   });
 }
+
+const checkAuthorityMapping = (status, authority) => 
+  (status === "NEW" && authority === "AGT") || (status !== "NEW" && authority === "ADM");
