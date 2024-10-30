@@ -253,7 +253,7 @@ exports.findOne = async (req, res) => {
             obj.psadradsh = "";
           }
 
-          let history = await psaplhis.findAll({where:{psaplref:req.body.id},raw:true})
+          let history = await psaplhis.findAll({where:{psaplref:req.query.id},raw:true})
           obj.history = history
           obj.editable = checkAuthorityMapping(obj.psaplsts,req.user.psusrtyp)
           obj.actions = getActionsForStatus(obj.psaplsts)
