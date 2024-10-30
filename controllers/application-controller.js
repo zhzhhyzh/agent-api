@@ -556,7 +556,7 @@ exports.approval = async (req, res) => {
 
     if(req.body.psaplsts==="PEN"){
       //Validation
-      const { errors, isValid } = validateApplicationInput(req.body, "S");
+      const { errors, isValid } = validateApplicationInput(existingApplication, "S");
       if (!isValid) return returnError(req, 400, errors, res);
 
     }
