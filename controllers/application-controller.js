@@ -254,6 +254,28 @@ exports.findOne = async (req, res) => {
           }
 
           let history = await psaplhis.findAll({where:{psaplref:req.query.id},raw:true})
+          let newHistoryArr = []
+          for(const h in history){
+            if (!_.isEmpty(h.psaplstn)) {
+              let gencode = await common.retrieveSpecificGenCodes(
+                req,
+                "APRV",
+                h.psaplstn
+              );
+              h.psaplstndsc = gencode.prgedesc ? gencode.prgedesc : "";
+            }
+            if (!_.isEmpty(h.psaplsto)) {
+              let gencode = await common.retrieveSpecificGenCodes(
+                req,
+                "APRV",
+                h.psaplsto
+              );
+              h.psaplstodsc = gencode.prgedesc ? gencode.prgedesc : "";
+            }
+
+            h.psaplstd =  await common.formatDateTime( h.psaplstd,"12")
+            newHistoryArr.push(h)
+          }
           obj.history = history
           obj.editable = checkAuthorityMapping(obj.psaplsts,req.user.psusrtyp)
           obj.actions = getActionsForStatus(obj.psaplsts)
