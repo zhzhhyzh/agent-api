@@ -1505,7 +1505,7 @@ function get_display_name(id) {
 }
 
 const checkAuthorityMapping = (status, authority) => 
-  (status === "NEW" && authority === "AGT") || (status !== "NEW" && authority === "ADM") || status==="REJ"||status==="APV";
+  (status === "NEW" && authority === "AGT") || (status !== "NEW" && authority === "ADM") || status!=="REJ"||status!=="APV";
 
 function getActionsForStatus(status) {
   const actionsMap = {
