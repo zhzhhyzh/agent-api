@@ -554,8 +554,8 @@ exports.approval = async (req, res) => {
     if (!existingApplication)
       return returnError(req, 500, "NORECORDFOUND", res);
 
-    if(existingApplication.psaplsts==="NEW"&&psusrtyp!=="AGT") return returnError(req,500,"INVALIDAUTHORITY",res)
-    else if(psusrtyp!=="ADM") return returnError(req,500,"INVALIDAUTHORITY",res)
+    if(existingApplication.psaplsts==="NEW"&&req.user.psusrtyp!=="AGT") return returnError(req,500,"INVALIDAUTHORITY",res)
+    else if(req.user.psusrtyp!=="ADM") return returnError(req,500,"INVALIDAUTHORITY",res)
     // Update Application Information
     await psagtapl.update(
       {
@@ -1241,6 +1241,9 @@ function update_application_information(req, t, applicationId) {
       });
       if (!existingApplication) return reject("NORECORDFOUND");
 
+      if(existingApplication.psaplsts==="NEW"&&req.user.psusrtyp!=="AGT") return returnError(req,500,"INVALIDAUTHORITY",res)
+        else if(req.user.psusrtyp!=="ADM") return returnError(req,500,"INVALIDAUTHORITY",res)
+      
       // Update Application Information
       await psagtapl.update(
         {
