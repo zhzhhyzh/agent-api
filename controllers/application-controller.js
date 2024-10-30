@@ -89,18 +89,24 @@ exports.list = async (req, res) => {
       [Op.and]: [{ [Op.gte]: start }, { [Op.lte]: end }],
     };
   }
-  if (req.query.psaplsts && req.query.psaplsts !== "NEW")
+  // if (req.query.psaplsts && req.query.psaplsts !== "NEW")
     option.psaplsts = req.query.psaplsts;
   if (req.query.psapltyp) option.psapltyp = req.query.psapltyp;
-  if (req.query.psaplsts === "NEW") {
-    let start = new Date();
-    start.setHours(0, 0, 0, 0);
-    let end = new Date();
-    end.setHours(23, 59, 59, 999);
+  // if (req.query.psaplsts === "NEW") {
+  //   let start = new Date();
+  //   start.setHours(0, 0, 0, 0);
+  //   let end = new Date();
+  //   end.setHours(23, 59, 59, 999);
 
-    option.psapldat = {
-      [Op.and]: [{ [Op.gte]: start }, { [Op.lte]: end }],
-    };
+  //   option.psapldat = {
+  //     [Op.and]: [{ [Op.gte]: start }, { [Op.lte]: end }],
+  //   };
+  // }
+  if(req.user.psusrtyp==="AGT"){
+  option.crtuser = req.user.psusrunm
+  }
+  if(req.user.psusrtyp==="ADM"){
+  option.psaplsts = {[Op.not] : 'NEW'}
   }
   try {
     const { count, rows } = await psagtapl.findAndCountAll({
@@ -241,6 +247,8 @@ exports.findOne = async (req, res) => {
             obj.psadradsh = "";
           }
 
+          let history = await psaplhis.findAll({where:{psaplref:req.body.id},raw:true})
+          obj.history = history
           obj.editable = checkAuthorityMapping(obj.psaplsts,req.user.psusrtyp)
           obj.actions = getActionsForStatus(obj.psaplsts)
 
