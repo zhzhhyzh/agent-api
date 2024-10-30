@@ -15,6 +15,7 @@ const psnotipf = db.psnotipf;
 const pstrcpar = db.pstrcpar;
 const psodrmas = db.psodrmas;
 const psmbrbnk = db.psmbrbnk;
+const psaplhis = db.psaplhis;
 
 // Common Function
 const Op = db.Sequelize.Op;
@@ -241,7 +242,7 @@ exports.findOne = async (req, res) => {
           }
 
           obj.viewable = checkAuthorityMapping(obj.psaplsts,req.user.psusrtyp)
-
+          obj.actions = getActionsForStatus(obj.psaplsts)
 
           return returnSuccess(
             200,
@@ -566,7 +567,7 @@ exports.approval = async (req, res) => {
       {
         psaplsts: req.body.psaplsts || existingApplication.psaplsts, // Application Status
         psaplstd: new Date(), // Application Status Date
-        psaplapv: req.user.psusrunm, // Application Approver
+        psaplapv: req.body.psaplsts==="APV"&&req.user.psusrunm, // Application Approver
         psaplrmk: req.body.psaplrmk, // Application Approver Remarks
 
         mntuser: req.user.psusrunm, // Maintained User
@@ -576,7 +577,7 @@ exports.approval = async (req, res) => {
     let updatedApp = await psagtapl.findOne({
       where: { psaplref: req.body.id },
     });
-
+    createHistory(req.body.id,existingApplication.psaplsts,req.body.psaplsts,req.body.psaplrmk,req.user.psusrunm)
     // Write Maintenance Log -- Application
     common.writeMntLog(
       "psagtapl",
@@ -1472,3 +1473,31 @@ function get_display_name(id) {
 
 const checkAuthorityMapping = (status, authority) => 
   (status === "NEW" && authority === "AGT") || (status !== "NEW" && authority === "ADM");
+
+function getActionsForStatus(status) {
+  const actionsMap = {
+      NEW: ["PEN"],
+      PEN: ["REJ", "PAV"],
+      PAV: ["APV", "REJ"]
+  };
+  
+  return actionsMap[status] || [];
+}
+
+async function createHistory(psaplref,oldStatus, newStatus, remarks, username ) {
+  try {
+    const record = await psaplhis.create({
+      psaplref: psaplref,
+      psaplsto: oldStatus,
+      psaplstn: newStatus,
+      psaplstd: new Date(),
+      psaplrmk: remarks,
+      crtuser: username,
+      mntuser: username
+    },{transaction});
+    return record.get({ plain: true });;
+  } catch (error) {
+    console.error("Error creating record:", error);
+    throw error;
+  }
+}
