@@ -111,8 +111,8 @@ module.exports = function validateApplicationInput(data, type) {
 
   if (Validator.isEmpty(data.psapleml)&&type==="S") {
     errors.psapleml = "FIELDISREQUIRED";
-  } else if (!Validator.isEmail(data.psapleml)) {
-    errors.psapleml = "INVALIDEMAILFORMAT";
+  } else if (!Validator.isEmpty(data.psapleml)&&!Validator.isEmail(data.psapleml)) {
+    errors.psapleml = "INVALIDDATAVALUE";
   } else if (data.psapleml.length > 255) {
     errors.psapleml = 'INVALIDVALUELENGTH&255';
   }
