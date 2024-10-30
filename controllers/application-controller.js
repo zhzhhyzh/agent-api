@@ -91,7 +91,7 @@ exports.list = async (req, res) => {
     };
   }
   // if (req.query.psaplsts && req.query.psaplsts !== "NEW")
-  
+
   if (req.query.psapltyp) option.psapltyp = req.query.psapltyp;
   // if (req.query.psaplsts === "NEW") {
   //   let start = new Date();
@@ -103,14 +103,14 @@ exports.list = async (req, res) => {
   //     [Op.and]: [{ [Op.gte]: start }, { [Op.lte]: end }],
   //   };
   // }
-  if(req.user.psusrtyp==="AGT"){
-  option.crtuser = req.user.psusrunm
-  if(req.query.psaplsts) option.psaplsts = req.query.psaplsts
+  if (req.user.psusrtyp === "AGT") {
+    option.crtuser = req.user.psusrunm;
+    if (req.query.psaplsts) option.psaplsts = req.query.psaplsts;
   }
-  if(req.user.psusrtyp==="ADM"){
-    let arr =  [{psaplsts:{[Op.ne]:'NEW'}}]
-    if(req.query.psaplsts) arr.push({psaplsts:req.query.psaplsts})
-  option[Op.and] = arr
+  if (req.user.psusrtyp === "ADM") {
+    let arr = [{ psaplsts: { [Op.ne]: "NEW" } }];
+    if (req.query.psaplsts) arr.push({ psaplsts: req.query.psaplsts });
+    option[Op.and] = arr;
   }
   try {
     const { count, rows } = await psagtapl.findAndCountAll({
@@ -163,7 +163,7 @@ exports.list = async (req, res) => {
         obj.psaplcomdsc = gencode.prgedesc ? gencode.prgedesc : "";
       }
 
-      obj.psapldat = await common.formatDate(obj.psapldat,"-")
+      obj.psapldat = await common.formatDate(obj.psapldat, "-");
       newRows.push(obj);
     }
 
@@ -253,10 +253,13 @@ exports.findOne = async (req, res) => {
             obj.psadradsh = "";
           }
 
-          let history = await psaplhis.findAll({where:{psaplref:req.query.id},raw:true})
-          let newHistoryArr = []
-          for(var i =0;i<history.length;i++) {
-            let h = history[i]
+          let history = await psaplhis.findAll({
+            where: { psaplref: req.query.id },
+            raw: true,
+          });
+          let newHistoryArr = [];
+          for (var i = 0; i < history.length; i++) {
+            let h = history[i];
             if (!_.isEmpty(h.psaplstn)) {
               let gencode = await common.retrieveSpecificGenCodes(
                 req,
@@ -274,12 +277,12 @@ exports.findOne = async (req, res) => {
               h.psaplstodsc = gencode.prgedesc ? gencode.prgedesc : "";
             }
 
-            h.psaplstd =  await common.formatDateTime( h.psaplstd,"12")
-            newHistoryArr.push(h)
+            h.psaplstd = await common.formatDateTime(h.psaplstd, "12");
+            newHistoryArr.push(h);
           }
-          obj.history = newHistoryArr
-          obj.editable = checkAuthorityMapping(obj.psaplsts,req.user.psusrtyp)
-          obj.actions = getActionsForStatus(obj.psaplsts)
+          obj.history = newHistoryArr;
+          obj.editable = checkAuthorityMapping(obj.psaplsts, req.user.psusrtyp);
+          obj.actions = getActionsForStatus(obj.psaplsts);
 
           return returnSuccess(
             200,
@@ -571,8 +574,6 @@ exports.update = async (req, res) => {
   }
 };
 exports.approval = async (req, res) => {
-
-  
   //Validation
   try {
     let isValid2 = true;
@@ -591,8 +592,7 @@ exports.approval = async (req, res) => {
     if (!existingApplication)
       return returnError(req, 500, "NORECORDFOUND", res);
 
-    if(req.body.psaplsts==="PEN"){
-      
+    if (req.body.psaplsts === "PEN") {
       let psmbrbnkobj = await psmbrbnk.findOne({
         where: { psaplref: req.body.id },
         raw: true,
@@ -606,7 +606,7 @@ exports.approval = async (req, res) => {
         where: { psaplref: req.body.id, psadrtyp: "HOME" },
         raw: true,
       });
-      let obj = {}
+      let obj = {};
       if (psmbradrh) {
         obj.psadrad1h = psmbradrh.psadrad1;
         obj.psadrad2h = psmbradrh.psadrad2;
@@ -626,18 +626,21 @@ exports.approval = async (req, res) => {
       }
 
       //Validation
-      const { errors, isValid } = validateApplicationInput(      { ...existingApplication, ...psmbrbnkobj, ...psmbradrobj, ...obj },   "S");
+      const { errors, isValid } = validateApplicationInput(
+        { ...existingApplication, ...psmbrbnkobj, ...psmbradrobj, ...obj },
+        "S"
+      );
       if (!isValid) return returnError(req, 400, errors, res);
-
     }
-   
-   if(!checkAuthorityMapping(existingApplication.psaplsts,req.user.psusrtyp)) return returnError(req,500,"INVALIDAUTHORITY",res)
+
+    if (!checkAuthorityMapping(existingApplication.psaplsts, req.user.psusrtyp))
+      return returnError(req, 500, "INVALIDAUTHORITY", res);
     // Update Application Information
     await psagtapl.update(
       {
         psaplsts: req.body.psaplsts || existingApplication.psaplsts, // Application Status
         psaplstd: new Date(), // Application Status Date
-        psaplapv: req.body.psaplsts==="APV"&&req.user.psusrunm, // Application Approver
+        psaplapv: req.body.psaplsts === "APV" && req.user.psusrunm, // Application Approver
         psaplrmk: req.body.psaplrmk, // Application Approver Remarks
 
         mntuser: req.user.psusrunm, // Maintained User
@@ -647,7 +650,13 @@ exports.approval = async (req, res) => {
     let updatedApp = await psagtapl.findOne({
       where: { psaplref: req.body.id },
     });
-    createHistory(req.body.id,existingApplication.psaplsts,req.body.psaplsts,req.body.psaplrmk,req.user.psusrunm)
+    createHistory(
+      req.body.id,
+      existingApplication.psaplsts,
+      req.body.psaplsts,
+      req.body.psaplrmk,
+      req.user.psusrunm
+    );
     // Write Maintenance Log -- Application
     common.writeMntLog(
       "psagtapl",
@@ -659,50 +668,38 @@ exports.approval = async (req, res) => {
       "Membership Application" // Actually Useless
     );
 
+    if (req.body.psaplsts === "REJ" || req.body.psaplsts === "APV") {
+      let template = await common.formatTemplate(
+        req.body.psaplsts === "APV" ? "APLAPV" : "APLREJ",
+        "EN",
+        "EML",
+        {
+          psaplsal: application.application.psaplsal,
+          psaplnme: application.application.psaplnme,
+          psaplref: application.application.psaplref,
+          // psapltyp: application.application./psapltyp,
+          psapldat: await common.formatDateTime(
+            application.application.psapldat,
+            "12"
+          ),
+        }
+      );
+      if (template && !_.isEmpty(template.msg))
+        general.sendEmail(
+          req,
+          updatedApp.psapleml,
+          template.ttl,
+          template.msg,
+          "AGT",
+          true,
+          updatedApp.psaplref,
+          [],
+          [],
+          [],
+          req.body.psaplsts === "APV" ? "APLAPV" : "APLREJ"
+        );
+    }
     // Send Email & Push Notification
-    // let notipf = await notification_common.getTemplateInformation(
-    //   req.body.psaplsts === "APV" ? "APLAPV" : "APLREJ",
-    //   "EML"
-    // );
-    // if (notipf) {
-    //   let member = await psmbrprf.findOne({
-    //     where: { psmbruid: req.body.psmbruid },
-    //     raw: true,
-    //   });
-    //   if (member) {
-    //     let receivers = await common.formatReceiver([member.psmbreml], "EML");
-    //     let members_with_lang =
-    //       receivers &&
-    //       receivers.members_lang &&
-    //       receivers.members_lang.length > 0
-    //         ? receivers.members_lang
-    //         : receivers.not_found;
-
-    //     if (members_with_lang.length > 0) {
-    //       let toSend = await common.formatEmailRecvContent(
-    //         members_with_lang,
-    //         notipf,
-    //         {
-    //           psaplsal: application.application.psaplsal,
-    //           psaplnme: application.application.psaplnme,
-    //           psaplref: application.application.psaplref,
-    //           // psapltyp: application.application./psapltyp,
-    //           psapldat: await common.formatDateTime(
-    //             application.application.psapldat,
-    //             "12"
-    //           ),
-    //         }
-    //       );
-
-    //       await notification_common
-    //         .bulkSendEmail(toSend, "ADH", "SYS", "ALI", notipf.psnotcde)
-    //         .catch((err) => {
-    //           console.log("Send Email Error", err);
-    //         });
-    //       // return returnSuccessMessage(req, 200, "EMAILSENT", res);
-    //     }
-    //   }
-    // }
 
     return returnSuccess(200, "RECORDUPDATED", res);
   } catch (err) {
@@ -816,31 +813,64 @@ async function deleteDocuments(docs, transaction) {
 }
 
 async function writeLogs(apl, spo, adr, docs, username, transaction) {
-  await common.writeMntLog("psagtapl", null, null, apl.psaplref || "", "D", username, transaction);
+  await common.writeMntLog(
+    "psagtapl",
+    null,
+    null,
+    apl.psaplref || "",
+    "D",
+    username,
+    transaction
+  );
 
   if (spo) {
-    await common.writeMntLog("psmbrbnk", null, null, spo.psaplref || "", "D", username, transaction);
+    await common.writeMntLog(
+      "psmbrbnk",
+      null,
+      null,
+      spo.psaplref || "",
+      "D",
+      username,
+      transaction
+    );
   }
 
   for (const address of adr) {
-    await common.writeMntLog("psmbradr", null, null, apl.psaplref + "-" + address.psadrtyp, "D", username, transaction);
+    await common.writeMntLog(
+      "psmbradr",
+      null,
+      null,
+      apl.psaplref + "-" + address.psadrtyp,
+      "D",
+      username,
+      transaction
+    );
   }
 
   for (const doc of docs) {
-    await common.writeMntLog("psapldoc", null, null, doc.psdocfnm || "", "D", username, transaction);
+    await common.writeMntLog(
+      "psapldoc",
+      null,
+      null,
+      doc.psdocfnm || "",
+      "D",
+      username,
+      transaction
+    );
   }
 }
 
-
 exports.upload_document = async (req, res) => {
   let isValid = true;
-  let err = {}
-  if (!req.body.psdocnme)
-  { isValid = false; err.psdocnme = "FIELDISREQUIRED"}
+  let err = {};
+  if (!req.body.psdocnme) {
+    isValid = false;
+    err.psdocnme = "FIELDISREQUIRED";
+  }
   // if (!req.body.psdoctyp)
   //   { isValid = false; err.psdoctyp = "FIELDISREQUIRED"}
 
-  if(!isValid)return returnError(req, 400, err, res);
+  if (!isValid) return returnError(req, 400, err, res);
   const t = await connection.sequelize.transaction();
 
   let all = await psapldoc.findAll({
@@ -1141,10 +1171,9 @@ function create_application_information(req, t) {
     // Generate Application ID
     let next_sqn = await common.getNextRunning("APL");
     if (!next_sqn || _.isEmpty("" + next_sqn)) next_sqn = sqn;
-    else next_sqn =  date  + next_sqn;
+    else next_sqn = date + next_sqn;
     const psaplref = next_sqn;
 
- 
     // Create Applicant Information
     let resp = await psagtapl
       .create(
@@ -1290,7 +1319,7 @@ function create_bank_information(t, req, reference) {
           psbnkacn: req.body.psbnkacn, // Bank Account Number
           psbnkhol: req.body.psbnkhol, // Bank Account Holder Name
           psbnkrgn: req.body.psbnkrgn, // Bank Account NRIC / Reg No
-          psbnkdft: 'Y', // Default Bank Account Indicator
+          psbnkdft: "Y", // Default Bank Account Indicator
           psspophn: req.body.psspophn, // Spouse Phone Number
           crtuser: req.user.psusrunm, // Created User
           mntuser: req.user.psusrunm, // Maintained User
@@ -1322,7 +1351,10 @@ function update_application_information(req, t, applicationId) {
       });
       if (!existingApplication) return reject("NORECORDFOUND");
 
-      if(!checkAuthorityMapping(existingApplication.psaplsts,req.user.psusrtyp)) return returnError(req,500,"INVALIDAUTHORITY",res)
+      if (
+        !checkAuthorityMapping(existingApplication.psaplsts, req.user.psusrtyp)
+      )
+        return returnError(req, 500, "INVALIDAUTHORITY", res);
 
       // Update Application Information
       await psagtapl.update(
@@ -1541,20 +1573,30 @@ function get_display_name(id) {
   });
 }
 
-const checkAuthorityMapping = (status, authority) => 
-  (status === "NEW" && authority === "AGT") || (status !== "NEW" &&status!=="REJ"&&status!=="APV" && authority === "ADM") ;
+const checkAuthorityMapping = (status, authority) =>
+  (status === "NEW" && authority === "AGT") ||
+  (status !== "NEW" &&
+    status !== "REJ" &&
+    status !== "APV" &&
+    authority === "ADM");
 
 function getActionsForStatus(status) {
   const actionsMap = {
-      NEW: ["PEN"],
-      PEN: ["REJ", "PAV"],
-      PAV: ["APV", "REJ"]
+    NEW: ["PEN"],
+    PEN: ["REJ", "PAV"],
+    PAV: ["APV", "REJ"],
   };
-  
+
   return actionsMap[status] || [];
 }
 
-async function createHistory(psaplref,oldStatus, newStatus, remarks, username ) {
+async function createHistory(
+  psaplref,
+  oldStatus,
+  newStatus,
+  remarks,
+  username
+) {
   try {
     const record = await psaplhis.create({
       psaplref: psaplref,
@@ -1563,9 +1605,9 @@ async function createHistory(psaplref,oldStatus, newStatus, remarks, username ) 
       psaplstd: new Date(),
       psaplrmk: remarks,
       crtuser: username,
-      mntuser: username
+      mntuser: username,
     });
-    return record.get({ plain: true });;
+    return record.get({ plain: true });
   } catch (error) {
     console.error("Error creating record:", error);
     throw error;
