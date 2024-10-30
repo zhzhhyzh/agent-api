@@ -1071,7 +1071,7 @@ function create_application_information(req, t) {
     // Generate Application ID
     let next_sqn = await common.getNextRunning("APL");
     if (!next_sqn || _.isEmpty("" + next_sqn)) next_sqn = sqn;
-    else next_sqn = prefix + "-" + date + "-" + next_sqn;
+    else next_sqn =  date  + next_sqn;
     const psaplref = next_sqn;
 
  
@@ -1085,7 +1085,7 @@ function create_application_information(req, t) {
           psaplidt: req.body.psaplidt, // Applicant ID Type
           psapldat: new Date(), // Application Date
           // psapltyp: req.body.psapltyp, // Application Type
-          psaplsts: "PEN", // Application Status (default to "PEN")
+          psaplsts: "NEW", // Application Status (default to "NEW")
           psaplstd: new Date(), // Application Status Date
           psaplapv: req.body.psaplapv || null, // Application Approver (if applicable)
           psaplrmk: req.body.psaplrmk || null, // Application Approver Remarks (if applicable)
