@@ -36,6 +36,7 @@ const notification_common = require("../common/notification_common");
 // Input Validation
 const validateApplicationInput = require("../validation/application-validation");
 const { errors } = require("puppeteer");
+const { query } = require("express");
 
 exports.list = async (req, res) => {
   let limit = 10;
@@ -104,8 +105,7 @@ exports.list = async (req, res) => {
   // }
   if(req.user.psusrtyp==="AGT"){
   option.crtuser = req.user.psusrunm
-  if(req.query.psaplsts) arr.push({psaplsts:req.query.psaplsts})
-
+  if(req.query.psaplsts) option.psaplsts = req.query.psaplsts
   }
   if(req.user.psusrtyp==="ADM"){
     let arr =  [{psaplsts:{[Op.ne]:'NEW'}}]
