@@ -90,8 +90,7 @@ exports.list = async (req, res) => {
     };
   }
   // if (req.query.psaplsts && req.query.psaplsts !== "NEW")
-  if (req.query.psaplsts )
-    option.psaplsts = req.query.psaplsts;
+  
   if (req.query.psapltyp) option.psapltyp = req.query.psapltyp;
   // if (req.query.psaplsts === "NEW") {
   //   let start = new Date();
@@ -105,9 +104,13 @@ exports.list = async (req, res) => {
   // }
   if(req.user.psusrtyp==="AGT"){
   option.crtuser = req.user.psusrunm
+  if(req.query.psaplsts) arr.push({psaplsts:req.query.psaplsts})
+
   }
   if(req.user.psusrtyp==="ADM"){
-  option.psaplsts = {[Op.not] : 'NEW'}
+    let arr =  [{psaplsts:{[Op.ne]:'NEW'}}]
+    if(req.query.psaplsts) arr.push({psaplsts:req.query.psaplsts})
+  option[Op.and] = arr
   }
   try {
     const { count, rows } = await psagtapl.findAndCountAll({
