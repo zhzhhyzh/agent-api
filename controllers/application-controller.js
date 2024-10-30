@@ -90,6 +90,7 @@ exports.list = async (req, res) => {
     };
   }
   // if (req.query.psaplsts && req.query.psaplsts !== "NEW")
+  if (req.query.psaplsts )
     option.psaplsts = req.query.psaplsts;
   if (req.query.psapltyp) option.psapltyp = req.query.psapltyp;
   // if (req.query.psaplsts === "NEW") {
