@@ -255,7 +255,8 @@ exports.findOne = async (req, res) => {
 
           let history = await psaplhis.findAll({where:{psaplref:req.query.id},raw:true})
           let newHistoryArr = []
-          for(const h in history){
+          for(var i =0;i<history.length;i++) {
+            let h = history[i]
             if (!_.isEmpty(h.psaplstn)) {
               let gencode = await common.retrieveSpecificGenCodes(
                 req,
