@@ -240,10 +240,10 @@ exports.findOne = async (req, res) => {
             obj.psadradsh = "";
           }
 
-          if(obj.psaplsts==="PPY"){
-            obj.userType = "AGT"
+          if(obj.psaplsts==='NEW'){
+            obj.psusrtyp = "AGT"
           }else{
-            obj.userType = "ADM"
+            obj.psusrtyp = "ADM"
           }
 
           return returnSuccess(
@@ -554,6 +554,8 @@ exports.approval = async (req, res) => {
     if (!existingApplication)
       return returnError(req, 500, "NORECORDFOUND", res);
 
+    if(existingApplication.psaplsts==="NEW"&&psusrtyp!=="AGT") return returnError(req,500,"INVALIDAUTHORITY",res)
+    else if(psusrtyp!=="ADM") return returnError(req,500,"INVALIDAUTHORITY",res)
     // Update Application Information
     await psagtapl.update(
       {
