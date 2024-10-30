@@ -9,12 +9,12 @@ module.exports = (sequelize, Sequelize) => {
       },
       psaplnme: {
         type: Sequelize.STRING(255),
-        allowNull: false,
+        // allowNull: false,
         // Applicant Name
       },
       psaplidn: {
         type: Sequelize.STRING(50),
-        allowNull: false,
+        // allowNull: false,
         // Applicant ID Number
       },
       psaplidt: {
@@ -24,7 +24,7 @@ module.exports = (sequelize, Sequelize) => {
       },
       psapldat: {
         type: Sequelize.DATE,
-        allowNull: false,
+        // allowNull: false,
         // Application Date
       },
       psapltyp: {
@@ -58,12 +58,12 @@ module.exports = (sequelize, Sequelize) => {
       },
       psapldob: {
         type: Sequelize.STRING(25),
-        allowNull: false,
+        // allowNull: false,
         // Date of Birth / Incorporation
       },
       psaplacd: {
         type: Sequelize.STRING(10),
-        allowNull: false,
+        // allowNull: false,
         // Highest Academic Qualification
       },
       psaplcop: {
@@ -72,17 +72,17 @@ module.exports = (sequelize, Sequelize) => {
       },
       psaplicn: {
         type: Sequelize.STRING(255),
-        allowNull: false,
+        // allowNull: false,
         // Income Tax Number
       },
       psapleml: {
         type: Sequelize.STRING(255),
-        allowNull: false,
+        // allowNull: false,
         // Applicant Email Address
       },
       psaplphn: {
         type: Sequelize.STRING(255),
-        allowNull: false,
+        // allowNull: false,
         // Applicant Phone Number
       },
       crtuser: {
