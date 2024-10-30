@@ -276,7 +276,7 @@ exports.findOne = async (req, res) => {
             h.psaplstd =  await common.formatDateTime( h.psaplstd,"12")
             newHistoryArr.push(h)
           }
-          obj.history = history
+          obj.history = newHistoryArr
           obj.editable = checkAuthorityMapping(obj.psaplsts,req.user.psusrtyp)
           obj.actions = getActionsForStatus(obj.psaplsts)
 
