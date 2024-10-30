@@ -1,6 +1,6 @@
 module.exports = (sequelize, Sequelize) => {
-  const psagtapl = sequelize.define(
-    "psagtapl",
+  const psaplhis = sequelize.define(
+    "psaplhis",
     {
       psaplref: {
         type: Sequelize.STRING(255),
@@ -9,10 +9,14 @@ module.exports = (sequelize, Sequelize) => {
       },
       psaplsto: {
         type: Sequelize.STRING(10),
+        allowNull: false,
+
         // Application Status Old
       },
       psaplstn: {
         type: Sequelize.STRING(10),
+        allowNull: false,
+
         // Application Status New
       },
       psaplstd: {
@@ -39,11 +43,11 @@ module.exports = (sequelize, Sequelize) => {
       indexes: [
         {
           unique: true,
-          fields: ["psaplref"],
+          fields: ["psaplref","psaplstd"],
         },
       ],
     }
   );
 
-  return psagtapl;
+  return psaplhis;
 };
