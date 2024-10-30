@@ -159,7 +159,7 @@ exports.list = async (req, res) => {
         obj.psaplcomdsc = gencode.prgedesc ? gencode.prgedesc : "";
       }
 
-      obj.psapldat = await formatDate(obj.psapldat,"-")
+      obj.psapldat = await common.formatDate(obj.psapldat,"-")
       newRows.push(obj);
     }
 
