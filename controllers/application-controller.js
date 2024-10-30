@@ -565,31 +565,14 @@ exports.approval = async (req, res) => {
         where: { psaplref: req.body.id, psadrtyp: "REG" },
         raw: true,
       });
-      let psmbradrh = await psmbradr.findOne({
+      let psmbradrhobj = await psmbradr.findOne({
         where: { psaplref: req.body.id, psadrtyp: "HOME" },
         raw: true,
       });
       let obj = {}
-      if (psmbradrh) {
-        obj.psadrad1h = psmbradrh.psadrad1;
-        obj.psadrad2h = psmbradrh.psadrad2;
-        obj.psadrad3h = psmbradrh.psadrad3;
-        obj.psadrad4h = psmbradrh.psadrad4;
-        obj.psadradph = psmbradrh.psadradp;
-        obj.psadradch = psmbradrh.psadradc;
-        obj.psadradsh = psmbradrh.psadrads;
-      } else {
-        obj.psadrad1h = "";
-        obj.psadrad2h = "";
-        obj.psadrad3h = "";
-        obj.psadrad4h = "";
-        obj.psadradph = "";
-        obj.psadradch = "";
-        obj.psadradsh = "";
-      }
-
+      
       //Validation
-      const { errors, isValid } = validateApplicationInput(      { ...existingApplication, ...psmbrbnkobj, ...psmbradrobj },   "S");
+      const { errors, isValid } = validateApplicationInput(      { ...existingApplication, ...psmbrbnkobj, ...psmbradrobj, ...psmbradrhobj },   "S");
       if (!isValid) return returnError(req, 400, errors, res);
 
     }
