@@ -2,13 +2,12 @@
 const db = require("../models");
 const _ = require("lodash");
 const fs = require("fs");
+const bcrypt = require("bcryptjs");
 // Table File
 const psagtapl = db.psagtapl;
 const psmbradr = db.psmbradr;
 const psapldoc = db.psapldoc;
 const prgencde = db.prgencde;
-const psmbrprf = db.psmbrprf;
-const psusrprf = db.psusrprf;
 const pstiepar = db.pstiepar;
 const psfappar = db.psfappar;
 const psnotipf = db.psnotipf;
@@ -16,6 +15,8 @@ const pstrcpar = db.pstrcpar;
 const psodrmas = db.psodrmas;
 const psmbrbnk = db.psmbrbnk;
 const psaplhis = db.psaplhis;
+const psusrprf = db.psusrprf;
+const psmbrprf = db.psmbrprf;
 
 // Common Function
 const Op = db.Sequelize.Op;
@@ -657,6 +658,7 @@ exports.approval = async (req, res) => {
       req.body.psaplrmk,
       req.user.psusrunm
     );
+
     // Write Maintenance Log -- Application
     common.writeMntLog(
       "psagtapl",
@@ -700,7 +702,58 @@ exports.approval = async (req, res) => {
         );
     }
     // Send Email & Push Notification
+    if (req.body.psaplsts === "APV") {
+      let newMember = {
+        psmbruid: updatedApp.psmbruid,
+        psmbrnme: updatedApp.psaplnme,
+        psmbrphn: updatedApp.psaplphn,
+        psmbreml: updatedApp.psapleml,
+        psmbrpnm: updatedApp.psaplnnm,
+        psmbrraw: updatedApp.psaplphn,
+        psmbrctc: updatedApp.psaplphn,
+        psmbrsts: "A",
+        psmbrstd: new Date(),
+        psmbrdob: data.psapldob,
+        psmbrtyp: "AGT",
+        psmbrtad: new Date(),
+        crtuser: req.user.psusrunm,
+        mntuser: req.user.psusrunm,
+      };
+      let agent = await createAgentProfile(newMember);
+      let newUser = {
+        psusrunm: updatedApp.psaplidn,
+        psusrnam: updatedApp.psaplidn,
+        psusreml: updatedApp.psapleml,
+        psusrpwd: hashPassword(description),
 
+        psusrphn: updatedApp.psaplphn,
+
+        crtuser: req.user.psusrunm,
+        mntuser: req.user.psusrunm,
+      };
+
+      let user = await createUserProfile(newUser);
+      // Write Maintenance Log
+      common.writeMntLog(
+        "psmbrprf",
+        null,
+        agent,
+        agent.psmbruid,
+        "A",
+        req.user.psusrunm,
+        "Member Profile" // Actually Useless
+      );
+      // Write Maintenance Log
+      common.writeMntLog(
+        "psusrprf",
+        null,
+        user,
+        user.psusrunm,
+        "A",
+        req.user.psusrunm,
+        "User Profile" // Actually Useless
+      );
+    }
     return returnSuccess(200, "RECORDUPDATED", res);
   } catch (err) {
     console.log(err);
@@ -1610,6 +1663,112 @@ async function createHistory(
     return record.get({ plain: true });
   } catch (error) {
     console.error("Error creating record:", error);
+    throw error;
+  }
+}
+
+const createAgentProfile = async (data) => {
+  try {
+    // Retrieve Application Prefix
+    let prefix = await common.retrieveSpecificGenCodes(req, "MBR", "PREFIX");
+    if (!prefix || _.isEmpty(prefix.prgedesc)) prefix = "";
+    else prefix = prefix.prgedesc;
+
+    let date = await common.formatDate(new Date(), "");
+
+    // Retrieve Application Start Sequence
+    let sqn = await common.retrieveSpecificGenCodes(req, "MBR", "SEQN");
+    if (!sqn || _.isEmpty(sqn.prgedesc)) sqn = "800";
+    else sqn = sqn.prgedesc;
+
+    // Generate Application ID
+    let next_sqn = await common.getNextRunning("MBR");
+    if (!next_sqn || _.isEmpty("" + next_sqn)) next_sqn = sqn;
+    else next_sqn = next_sqn;
+    const psmbruid = next_sqn;
+    // Assuming 'psmbrprf' is the model name and it has already been imported
+    // Define regex to capture country code and the rest of the phone number
+    const result = parsePhoneNumber(data.psmbrphn);
+
+    const newRecord = await psmbrprf.create({
+      psmbruid: psmbruid,
+      psmbrnme: data.psmbrnme,
+      psmbrphn: data.psmbrphn,
+      psmbreml: data.psmbreml,
+      psmbrpnm: data.psmbrpnm || "",
+      psmbrraw: result.rawPhoneNumber,
+      psmbrctc: result.countryCode,
+      psmbrsts: data.psmbrsts || "",
+      psmbrstd: data.psmbrstd || new Date(),
+      psmbrdob: data.psmbrdob || "",
+      psmbrtyp: data.psmbrtyp,
+      psmbrtad: data.psmbrtad || new Date(),
+      crtuser: data.crtuser || "",
+      mntuser: data.mntuser || "",
+    });
+    console.log("Record created successfully:", newRecord);
+    return newRecord.get({ plain: true });
+  } catch (error) {
+    console.error("Error creating record:", error);
+    throw error;
+  }
+};
+const createUserProfile = async (data) => {
+  try {
+    let gencode = await common.retrieveSpecificGenCodes(req, "AGT", "PWD");
+    let description = gencode.prgedesc ? gencode.prgedesc : "ABC123";
+
+    // Assuming 'psmbrprf' is the model name and it has already been imported
+    const newRecord = await psusrprf.create({
+      psusrunm: data.psusrunm,
+      psusrnam: data.psusrnam,
+      psusreml: data.psmbreml,
+      psusrpwd: hashPassword(description),
+      psusrsts: "A",
+      psusrtyp: "AGT",
+      psusrphn: data.psusrphn,
+      psusrrol: "AGT",
+      crtuser: data.crtuser || "",
+      mntuser: data.mntuser || "",
+    });
+
+    console.log("Record created successfully:", newRecord);
+    return newRecord.get({ plain: true });
+  } catch (error) {
+    console.error("Error creating record:", error);
+    throw error;
+  }
+};
+
+function parsePhoneNumber(fullPhoneNumber) {
+  // Define regex to capture country code and the rest of the phone number
+  const phoneRegex = /^\+?(\d{1,3})\s?(\d+)$/;
+
+  // Match the input with regex
+  const match = fullPhoneNumber.match(phoneRegex);
+
+  // Check if the match is valid
+  if (match) {
+    const countryCode = match[1];
+    const rawPhoneNumber = match[2];
+    return { countryCode, rawPhoneNumber };
+  } else {
+    // Return null if the phone number format is invalid
+    return null;
+  }
+}
+
+async function hashPassword(password) {
+  try {
+    // Define the salt rounds (usually between 10-12 for production)
+    const saltRounds = 10;
+
+    // Generate a salt and hash the password
+    const hashedPassword = await bcrypt.hash(password, saltRounds);
+
+    return hashedPassword;
+  } catch (error) {
+    console.error("Error hashing password:", error);
     throw error;
   }
 }
