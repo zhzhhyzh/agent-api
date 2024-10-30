@@ -203,31 +203,31 @@ module.exports = function validateApplicationInput(data, type) {
     errors.psadrads = 'INVALIDVALUELENGTH&10';
   }
 
-  if (Validator.isEmpty(data.psadrad1h&&type==="S")) {
+  if (Validator.isEmpty(data.psadrad1h)&&type==="S") {
     errors.psadrad1h = "FIELDISREQUIRED";
   } else if (data.psadrad1h.length > 255) {
     errors.psadrad1h = 'INVALIDVALUELENGTH&255';
   }
 
-  if (Validator.isEmpty(data.psadrad2h&&type==="S")) {
+  if (Validator.isEmpty(data.psadrad2h)&&type==="S") {
     errors.psadrad2h = "FIELDISREQUIRED";
   } else if (data.psadrad2h.length > 255) {
     errors.psadrad2h = 'INVALIDVALUELENGTH&255';
   }
 
-  if (Validator.isEmpty(data.psadradph&&type==="S")) {
+  if (Validator.isEmpty(data.psadradph)&&type==="S") {
     errors.psadradph = "FIELDISREQUIRED";
   } else if (data.psadradph.length > 10) {
     errors.psadradph = 'INVALIDVALUELENGTH&10';
   }
 
-  if (Validator.isEmpty(data.psadradch&&type==="S")) {
+  if (Validator.isEmpty(data.psadradch)&&type==="S") {
     errors.psadradch = "FIELDISREQUIRED";
   } else if (data.psadradch.length > 10) {
     errors.psadradch = 'INVALIDVALUELENGTH&10';
   }
 
-  if (Validator.isEmpty(data.psadradsh&&type==="S")) {
+  if (Validator.isEmpty(data.psadradsh)&&type==="S") {
     errors.psadradsh = "FIELDISREQUIRED";
   } else if (data.psadradsh.length > 10) {
     errors.psadradsh = 'INVALIDVALUELENGTH&10';
