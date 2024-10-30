@@ -241,7 +241,7 @@ exports.findOne = async (req, res) => {
             obj.psadradsh = "";
           }
 
-          obj.viewable = checkAuthorityMapping(obj.psaplsts,req.user.psusrtyp)
+          obj.editable = checkAuthorityMapping(obj.psaplsts,req.user.psusrtyp)
           obj.actions = getActionsForStatus(obj.psaplsts)
 
           return returnSuccess(
@@ -1527,7 +1527,7 @@ async function createHistory(psaplref,oldStatus, newStatus, remarks, username ) 
       psaplrmk: remarks,
       crtuser: username,
       mntuser: username
-    },{transaction});
+    });
     return record.get({ plain: true });;
   } catch (error) {
     console.error("Error creating record:", error);
