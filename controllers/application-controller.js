@@ -689,7 +689,7 @@ exports.approval = async (req, res) => {
           psaplref: updatedApp.psaplref,
           // psapltyp: application.application./psapltyp,
           psapldat: await common.formatDateTime(
-            application.application.psapldat,
+            updatedApp.psapldat,
             "12"
           ),
         }
