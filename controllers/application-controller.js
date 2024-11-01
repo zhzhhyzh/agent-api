@@ -696,11 +696,13 @@ exports.approval = async (req, res) => {
           ),
         }
       );
+
+
       if (template && !_.isEmpty(template.msg))
         general.sendEmail(
           req,
           updatedApp.psapleml,
-          template.ttl,
+          template.title,
           template.msg,
           "AGT",
           true,
