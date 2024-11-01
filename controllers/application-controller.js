@@ -733,7 +733,6 @@ exports.approval = async (req, res) => {
         psusrunm: updatedApp.psaplidn,
         psusrnam: updatedApp.psaplidn,
         psusreml: updatedApp.psapleml,
-        psusrpwd: hashPassword(description),
 
         psusrphn: updatedApp.psaplphn,
 
