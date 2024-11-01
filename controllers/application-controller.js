@@ -679,7 +679,7 @@ exports.approval = async (req, res) => {
     );
 
     if (req.body.psaplsts === "REJ" || req.body.psaplsts === "APV") {
-      let notification = await psnotipf.findOne({where:{psnotcde:  req.body.psaplsts === "APV" ? "APLAPV" : "APLREJ",psnotchn:"EML",psnotsts:"Y"},raw:true})
+      let notification = await psnotipf.findOne({where:{psnotcde:  req.body.psaplsts === "APV" ? "APLAPV" : "APLREJ",psnotchn:"EML",psnotist:"Y"},raw:true})
       let template = await common.formatTemplate(
         notification,
         "EN",
