@@ -705,8 +705,8 @@ exports.approval = async (req, res) => {
           "AGT",
           true,
           updatedApp.psaplref,
-          [],
-          [],
+          "",
+          "",
           [],
           req.body.psaplsts === "APV" ? "APLAPV" : "APLREJ"
         );
