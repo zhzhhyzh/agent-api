@@ -1738,6 +1738,7 @@ const createUserProfile = async (req, data) => {
       psusrtyp: "AGT",
       psusrphn: data.psusrphn,
       psusrrol: "AGT",
+      psfstlgn:true,
       crtuser: data.crtuser || "",
       mntuser: data.mntuser || "",
     });
