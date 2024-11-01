@@ -731,7 +731,7 @@ exports.approval = async (req, res) => {
       let agent = await createAgentProfile(req,newMember);
       let newUser = {
         psusrunm: updatedApp.psaplidn,
-        psusrnam: updatedApp.psaplidn,
+        psusrnam: updatedApp.psaplnme,
         psusreml: updatedApp.psapleml,
 
         psusrphn: updatedApp.psaplphn,
@@ -740,7 +740,7 @@ exports.approval = async (req, res) => {
         mntuser: req.user.psusrunm,
       };
 
-      let user = await createUserProfile(newUser);
+      let user = await createUserProfile(req,newUser);
       // Write Maintenance Log
       common.writeMntLog(
         "psmbrprf",
