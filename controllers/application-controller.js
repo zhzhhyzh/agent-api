@@ -139,6 +139,14 @@ exports.list = async (req, res) => {
         );
         obj.psaplidtdsc = gencode.prgedesc ? gencode.prgedesc : "";
       }
+      if (!_.isEmpty(obj.psapltyp)) {
+        let gencode = await common.retrieveSpecificGenCodes(
+          req,
+          "CUSTTYPE",
+          obj.psapltyp
+        );
+        obj.psapltypdsc = gencode.prgedesc ? gencode.prgedesc : "";
+      }
       if (!_.isEmpty(obj.psaplsts)) {
         let gencode = await common.retrieveSpecificGenCodes(
           req,

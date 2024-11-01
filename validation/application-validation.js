@@ -81,11 +81,11 @@ module.exports = function validateApplicationInput(data, type) {
   //   errors.psapldat = "FIELDISREQUIRED";
   // }
 
-  // if (Validator.isEmpty(data.psapltyp)&&type==="S") {
-  //   errors.psapltyp = "FIELDISREQUIRED";
-  // } else if (data.psapltyp.length > 10) {
-  //   errors.psapltyp = 'INVALIDVALUELENGTH&10';
-  // }
+  if (Validator.isEmpty(data.psapltyp)&&type==="S") {
+    errors.psapltyp = "FIELDISREQUIRED";
+  } else if (data.psapltyp.length > 10) {
+    errors.psapltyp = 'INVALIDVALUELENGTH&10';
+  }
 
   // if (Validator.isEmpty(data.psaplsts)&&type==="S") {
   //   errors.psaplsts = "FIELDISREQUIRED";
