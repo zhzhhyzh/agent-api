@@ -728,7 +728,7 @@ exports.approval = async (req, res) => {
         crtuser: req.user.psusrunm,
         mntuser: req.user.psusrunm,
       };
-      let agent = await createAgentProfile(newMember);
+      let agent = await createAgentProfile(req,newMember);
       let newUser = {
         psusrunm: updatedApp.psaplidn,
         psusrnam: updatedApp.psaplidn,
@@ -1677,7 +1677,7 @@ async function createHistory(
   }
 }
 
-const createAgentProfile = async (data) => {
+const createAgentProfile = async (req, data) => {
   try {
     // Retrieve Application Prefix
     let prefix = await common.retrieveSpecificGenCodes(req, "MBR", "PREFIX");
@@ -1723,7 +1723,7 @@ const createAgentProfile = async (data) => {
     throw error;
   }
 };
-const createUserProfile = async (data) => {
+const createUserProfile = async (req, data) => {
   try {
     let gencode = await common.retrieveSpecificGenCodes(req, "AGT", "PWD");
     let description = gencode.prgedesc ? gencode.prgedesc : "ABC123";
