@@ -1244,7 +1244,7 @@ function create_application_information(req, t) {
           psaplidn: req.body.psaplidn, // Applicant ID Number
           psaplidt: req.body.psaplidt, // Applicant ID Type
           psapldat: new Date(), // Application Date
-          // psapltyp: req.body.psapltyp, // Application Type
+          psapltyp: req.body.psapltyp, // Application Type
           psaplsts: "NEW", // Application Status (default to "NEW")
           psaplstd: new Date(), // Application Status Date
           psaplapv: req.body.psaplapv || null, // Application Approver (if applicable)
@@ -1423,6 +1423,7 @@ function update_application_information(req, t, applicationId) {
           psaplnme: req.body.psaplnme, // Applicant Name
           psaplidn: req.body.psaplidn, // Applicant ID Number
           psaplidt: req.body.psaplidt, // Applicant ID Type
+          psapltyp: req.body.psapltyp, // Applicant ID Type
           // psapldat: new Date(), // Application Date
           // psapltyp: req.body.psapltyp, // Application Type
           psaplstd: new Date(), // Application Status Date
