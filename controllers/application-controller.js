@@ -684,9 +684,9 @@ exports.approval = async (req, res) => {
         "EN",
         "EML",
         {
-          psaplsal: application.application.psaplsal,
-          psaplnme: application.application.psaplnme,
-          psaplref: application.application.psaplref,
+          psaplsal: updatedApp.psaplsal,
+          psaplnme: updatedApp.psaplnme,
+          psaplref: updatedApp.psaplref,
           // psapltyp: application.application./psapltyp,
           psapldat: await common.formatDateTime(
             application.application.psapldat,
