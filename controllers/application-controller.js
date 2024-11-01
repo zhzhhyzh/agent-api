@@ -1732,7 +1732,7 @@ const createUserProfile = async (req, data) => {
       psusrunm: data.psusrunm,
       psusrnam: data.psusrnam,
       psusreml: data.psmbreml,
-      psusrpwd: hashPassword(description),
+      psusrpwd: await hashPassword(description),
       psusrsts: "A",
       psusrtyp: "AGT",
       psusrphn: data.psusrphn,
