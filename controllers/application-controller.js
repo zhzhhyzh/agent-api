@@ -684,7 +684,6 @@ exports.approval = async (req, res) => {
       let template = await common.formatTemplate(
         notification,
         "1",
-        "EML",
         {
           psaplsal: updatedApp.psaplsal,
           psmbrnme: updatedApp.psaplnme,
