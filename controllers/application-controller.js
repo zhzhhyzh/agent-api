@@ -680,14 +680,14 @@ exports.approval = async (req, res) => {
 
     if (req.body.psaplsts === "REJ" || req.body.psaplsts === "APV") {
       let notification = await psnotipf.findOne({where:{psnotcde:  req.body.psaplsts === "APV" ? "APLAPV" : "APLREJ",psnotchn:"EML",psnotist:"Y"},raw:true})
-      
+      console.log("METADATAAAAA",updatedApp )
       let template = await common.formatTemplate(
         notification,
         "1",
         "EML",
         {
           psaplsal: updatedApp.psaplsal,
-          psaplnme: updatedApp.psaplnme,
+          psmbrnmec: updatedApp.psaplnme,
           psaplref: updatedApp.psaplref,
           // psapltyp: application.application./psapltyp,
           psapldat: await common.formatDateTime(
