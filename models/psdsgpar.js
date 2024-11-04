@@ -17,6 +17,10 @@ module.exports = (sequelize, Sequelize) => {
             allowNull: false
             //Desgination Description
         },
+        psdsglds: {
+            type: Sequelize.STRING(255),
+            //Desgination Local Description
+        },
         psdsgsts: {
             type: Sequelize.STRING(10),
             defaultValue: "Y"

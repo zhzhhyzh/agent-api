@@ -7,6 +7,7 @@ module.exports = function validatePsdsgpar(data, type) {
     data.psdsgcde = !isEmpty(data.psdsgcde) ? data.psdsgcde : "";
     data.psdsgsqn = !isEmpty(data.psdsgsqn) ? data.psdsgsqn : 1;
     data.psdsgdsc = !isEmpty(data.psdsgdsc) ? data.psdsgdsc : "";
+    data.psdsglds = !isEmpty(data.psdsglds) ? data.psdsglds : "";
     data.psdsgsts = !isEmpty(data.psdsgsts) ? data.psdsgsts : "Y";
     // data.psdsgstd = !isEmpty(data.psdsgstd) ? data.psdsgstd : new Date();
     data.psdsgvfq = !isEmpty(data.psdsgvfq) ? data.psdsgvfq : "";
@@ -44,6 +45,9 @@ module.exports = function validatePsdsgpar(data, type) {
     } else {
         if (data.psdsgdsc.length > 255) errors.psdsgdsc = "INVALIDVALUELENGTH&255";
     }
+
+    if (data.psdsglds.length > 255) errors.psdsglds = "INVALIDVALUELENGTH&255";
+
 
     if (Validator.isEmpty(data.psdsgsts)) {
         errors.psdsgsts = "FIELDISREQUIRED";
@@ -88,7 +92,7 @@ module.exports = function validatePsdsgpar(data, type) {
     } else {
         if (data.psdsgaft.length > 10) errors.psdsgaft = "INVALIDVALUELENGTH&10";
     }
-    
+
     if (!Validator.isEmpty("" + data.psdsgmts) && isNaN(parseInt(data.psdsgmts)))
         errors.psdsgmts = "INVALIDDATAVALUE";
 
