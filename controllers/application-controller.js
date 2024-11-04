@@ -727,7 +727,7 @@ exports.approval = async (req, res) => {
         psmbrsts: "A",
         psmbrstd: new Date(),
         psmbrdob: updatedApp.psapldob,
-        psmbrtyp: "AGT",
+        psmbrtyp: "WA",
         psmbrtad: new Date(),
         crtuser: req.user.psusrunm,
         mntuser: req.user.psusrunm,
