@@ -20,6 +20,7 @@ const pssysann = db.pssysann;
 const psagtapl = db.psagtapl;
 const psmbradr = db.psmbradr;
 const psmbrbnk = db.psmbrbnk;
+const psdsgpar = db.psdsgpar;
 
 // Common Function
 const Op = db.Sequelize.Op;
@@ -199,16 +200,16 @@ exports.findOne = async (req, res) => {
             application.psaplstd = await formatDateTime(application.psaplstd)
           }
 
-          // if (!_.isEmpty(mbr.psmbrtyp)) {
-          //   let mbrtyp = await pstiepar.findOne({
-          //     where: {
-          //       pstiecde: mbr.psmbrtyp,
-          //     },
-          //     raw: true,
-          //   });
-          //   if (mbrtyp) mbr.psmbrtypdsc = mbrtyp.pstiedsc;
-          //   else mbr.psmbrtypdsc = mbr.psmbrtyp;
-          // }
+          if (!_.isEmpty(mbr.psmbrtyp)) {
+            let mbrtyp = await psdsgpar.findOne({
+              where: {
+                psdsgcde: mbr.psmbrtyp,
+              },
+              raw: true,
+            });
+            if (mbrtyp) mbr.psmbrtypdsc = mbrtyp.psdsgdsc;
+            else mbr.psmbrtypdsc = mbr.psmbrtyp;
+          }
 
           // Retrieve User Status
           if (mbr.psmbrsts && !_.isEmpty(mbr.psmbrsts)) {
