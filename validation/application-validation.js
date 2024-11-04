@@ -59,19 +59,19 @@ module.exports = function validateApplicationInput(data, type) {
   if (type==="C"&&Validator.isEmpty(data.id)) {
    errors.id = "FIELDISREQUIRED";
   }
-  if (Validator.isEmpty(data.psaplnme)&&type==="S") {
+  if (Validator.isEmpty(data.psaplnme)) {
     errors.psaplnme = "FIELDISREQUIRED";
   } else if (data.psaplnme.length > 255) {
     errors.psaplnme = 'INVALIDVALUELENGTH&255';
   }
 
-  if (Validator.isEmpty(data.psaplidn)&&type==="S") {
+  if (Validator.isEmpty(data.psaplidn)) {
     errors.psaplidn = "FIELDISREQUIRED";
   } else if (data.psaplidn.length > 50) {
     errors.psaplidn = 'INVALIDVALUELENGTH&50';
   }
 
-  if (Validator.isEmpty(data.psaplidt)&&type==="S") {
+  if (Validator.isEmpty(data.psaplidt)) {
     errors.psaplidt = "FIELDISREQUIRED";
   } else if (data.psaplidt.length > 10) {
     errors.psaplidt = 'INVALIDVALUELENGTH&10';
