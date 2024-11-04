@@ -17,6 +17,9 @@ const psmbrnot = db.psmbrnot;
 const psmbrprg = db.psmbrprg;
 const psmbrrqt = db.psmbrrqt;
 const pssysann = db.pssysann;
+const psagtapl = db.psagtapl;
+const psmbradr = db.psmbradr;
+const psmbrbnk = db.psmbrbnk;
 
 // Common Function
 const Op = db.Sequelize.Op;
@@ -99,6 +102,14 @@ exports.list = async (req, res) => {
     //   );
     //   obj.psmbrchkdsc = gencode.prgedesc ? gencode.prgedesc : "";
     // }
+    if (!_.isEmpty(obj.psmbrsts)) {
+      let gencode = await common.retrieveSpecificGenCodes(
+        req,
+        "MBRSTS",
+        obj.psmbrsts
+      );
+      obj.psmbrstsdsc = gencode.prgedesc ? gencode.prgedesc : "";
+    }
 
     // if (!_.isEmpty(obj.psmbrtyp)) {
     //   let tier = await pstiepar.findOne({
@@ -145,32 +156,67 @@ exports.findOne = async (req, res) => {
       .then(async (mbr) => {
         if (mbr) {
           mbr.id = mbr.psmbruid;
+          let id = req.query.id
+          let application = await psagtapl.findOne({where:{psaplref: id}})
+          
+          let psmbrbnkobj = await psmbrbnk.findOne({
+            where: { psaplref: id },
+            raw: true,
+          });
 
-          if (!_.isEmpty(mbr.psmbrchk)) {
-            let gencode = await common.retrieveSpecificGenCodes(
-              req,
-              "YESORNO",
-              mbr.psmbrchk
-            );
-            mbr.psmbrchkdsc = gencode.prgedesc ? gencode.prgedesc : "";
+          let psmbradrobj = await psmbradr.findOne({
+            where: { psaplref: id, psadrtyp: "REG" },
+            raw: true,
+          });
+          let psmbradrh = await psmbradr.findOne({
+            where: { psaplref: id, psadrtyp: "HOME" },
+            raw: true,
+          });
+
+          let obj = {}
+          if (psmbradrh) {
+            obj.psadrad1h = psmbradrh.psadrad1;
+            obj.psadrad2h = psmbradrh.psadrad2;
+            obj.psadrad3h = psmbradrh.psadrad3;
+            obj.psadrad4h = psmbradrh.psadrad4;
+            obj.psadradph = psmbradrh.psadradp;
+            obj.psadradch = psmbradrh.psadradc;
+            obj.psadradsh = psmbradrh.psadrads;
+          } else {
+            obj.psadrad1h = "";
+            obj.psadrad2h = "";
+            obj.psadrad3h = "";
+            obj.psadrad4h = "";
+            obj.psadradph = "";
+            obj.psadradch = "";
+            obj.psadradsh = "";
           }
 
-          if (!_.isEmpty(mbr.psmbrtyp)) {
-            let mbrtyp = await pstiepar.findOne({
-              where: {
-                pstiecde: mbr.psmbrtyp,
-              },
-              raw: true,
-            });
-            if (mbrtyp) mbr.psmbrtypdsc = mbrtyp.pstiedsc;
-            else mbr.psmbrtypdsc = mbr.psmbrtyp;
-          }
+          // if (!_.isEmpty(mbr.psmbrchk)) {
+          //   let gencode = await common.retrieveSpecificGenCodes(
+          //     req,
+          //     "YESORNO",
+          //     mbr.psmbrchk
+          //   );
+          //   mbr.psmbrchkdsc = gencode.prgedesc ? gencode.prgedesc : "";
+          // }
+
+          // if (!_.isEmpty(mbr.psmbrtyp)) {
+          //   let mbrtyp = await pstiepar.findOne({
+          //     where: {
+          //       pstiecde: mbr.psmbrtyp,
+          //     },
+          //     raw: true,
+          //   });
+          //   if (mbrtyp) mbr.psmbrtypdsc = mbrtyp.pstiedsc;
+          //   else mbr.psmbrtypdsc = mbr.psmbrtyp;
+          // }
 
           // Retrieve User Status
           if (mbr.psmbrsts && !_.isEmpty(mbr.psmbrsts)) {
             let status = await common.retrieveSpecificGenCodes(
               req,
-              "USRSTS",
+              "MBRSTS",
               mbr.psmbrsts
             );
             if (status && !_.isEmpty(status.prgedesc))
@@ -178,7 +224,7 @@ exports.findOne = async (req, res) => {
             else mbr.psmbrstsdsc = "";
           }
 
-          return returnSuccess(200, mbr, res);
+          return returnSuccess(200, {...mbr,...obj,...application,...psmbrbnkobj, ...psmbradrobj}, res);
         } else return returnError(req, 500, "NORECORDFOUND", res);
       })
       .catch((err) => {

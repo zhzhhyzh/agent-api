@@ -311,7 +311,10 @@ exports.create = async (req, res) => {
   //Validation
   const { errors, isValid } = validateApplicationInput(req.body, "A");
   if (!isValid) return returnError(req, 400, errors, res);
+  let is_exist = !!psagtapl.findOne({where:{psaplidn:req.body.psaplidn},raw:true});
+  if(is_exist) return returnError(req, 400, {psaplidn:"RECORDEXISTS"}, res);
   const t = await connection.sequelize.transaction();
+
 
   let application = await create_application_information(req, t).catch(
     (err) => {

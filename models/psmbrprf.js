@@ -1,84 +1,92 @@
 module.exports = (sequelize, Sequelize) => {
-  const psmbrprf = sequelize.define("psmbrprf", {
-    psmbruid: {
-      type: Sequelize.STRING(255),
-      allowNull: false,
-      // Agent UID
+  const psmbrprf = sequelize.define(
+    "psmbrprf",
+    {
+      psmbruid: {
+        type: Sequelize.STRING(255),
+        allowNull: false,
+        // Agent UID
+      },
+      psmbrnme: {
+        type: Sequelize.STRING(255),
+        allowNull: false,
+        // Agent Name
+      },
+      psmbrphn: {
+        type: Sequelize.STRING(255),
+        allowNull: false,
+        // Agent Phone Number
+      },
+      psmbreml: {
+        type: Sequelize.STRING(255),
+        allowNull: false,
+        // Agent Email
+      },
+      psmbrpnm: {
+        type: Sequelize.STRING(255),
+        defaultValue: "",
+        // Agent Nickname
+      },
+      psmbrraw: {
+        type: Sequelize.STRING(255),
+        allowNull: false,
+        // Agent Raw Phone Number
+      },
+      psmbrctc: {
+        type: Sequelize.STRING(10),
+        defaultValue: "",
+        // Phone Country Code (PHNPRE)
+      },
+      psmbrsts: {
+        type: Sequelize.STRING(10),
+        defaultValue: "",
+        // Agent Status
+      },
+      psmbrstd: {
+        type: Sequelize.DATE,
+        defaultValue: Sequelize.NOW,
+        // Agent Status Date
+      },
+      psmbrdob: {
+        type: Sequelize.STRING(10),
+        defaultValue: "",
+        // Agent DOB / Date of Incorporation
+      },
+      psmbrtyp: {
+        type: Sequelize.STRING(10),
+        allowNull: false,
+        // Agent Designation
+      },
+      psmbrtad: {
+        type: Sequelize.DATE,
+        defaultValue: Sequelize.NOW,
+        // Agent Designation Date Time
+      },
+      psaplref: {
+        type: Sequelize.STRING(255),
+        allowNull: false, // Application Reference Number
+      },
+      crtuser: {
+        type: Sequelize.STRING(255),
+        defaultValue: "",
+        // Created User
+      },
+      mntuser: {
+        type: Sequelize.STRING(255),
+        defaultValue: "",
+        // Maintained User
+      },
     },
-    psmbrnme: {
-      type: Sequelize.STRING(255),
-      allowNull: false,
-      // Agent Name
-    },
-    psmbrphn: {
-      type: Sequelize.STRING(255),
-      allowNull: false,
-      // Agent Phone Number
-    },
-    psmbreml: {
-      type: Sequelize.STRING(255),
-      allowNull: false,
-      // Agent Email
-    },
-    psmbrpnm: {
-      type: Sequelize.STRING(255),
-      defaultValue: "",
-      // Agent Nickname
-    },
-    psmbrraw: {
-      type: Sequelize.STRING(255),
-      allowNull: false,
-      // Agent Raw Phone Number
-    },
-    psmbrctc: {
-      type: Sequelize.STRING(10),
-      defaultValue: "",
-      // Phone Country Code (PHNPRE)
-    },
-    psmbrsts: {
-      type: Sequelize.STRING(10),
-      defaultValue: "",
-      // Agent Status
-    },
-    psmbrstd: {
-      type: Sequelize.DATE,
-      defaultValue: Sequelize.NOW,
-      // Agent Status Date
-    },
-    psmbrdob: {
-      type: Sequelize.STRING(10),
-      defaultValue: "",
-      // Agent DOB / Date of Incorporation
-    },
-    psmbrtyp: {
-      type: Sequelize.STRING(10),
-      allowNull: false,
-      // Agent Designation
-    },
-    psmbrtad: {
-      type: Sequelize.DATE,
-      defaultValue: Sequelize.NOW,
-      // Agent Designation Date Time
-    },
-    crtuser: {
-      type: Sequelize.STRING(255),
-      defaultValue: "",
-      // Created User
-    },
-    mntuser: {
-      type: Sequelize.STRING(255),
-      defaultValue: "",
-      // Maintained User
+    {
+      freezeTableName: true,
+      indexes: [
+        {
+          unique: true,
+          fields: ["psmbruid", "psmbrphn", "psmbreml"],
+        },
+      ],
     }
-  }, {
-    freezeTableName: true,
-    indexes: [
-      {
-        unique: true,
-        fields: ['psmbruid', 'psmbrphn', 'psmbreml']
-      }
-    ]
-  });
+  );
 
   return psmbrprf;
 };
