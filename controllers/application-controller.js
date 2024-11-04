@@ -647,7 +647,7 @@ exports.approval = async (req, res) => {
     
     }
     if(req.body.psaplidn){
-      let is_exist = await psagtapl.findOne({where:{psaplidn:req.body.psaplidn},raw:true});
+      let is_exist = await psagtapl.findOne({where:{psaplidn:req.body.psaplidn,psaplref:{[Op.ne]:req.body.id}},raw:true});
       if(is_exist) return returnError(req, 400, {psaplidn:"RECORDEXISTS"}, res);
     }
     if (!checkAuthorityMapping(existingApplication.psaplsts, req.user.psusrtyp))
