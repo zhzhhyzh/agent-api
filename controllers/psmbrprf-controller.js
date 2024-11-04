@@ -192,14 +192,12 @@ exports.findOne = async (req, res) => {
             obj.psadradsh = "";
           }
 
-          // if (!_.isEmpty(mbr.psmbrchk)) {
-          //   let gencode = await common.retrieveSpecificGenCodes(
-          //     req,
-          //     "YESORNO",
-          //     mbr.psmbrchk
-          //   );
-          //   mbr.psmbrchkdsc = gencode.prgedesc ? gencode.prgedesc : "";
-          // }
+          if (!_.isEmpty(mbr.psmbrtad)) {
+            mbr.psmbrtad = await formatDateTime(mbr.psmbrtad)
+          }
+          if (!_.isEmpty(application.psaplstd)) {
+            application.psaplstd = await formatDateTime(application.psaplstd)
+          }
 
           // if (!_.isEmpty(mbr.psmbrtyp)) {
           //   let mbrtyp = await pstiepar.findOne({
