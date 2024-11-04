@@ -347,10 +347,10 @@ exports.update = async (req, res) => {
             where: {
                 psdsgcde: req.body.id
             }
-            , raw: true, attributes: { exclude: ['mntuser', 'updatedAt', 'createdAt'] }
+            , raw: true, attributes: { exclude: ['mntuser', 'createdAt'] }
         }).then(async found => {
             if (found) {
-                // if (isNaN(new Date(req.body.updatedAt)) || (new Date(found.updatedAt).getTime() !== new Date(req.body.updatedAt).getTime())) return returnError(req, 500, "RECORDOUTOFSYNC", res)
+                if (isNaN(new Date(req.body.updatedAt)) || (new Date(found.updatedAt).getTime() !== new Date(req.body.updatedAt).getTime())) return returnError(req, 500, "RECORDOUTOFSYNC", res)
 
                 const new_prd = {
                     psdsgsqn: req.body.psdsgsqn,

@@ -26,6 +26,7 @@ const psfappar = db.psfappar;
 const psnotipf = db.psnotipf;
 const psprdpar = db.psprdpar;
 const pstrcpar = db.pstrcpar;
+const psdsgpar = db.psdsgpar;
 
 const Op = db.Sequelize.Op;
 
@@ -550,6 +551,24 @@ router.get("/productType", async (req, res) => {
       raw: true,
       attributes: ["pstypcde", "pstypdsc"],
       order: [["pstypcde", "ASC"]],
+    })
+    .then((carmke) => {
+      if (carmke) return returnSuccess(200, { data: carmke }, res);
+      else return returnSuccess(200, { data: [] }, res);
+    })
+    .catch((err) => {
+      console.log(err);
+      return returnError(req, 500, "UNEXPECTEDERROR", res);
+
+    });
+});
+
+router.get("/psdsgpar", async (req, res) => {
+  await psdsgpar
+    .findAll({
+      raw: true,
+      attributes: ["psdsgcde", "psdsgdsc"],
+      order: [["psdsgcde", "ASC"]],
     })
     .then((carmke) => {
       if (carmke) return returnSuccess(200, { data: carmke }, res);

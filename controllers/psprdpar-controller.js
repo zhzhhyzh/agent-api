@@ -289,7 +289,7 @@ exports.update = async (req, res) => {
             where: {
                 psprdcde: req.body.id
             }
-            , raw: true, attributes: { exclude: ['mntuser', 'updatedAt', 'createdAt'] }
+            , raw: true, attributes: { exclude: ['mntuser', 'createdAt'] }
         }).then(async found => {
             if (found) {
                 if (isNaN(new Date(req.body.updatedAt)) || (new Date(found.updatedAt).getTime() !== new Date(req.body.updatedAt).getTime())) return returnError(req, 500, "RECORDOUTOFSYNC", res)
