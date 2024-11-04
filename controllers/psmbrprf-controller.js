@@ -76,13 +76,14 @@ exports.list = async (req, res) => {
       "psmbrnme",
       "psmbrphn",
       "psmbreml",
+      "psmbrpnm",
+      "psmbrraw",
+      "psmbrctc",
+      "psmbrsts",
+      "psmbrstd",
       "psmbrdob",
       "psmbrtyp",
-      "psmbrpts",
-      "psmbracs",
-      "psmbrchk",
-      "psmbrchd",
-      "psmbrack",
+      "psmbrtad",
     ],
   });
 
@@ -90,32 +91,31 @@ exports.list = async (req, res) => {
   for (var i = 0; i < rows.length; i++) {
     let obj = rows[i];
 
-    if (!_.isEmpty(obj.psmbrchk)) {
-      let gencode = await common.retrieveSpecificGenCodes(
-        req,
-        "YESORNO",
-        obj.psmbrchk
-      );
-      obj.psmbrchkdsc = gencode.prgedesc ? gencode.prgedesc : "";
-    }
+    // if (!_.isEmpty(obj.psmbrchk)) {
+    //   let gencode = await common.retrieveSpecificGenCodes(
+    //     req,
+    //     "YESORNO",
+    //     obj.psmbrchk
+    //   );
+    //   obj.psmbrchkdsc = gencode.prgedesc ? gencode.prgedesc : "";
+    // }
 
-    if (!_.isEmpty(obj.psmbrtyp)) {
-      let tier = await pstiepar.findOne({
-        where: {
-          pstiecde: obj.psmbrtyp,
-        },
-        raw: true,
-      });
+    // if (!_.isEmpty(obj.psmbrtyp)) {
+    //   let tier = await pstiepar.findOne({
+    //     where: {
+    //       pstiecde: obj.psmbrtyp,
+    //     },
+    //     raw: true,
+    //   });
 
-      if (tier)
-        obj.psmbrtypdsc =
-          req.headers["locale"] && req.headers["locale"].toLowerCase() == "zh"
-            ? tier.pstields
-            : tier.pstiedsc;
-      else obj.psmbrtypdsc = obj.psmbrtyp;
-    }
+    //   if (tier)
+    //     obj.psmbrtypdsc =
+    //       req.headers["locale"] && req.headers["locale"].toLowerCase() == "zh"
+    //         ? tier.pstields
+    //         : tier.pstiedsc;
+    //   else obj.psmbrtypdsc = obj.psmbrtyp;
+    // }
 
-    obj.psmbrpts = parseInt(obj.psmbrpts);
     newRows.push(obj);
   }
 
