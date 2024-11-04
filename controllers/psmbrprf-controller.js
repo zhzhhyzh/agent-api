@@ -156,8 +156,8 @@ exports.findOne = async (req, res) => {
       .then(async (mbr) => {
         if (mbr) {
           mbr.id = mbr.psmbruid;
-          let id = req.query.id
-          let application = await psagtapl.findOne({where:{psaplref: id}})
+          let id = mbr.psaplref
+          let application = await psagtapl.findOne({where:{psaplref: id},raw:true})
           
           let psmbrbnkobj = await psmbrbnk.findOne({
             where: { psaplref: id },
