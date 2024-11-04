@@ -193,8 +193,8 @@ module.exports = function validateApplicationInput(data, type) {
 
   if (Validator.isEmpty(data.psadradc)&&type==="S") {
     errors.psadradc = "FIELDISREQUIRED";
-  } else if (data.psadradc.length > 10) {
-    errors.psadradc = 'INVALIDVALUELENGTH&10';
+  } else if (data.psadradc.length > 255) {
+    errors.psadradc = 'INVALIDVALUELENGTH&255';
   }
 
   if (Validator.isEmpty(data.psadrads)&&type==="S") {
@@ -223,8 +223,8 @@ module.exports = function validateApplicationInput(data, type) {
 
   if (Validator.isEmpty(data.psadradch)&&type==="S") {
     errors.psadradch = "FIELDISREQUIRED";
-  } else if (data.psadradch.length > 10) {
-    errors.psadradch = 'INVALIDVALUELENGTH&10';
+  } else if (data.psadradch.length > 255) {
+    errors.psadradch = 'INVALIDVALUELENGTH&255';
   }
 
   if (Validator.isEmpty(data.psadradsh)&&type==="S") {
