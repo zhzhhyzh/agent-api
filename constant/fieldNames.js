@@ -538,6 +538,7 @@ const prlstasdt = "Last Assignation Datetime";
 //psprdpar
 const psprdcde = "Product Code";
 const psprddsc = "Product Description";
+const pscomdsg = "Desgination Agent Code";
 const psprdccr = "Currency Code";
 const psprdiss = "Issuer";
 const psprddmg = "Distribution Manager";
@@ -624,6 +625,7 @@ module.exports = {
   prtfarec: prtfarec,
   prtfaact: prtfaact,
   prfstlgn: prfstlgn,
+  pscomdsg:pscomdsg,
   //prfuncde
   prfuncde: prfuncde,
   prfunnme: prfunnme,
