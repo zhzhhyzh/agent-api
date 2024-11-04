@@ -193,15 +193,15 @@ exports.findOne = async (req, res) => {
             obj.psadradsh = "";
           }
 
-          if (!_.isEmpty(mbr.psmbrtad)) {
+          // if (!_.isEmpty(mbr.psmbrtad)) {
             let date = await common.formatDate(mbr.psmbrtad,"-")
             mbr.psmbrtad = date
-          }
-          if (!_.isEmpty(application.psaplstd)) {
-            let date = await common.formatDate(application.psaplstd,"-")
+          // }
+          // if (!_.isEmpty(application.psaplstd)) {
+            let date2 = await common.formatDate(application.psaplstd,"-")
 
-            application.psaplstd = date
-          }
+            application.psaplstd = date2
+          // }
 
           if (!_.isEmpty(mbr.psmbrtyp)) {
             let mbrtyp = await psdsgpar.findOne({
