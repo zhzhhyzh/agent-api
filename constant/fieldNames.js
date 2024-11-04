@@ -1148,5 +1148,4 @@ module.exports = {
   psbnkhol,
   psbnkrgn,
   psbnkdft,
-  psspophn,
 };
