@@ -311,8 +311,8 @@ exports.create = async (req, res) => {
   //Validation
   const { errors, isValid } = validateApplicationInput(req.body, "A");
   if (!isValid) return returnError(req, 400, errors, res);
-  let is_exist = !!psagtapl.findOne({where:{psaplidn:req.body.psaplidn},raw:true});
-  if(is_exist) return returnError(req, 400, {psaplidn:"RECORDEXISTS"}, res);
+ 
+ 
   const t = await connection.sequelize.transaction();
 
 
@@ -643,8 +643,13 @@ exports.approval = async (req, res) => {
         "S"
       );
       if (!isValid) return returnError(req, 400, errors, res);
-    }
 
+    
+    }
+    if(req.body.psaplidn){
+      let is_exist = await psagtapl.findOne({where:{psaplidn:req.body.psaplidn},raw:true});
+      if(is_exist) return returnError(req, 400, {psaplidn:"RECORDEXISTS"}, res);
+    }
     if (!checkAuthorityMapping(existingApplication.psaplsts, req.user.psusrtyp))
       return returnError(req, 500, "INVALIDAUTHORITY", res);
     // Update Application Information
