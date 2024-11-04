@@ -446,27 +446,6 @@ const pspymlds = "Local Description";
 const pspymmin = "Minimum Spent";
 const pspymchg = "Service Charge";
 const pspymrcp = "Proof of Payment Required";
-//psmbrapl
-const psaplref = "Application Reference";
-const psaplnme = "Full Name";
-const psaplidn = "ID No.";
-const psaplidt = "ID Type";
-const psapldat = "Application Date";
-const psapltyp = "Class of Membership";
-const psaplsts = "Status";
-const psaplstd = "Status Date";
-const psaplapv = "Approver";
-const psaplrmk = "Remarks";
-// const psmbruid = "Applicant Member ID";
-const psaplsps = "Spouse Information";
-const psaplcom = "Company Information";
-const psaplsal = "Title";
-const psaplpic = "Picture";
-const psaplgen = "Gender";
-const psapldob = "Date of Birth";
-const psaplnat = "Nationality";
-const psaplphn = "Phone Number";
-const psapleml = "Email";
 //psmrbchk
 const pschkcde = "Checklist Code";
 const pschksts = "Checklist Status";
@@ -476,25 +455,6 @@ const psfaptyp = "Firearm Type";
 const psfapmke = "Firearm Make";
 const psfapsnm = "Firearm Serial Number";
 const psdocfnm = "Firearm License Document";
-//psmbradr
-const psadrtyp = "Address Type";
-const psadrad1 = "Address Line 1";
-const psadrad2 = "Address Line 2";
-const psadrad3 = "Address Line 3";
-const psadrad4 = "Address Line 4";
-const psadradp = "Address Postal Code";
-const psadradc = "Address City";
-const psadrads = "Address State";
-//psmbrspo
-const pssposal = "Spouse Salutation";
-const pssponme = "Spouse Name";
-const psspoidt = "Spouse ID Type";
-const psspoidn = "Spouse ID Number";
-const psspodob = "Spouse DOB";
-const pssponat = "Spouse Nationality";
-const psspoeml = "Spouse Email Address";
-const psspophn = "Spouse Phone Number";
-const psspopic = "Spouse Profile Picture";
 //psmbrcom
 const pscomnme = "Company Name";
 const pscomad1 = "Company Address Line 1";
@@ -505,12 +465,6 @@ const pscomadp = "Company Address Postal Code";
 const pscomadc = "Company Address City";
 const pscomads = "Company Address State";
 const pscompos = "Company Position";
-//psapldoc
-const psdocnme = "Document Name";
-const psdocdsc = "Document Description";
-const psdoctyp = "Document Type";
-const psdocsqn = "Document Sequence";
-const psdocsts = "Document Status";
 
 //pstrcpar
 const pstrcref = "Training Course Reference";
@@ -590,7 +544,45 @@ const psdsgupn = "No. of Promotion";
 const psdsgupr = "Promotion Designation";
 const psdsgupd = "Duration";
 const psdsgupt = "Duration Terms";
-
+const psaplref = "Application Reference";
+const psaplnme = "Applicant Name";
+const psaplidn = "Applicant ID Number";
+const psaplidt = "Applicant ID Type";
+const psapldat = "Application Date";
+const psapltyp = "Application Type";
+const psaplsts = "Application Status";
+const psdocnme = "Document Name";
+const psdocdsc = "Document Description";
+const psdoctyp = "Document Type";
+const psdocsqn = "Document Sequence";
+const psdocsts = "Document Status";
+// const psmbruid = "Agent ID";
+const pscifuid = "Customer ID";
+const psadrtyp = "Address Type";
+const psadrad1 = "Address Line 1";
+const psadrad2 = "Address Line 2";
+const psadrad3 = "Address Line 3";
+const psadrad4 = "Address Line 4";
+const psadradp = "Address Postal Code";
+const psadradc = "Address City";
+const psadrads = "Address State";
+const psbnkref = "Bank Reference";
+const psbnknme = "Bank Name";
+const psbnkacn = "Bank Account Number";
+const psbnkhol = "Bank Account Holder Name";
+const psbnkrgn = "Bank Account NRIC / Reg No";
+const psbnkdft = "Default Bank Account Indicator";
+const psaplstd = "Application Status Date";
+const psaplapv = "Application Approver";
+const psaplrmk = "Application Approver Remarks";
+const psaplnnm = "Applicant Nickname";
+const psaplrcb = "Recruited By";
+const psapldob = "Date of Birth / Incorporation";
+const psaplacd = "Highest Academic Qualification";
+const psaplcop = "Current Occupation";
+const psaplicn = "Income Tax Number";
+const psapleml = "Applicant Email Address";
+const psaplphn = "Applicant Phone Number";
 
 module.exports = {
   //common
@@ -1178,4 +1170,44 @@ module.exports = {
   psdsgupr: psdsgupr,
   psdsgupd: psdsgupd,
   psdsgupt: psdsgupt,
+  psaplref,
+  psaplnme,
+  psaplidn,
+  psaplidt,
+  psapldat,
+  psapltyp,
+  psaplsts,
+  psaplstd,
+  psaplapv,
+  psaplrmk,
+  psaplnnm,
+  psaplrcb,
+  psapldob,
+  psaplacd,
+  psaplcop,
+  psaplicn,
+  psapleml,
+  psaplphn,
+  psdocnme,
+  psdocdsc,
+  psdoctyp,
+  psdocsqn,
+  psdocsts,
+  psmbruid,
+  pscifuid,
+  psadrtyp,
+  psadrad1,
+  psadrad2,
+  psadrad3,
+  psadrad4,
+  psadradp,
+  psadradc,
+  psadrads,
+  psbnkref,
+  psbnknme,
+  psbnkacn,
+  psbnkhol,
+  psbnkrgn,
+  psbnkdft,
+  psspophn,
 };

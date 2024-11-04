@@ -30,6 +30,7 @@ const file_common = require("../common/file_common");
 // Input Validation
 const validatePsmbrprfInput = require("../validation/psmbrprf-validation");
 
+
 exports.list = async (req, res) => {
   let limit = 10;
   if (req.query.limit) limit = req.query.limit;
@@ -44,9 +45,8 @@ exports.list = async (req, res) => {
       [Op.or]: [
         { psmbruid: { [Op.eq]: req.query.search } },
         { psmbruid: { [Op.like]: "%" + req.query.search + "%" } },
-        { psmbrnam: { [Op.eq]: req.query.search } },
-        { psmbrnam: { [Op.like]: "%" + req.query.search + "%" } },
-
+        { psmbrnme: { [Op.eq]: req.query.search } },
+        { psmbrnme: { [Op.like]: "%" + req.query.search + "%" } },
         { psmbreml: { [Op.eq]: req.query.search } },
         { psmbreml: { [Op.like]: "%" + req.query.search + "%" } },
       ],
@@ -73,7 +73,7 @@ exports.list = async (req, res) => {
     attributes: [
       ["psmbruid", "id"],
       "psmbruid",
-      "psmbrnam",
+      "psmbrnme",
       "psmbrphn",
       "psmbreml",
       "psmbrdob",
@@ -191,7 +191,7 @@ exports.findOne = async (req, res) => {
 exports.update = async (req, res) => {
   if (!req.body.id) return returnError(req, 500, "RECORDIDISREQUIRED", res);
 
-  // //Validation
+  // Validation
   const { errors, isValid } = validatePsmbrprfInput(req.body, "C", false);
   if (!isValid) return returnError(req, 400, errors, res);
 
@@ -206,93 +206,23 @@ exports.update = async (req, res) => {
     .then(async (mbr) => {
       if (mbr) {
         // Find User Profile
-        let user = await psusrprf.findOne({
-          where: {
-            psusrunm: mbr.psmbrphn,
-          },
-          raw: true,
-          attributes: { exclude: ["mntuser", "updatedAt", "createdAt"] },
-        });
-        if (!user) return returnError(req, 500, "NORECORDFOUND", res);
-        // let ddlErrors = {}
-        // Validate Type
-
-        // let yesorno = await common.retrieveSpecificGenCodes(req,'YESORNO', req.body.psmbrchk);
-        // if (!yesorno || _.isEmpty(yesorno.prgedesc)) errors.psmbrchk = 'INVALIDDATAVALUE'
-
-        // if (!_.isEmpty(ddlErrors)) return returnError(req, 400, ddlErrors, res)
-        // let idt = await common.retrieveSpecificGenCodes(req,'IDTYPE', req.body.psmbridt);
-        // if (!idt || _.isEmpty(idt.prgedesc)) return returnError(req, 400, { psmbridt: "INVALIDDATAVALUE" }, res);
-
-        let status = await common.retrieveSpecificGenCodes(
-          req,
-          "USRSTS",
-          req.body.psmbrsts
-        );
-        if (!status || _.isEmpty(status.prgedesc))
-          return returnError(req, 400, { psmbrsts: "INVALIDDATAVALUE" }, res);
-
-        let member_dob = new Date(req.body.psmbrdob);
-        if (!member_dob || _.isNaN(member_dob.getTime())) {
-          return returnError(req, 400, { psmbrdob: "INVALIDDATAVALUE" }, res);
-        } else {
-          member_dob = member_dob.getFullYear() + "-" + _.padStart(member_dob.getMonth() + 1, 2, '0') + "-" + _.padStart(member_dob.getDate(), 2, '0');
-        }
-
-        const new_mbr = {
-          psmbrnam: req.body.psmbrnam,
-          // psmbrphn: req.body.psmbrphn,
+        let user = {
+          psmbrnme: req.body.psmbrnme,
+          psmbrphn: req.body.psmbrphn,
           psmbreml: req.body.psmbreml,
-          psmbrdob: member_dob,
-          // psmbrtyp: req.body.psmbrtyp,
-          // psmbrpts: req.body.psmbrpts,
-          // psmbracs: req.body.psmbracs,
-          // psmbrchk: req.body.psmbrchk,
-          // psmbrchd: req.body.psmbrchd,
-          // psmbrack: req.body.psmbrack,
-          psmbrsts: req.body.psmbrsts,
-          mntuser: req.user.psusrunm,
+          mntuser: req.body.username,
         };
 
         psmbrprf
-          .update(new_mbr, {
-            where: {
-              id: mbr.id,
-            },
-            returning: true,
-            plain: true,
+          .update(user, {
+            where: { psmbruid: req.body.id },
           })
-          .then(async () => {
-            if (new_mbr.psmbrsts != user.psusrsts) {
-              // Update User Status
-              await psusrprf.update(
-                {
-                  psusrsts: new_mbr.psmbrsts,
-                },
-                {
-                  where: {
-                    id: user.id,
-                  },
-                }
-              );
-              common.writeMntLog(
-                "psusrprf",
-                user,
-                await psusrprf.findByPk(user.id, { raw: true }),
-                user.psusrunm,
-                "C",
-                req.user.psusrunm
-              );
-            }
-            common.writeMntLog(
-              "psmbrprf",
-              mbr,
-              await psmbrprf.findByPk(mbr.id, { raw: true }),
-              mbr.psmbruid,
-              "C",
-              req.user.psusrunm
-            );
-            return returnSuccessMessage(req, 200, "RECORDUPDATED", res);
+          .then(async (updated) => {
+            if (updated) {
+              // Audit log
+              common.recordAuditLog(req, "psmbrprf", "UPDATE", user, req.body.id);
+              return returnSuccess(200, mbr, res);
+            } else return returnError(req, 500, "UPDATEFAILED", res);
           })
           .catch((err) => {
             console.log(err);
@@ -301,6 +231,7 @@ exports.update = async (req, res) => {
       } else return returnError(req, 500, "NORECORDFOUND", res);
     });
 };
+
 
 exports.register = async (req, res) => {
   // //Validation
@@ -467,181 +398,115 @@ exports.check_exist = async (req, res) => {
   else return returnSuccess(200, { new: "N" }, res);
 };
 
+
 exports.update_profile = async (req, res) => {
-  if (req.user.psusrrol != "MBR")
+  if (req.user.psusrrol !== "AGT") {
     return returnError(req, 500, "INVALIDAUTHORITY", res);
+  }
+
   let member = await psmbrprf.findOne({
     where: { psmbruid: req.user.psmbruid },
     raw: true,
   });
 
-  if (member) {
-    // const t = await connection.sequelize.transaction();
-
-    let err = {};
-    let err_ind = false;
-    if (!req.body.psmbrnme || req.body.psmbrnme == "") {
-      err_ind = true;
-      err.psmbrnme = "FIELDISREQUIRED";
-    }
-
-    if (!req.body.psmbrdob || req.body.psmbrdob == "") {
-      err_ind = true;
-      err.psmbrdob = "FIELDISREQUIRED";
-    }
-    else if (isNaN(new Date(req.body.psmbrdob).getTime())) {
-      err_ind = true;
-      err.psmbrdob = "INVALIDDATAVALUE";
-    }
-
-    if (!req.body.psmbrctc || req.body.psmbrctc == "") {
-      err_ind = true;
-      err.psmbrctc = "FIELDISREQUIRED"
-    } else {
-      // Check Country Code if Exist
-      let ctc_description = await common.retrieveSpecificGenCodes(req, "PHNPRE", req.body.psmbrctc);
-      if (!ctc_description || _.isEmpty('' + ctc_description.prgedesc)) {
-        err_ind = true;
-        err.psmbrctc = "INVALIDDATAVALUE"
-      }
-    }
-
-    if (!req.body.psmbrraw || req.body.psmbrraw == "") {
-      err_ind = true;
-      err.psmbrraw = "FIELDISREQUIRED"
-    }
-
-    if (err_ind) return returnError(req, 400, err, res);
-
-    let psmbrphn = member.psmbrphn
-    if (member.psmbrraw != req.body.psmbrraw) {
-      let prefix = req.body.psmbrctc;
-      prefix = prefix.replace("+", "");
-      psmbrphn = prefix + req.body.psmbrraw;
-    }
-
-    let update_payload = {
-      psmbrphn: psmbrphn,
-      psmbrctc: req.body.psmbrctc,
-      psmbrraw: req.body.psmbrraw
-    }
-
-    let member_dob = new Date(req.body.psmbrdob);
-    if (!member_dob || _.isNaN(member_dob.getTime())) {
-      return returnError(req, 400, { psmbrdob: "INVALIDDATAVALUE" }, res);
-    } else {
-      member_dob = member_dob.getFullYear() + "-" + _.padStart(member_dob.getMonth() + 1, 2, '0') + "-" + _.padStart(member_dob.getDate(), 2, '0');
-    }
-
-    if (member.psmbrnme != req.body.psmbrnme) update_payload.psmbrnme = req.body.psmbrnme;
-    if (member.psmbrdob != member_dob) update_payload.psmbrdob = member_dob;
-
-    if (req.body.psmbrpic && !_.isEmpty('' + req.body.psmbrpic) && req.body.psmbrpic != member.psmbrpic) {
-      // Update Profile Picture
-      // Find Existence of the picture
-      let picture_obj = await file_common.retrieve_document(req.body.psmbrpic).catch(err => { return false; });
-      if (!picture_obj) return returnError(req, 500, "DOCUMENTNOTFOUND", res);
-
-      update_payload.psmbrpic = req.body.psmbrpic;
-    }
-
-    psmbrprf
-      .update(
-        update_payload,
-        { where: { psmbruid: member.psmbruid } }
-      )
-      .then(async () => {
-        psusrprf
-          .findOne({ where: { psusrunm: req.user.psusrunm }, raw: true })
-          .then(async (user) => {
-            if (user) {
-              psusrprf
-                .update(
-                  {
-                    psusrnam: req.body.psmbrnam,
-                    psusreml: req.body.psmbreml,
-                  },
-                  { where: { psusrunm: user.psusrunm } }
-                )
-                .then(async () => {
-                  common.writeMntLog(
-                    "psmbrprf",
-                    member,
-                    await psmbrprf.findOne({
-                      where: { psmbruid: member.psmbruid },
-                      raw: true,
-                    }),
-                    member.psmbruid,
-                    "C",
-                    req.user.psusrunm
-                  );
-                  common.writeMntLog(
-                    "psusrprf",
-                    user,
-                    await psusrprf.findOne({
-                      where: { psusrunm: user.psusrunm },
-                      raw: true,
-                    }),
-                    user.psusrunm,
-                    "C",
-                    req.user.psusrunm
-                  );
-
-                  await file_common.move_document(req.body.psmbrpic, 15);
-                  return returnSuccessMessage(req, 200, "RECORDUPDATED", res);
-                })
-                .catch(async (err) => {
-                  console.log(err);
-                  return returnError(req, 500, "UNEXPECTEDERROR", res);
-                });
-            } else {
-              return returnError(req, 500, "USERNOTFOUND", res);
-            }
-          });
-      })
-      .catch(async (err) => {
-        console.log(err);
-        return returnError(req, 500, "UNEXPECTEDERROR", res);
-      });
-  } else {
+  if (!member) {
     return returnError(req, 500, "USERNOTFOUND", res);
+  }
+
+  let errors = {};
+  if (!req.body.psmbrnme) errors.psmbrnme = "FIELDISREQUIRED";
+  if (!req.body.psmbrdob) errors.psmbrdob = "FIELDISREQUIRED";
+  else if (isNaN(new Date(req.body.psmbrdob).getTime())) errors.psmbrdob = "INVALIDDATAVALUE";
+
+  if (!req.body.psmbrctc) errors.psmbrctc = "FIELDISREQUIRED";
+  else {
+    let ctc_description = await common.retrieveSpecificGenCodes(req, "PHNPRE", req.body.psmbrctc);
+    if (!ctc_description || _.isEmpty(ctc_description.prgedesc)) errors.psmbrctc = "INVALIDDATAVALUE";
+  }
+
+  if (!req.body.psmbrraw) errors.psmbrraw = "FIELDISREQUIRED";
+
+  if (Object.keys(errors).length) return returnError(req, 400, errors, res);
+
+  let psmbrphn = member.psmbrraw === req.body.psmbrraw ? member.psmbrphn : req.body.psmbrctc.replace("+", "") + req.body.psmbrraw;
+  let update_payload = {
+    psmbrnme: req.body.psmbrnme,
+    psmbrdob: new Date(req.body.psmbrdob).toISOString().split("T")[0],
+    psmbrphn: psmbrphn,
+    psmbrctc: req.body.psmbrctc,
+    psmbrraw: req.body.psmbrraw,
+  };
+
+  if (req.body.psmbrpic && req.body.psmbrpic !== member.psmbrpic) {
+    let picture_obj = await file_common.retrieve_document(req.body.psmbrpic).catch(() => false);
+    if (!picture_obj) return returnError(req, 500, "DOCUMENTNOTFOUND", res);
+    update_payload.psmbrpic = req.body.psmbrpic;
+  }
+
+  const transaction = await sequelize.transaction();
+  try {
+    await psmbrprf.update(update_payload, { where: { psmbruid: member.psmbruid }, transaction });
+
+    let user = await psusrprf.findOne({ where: { psusrunm: req.user.psusrunm }, raw: true });
+    if (!user) {
+      await transaction.rollback();
+      return returnError(req, 500, "USERNOTFOUND", res);
+    }
+
+    await psusrprf.update(
+      {
+        psusrnam: req.body.psmbrnme,
+        psusreml: req.body.psmbreml,
+      },
+      { where: { psusrunm: user.psusrunm }, transaction }
+    );
+
+    common.writeMntLog("psmbrprf", member, update_payload, member.psmbruid, "C", req.user.psusrunm);
+    common.writeMntLog("psusrprf", user, { psusrnam: req.body.psmbrnme, psusreml: req.body.psmbreml }, user.psusrunm, "C", req.user.psusrunm);
+
+    if (req.body.psmbrpic) await file_common.move_document(req.body.psmbrpic, 15);
+
+    await transaction.commit();
+    return returnSuccessMessage(req, 200, "RECORDUPDATED", res);
+  } catch (err) {
+    await transaction.rollback();
+    console.log(err);
+    return returnError(req, 500, "UNEXPECTEDERROR", res);
   }
 };
 
 exports.profile = async (req, res) => {
-  if (req.user.psusrrol != "MBR")
+  if (req.user.psusrrol !== "AGT") {
     return returnError(req, 500, "INVALIDAUTHORITY", res);
-  else {
-    psmbrprf
-      .findOne({
-        where: {
-          psmbruid: req.user.psmbruid,
-        },
-        raw: true,
-      })
-      .then(async (mbr) => {
-        if (mbr) {
-          mbr.id = mbr.psmbruid;
+  }
 
-          if (!_.isEmpty(mbr.psmbrtyp)) {
-            let tier = await pstiepar.findOne({
-              where: { pstiecde: mbr.psmbrtyp },
-              raw: true,
-              attributes: ["pstiedsc"],
-            });
-            if (tier) {
-              mbr.psmbrtypdsc = tier.pstiedsc ? tier.pstiedsc : "";
-            }
-          }
-          return returnSuccess(200, mbr, res);
-        } else return returnError(req, 500, "NORECORDFOUND", res);
-      })
-      .catch((err) => {
-        console.log(err);
-        return returnError(req, 500, "UNEXPECTEDERROR", res);
+  try {
+    let mbr = await psmbrprf.findOne({
+      where: { psmbruid: req.user.psmbruid },
+      raw: true,
+    });
+
+    if (!mbr) {
+      return returnError(req, 500, "NORECORDFOUND", res);
+    }
+
+    mbr.id = mbr.psmbruid;
+    if (mbr.psmbrtyp) {
+      let tier = await pstiepar.findOne({
+        where: { pstiecde: mbr.psmbrtyp },
+        raw: true,
+        attributes: ["pstiedsc"],
       });
+      mbr.psmbrtypdsc = tier ? tier.pstiedsc : "";
+    }
+
+    return returnSuccess(200, mbr, res);
+  } catch (err) {
+    console.log(err);
+    return returnError(req, 500, "UNEXPECTEDERROR", res);
   }
 };
+
 
 exports.home = async (req, res) => {
   let member = await psmbrprf.findOne({
