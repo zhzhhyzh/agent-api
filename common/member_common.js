@@ -266,12 +266,19 @@ async function getAllSuccessors(memberId) {
       })
 
       if(user){
-        let member = await psmbrprf.findOne({
+        let application = await psagtapl.findOne({
           where:{
-            psmbridn: user.psusrunm
+            psaplidn: user.psusrunm
           }
         , raw:true})
-        if(member) obj.prev = member.psmbruid 
+        if(application) {
+          let member = await psmbrprf.findOne({
+            where:{
+              psaplref: application.psaplref
+            }
+          , raw:true})
+          obj.prev = member ? member.psmbruid  : ''
+        }
         else{
           obj.prev = ''
         }
