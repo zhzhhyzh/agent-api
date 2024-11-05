@@ -842,14 +842,14 @@ exports.profile = async (req, res) => {
     }
 
     mbr.id = mbr.psmbruid;
-    if (mbr.psmbrtyp) {
-      let tier = await pstiepar.findOne({
-        where: { pstiecde: mbr.psmbrtyp },
-        raw: true,
-        attributes: ["pstiedsc"],
-      });
-      mbr.psmbrtypdsc = tier ? tier.pstiedsc : "";
-    }
+    // if (mbr.psmbrtyp) {
+    //   let tier = await pstiepar.findOne({
+    //     where: { pstiecde: mbr.psmbrtyp },
+    //     raw: true,
+    //     attributes: ["pstiedsc"],
+    //   });
+    //   mbr.psmbrtypdsc = tier ? tier.pstiedsc : "";
+    // }
 
     return returnSuccess(200, mbr, res);
   } catch (err) {
