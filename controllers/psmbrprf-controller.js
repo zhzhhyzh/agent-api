@@ -188,13 +188,13 @@ async function getMemberOptions(req) {
   const option = {};
   if (req.user.psusrtyp === "AGT") {
     const member = await psmbrprf.findOne({
-      where: { psmbruid: req.query.psmbruid },
+      where: { psmbruid: req.query.id },
       raw: true,
     });
-
+    const application = await psagtapl.findOne({where:{psaplref:member.psaplref},raw:true})
     if (member && member.psaplref) {
       const applications = await psagtapl.findAll({
-        where: { psaplrcb: member.psmbridn },
+        where: { psaplrcb: application.psaplidn },
         raw: true,
       });
       const memberIds = await psmbrprf.findAll({
@@ -203,9 +203,9 @@ async function getMemberOptions(req) {
       });
       option.psagtuid = memberIds
         .map((m) => m.psmbruid)
-        .concat(req.query.psmbruid);
+        .concat(req.query.id);
     } else {
-      option.psagtuid = [req.query.psmbruid];
+      option.psagtuid = [req.query.id];
     }
   }
   return option;
