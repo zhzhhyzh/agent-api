@@ -21,9 +21,15 @@ const psagtapl = db.psagtapl;
 const psmbradr = db.psmbradr;
 const psmbrbnk = db.psmbrbnk;
 const psdsgpar = db.psdsgpar;
+const pscifmas = db.pscifmas;
+const psconmas = db.psconmas;
+const psconpsn = db.psconpsn;
+const pscontrx = db.pscontrx;
+const psprdpar = db.psprdpar;
 
 // Common Function
 const Op = db.Sequelize.Op;
+const sequelize = db.Sequelize;
 const returnError = require("../common/error");
 const returnSuccess = require("../common/success");
 const returnSuccessMessage = require("../common/successMessage");
@@ -67,14 +73,12 @@ exports.list = async (req, res) => {
   if (req.query.psmbrtyp && !_.isEmpty(req.query.psmbrtyp))
     option.psmbrtyp = req.query.psmbrtyp;
 
-  
-  let rows = []
+  let rows = [];
   let count = 0;
   if (req.user.psusrtyp === "AGT") {
-   rows = await getAllSuccessors()
-   count = rows.length;
-  }else{
-
+    rows = await getAllSuccessors();
+    count = rows.length;
+  } else {
     const { count: c, rows: r } = await psmbrprf.findAndCountAll({
       limit: parseInt(limit),
       offset: from,
@@ -98,8 +102,8 @@ exports.list = async (req, res) => {
       ],
     });
 
-    rows = r
-    count = c
+    rows = r;
+    count = c;
   }
 
   let newRows = [];
@@ -154,138 +158,216 @@ exports.list = async (req, res) => {
     );
   else return returnSuccess(200, { total: 0, data: [] }, res);
 };
-exports.sales = async (req, res) => {
-  let limit = 10;
-  if (req.query.limit) limit = req.query.limit;
 
-  let from = 0;
-  if (!req.query.page) from = 0;
-  else from = parseInt(req.query.page) * parseInt(limit);
+// Utility to parse pagination
+function getPagination(req) {
+  const limit = req.query.limit ? parseInt(req.query.limit) : 10;
+  const page = req.query.page ? parseInt(req.query.page) : 0;
+  const offset = page * limit;
+  return { limit, offset };
+}
 
-  let option = {};
-  let option2 = {};
-
-  if (req.user.psusrtyp === "AGT") {
-    if(req.query.type === "P"){
-      // personal
-      option.psagtuid = req.user.psmbruid
-    }else{
-      let member = await psmbrprf.findOne({where:{psmbruid:req.query.psmbruid},raw:true})
-      if(member && member.psaplref){
-        let applications = await psagtapl.findAll({where:{psaplrcb:member.psaplref},raw:true})
-        let memberIds = await psmbrprf.findAll({where:{psaplref:applications.map(obj => obj.psaplref)},raw:true})
-        option.psagtuid = memberIds.map(obj => obj.psmbruid)
-      }else{  
-        option.psagtuid = []
-      }
-    }
-  }
-  if (req.query.psprdcde) {
-    option.psprdcde = req.query.psprdcde
-  }
-
-  if (!_.isEmpty(req.query.from_date)) {
-    let from = new Date(req.query.from_date);
+// Utility to format date range conditions
+function getDateRangeCondition(fromDate, toDate) {
+  let condition = {};
+  if (fromDate) {
+    let from = new Date(fromDate);
     from.setHours(0, 0, 0, 0);
-    if (!_.isEmpty(req.query.to_date)) {
-      let to = new Date(req.query.to_date);
-      to.setHours(23, 59, 59, 999);
-      option2.pscontrd = {
-        [Op.and]: [{ [Op.gte]: from }, { [Op.lte]: to }],
-      };
-    } else {
-      option.pscontrd = {
-        [Op.gte]: from,
-      };
-    }
-  } else if (!_.isEmpty(req.query.to_date) && _.isEmpty(req.query.from_date)) {
-    let to = new Date(req.query.to_date);
+    condition[Op.gte] = from;
+  }
+  if (toDate) {
+    let to = new Date(toDate);
     to.setHours(23, 59, 59, 999);
-    option.pscontrd = {
-      [Op.lte]: to,
-    };
+    condition[Op.lte] = to;
   }
+  return condition;
+}
 
+// Function to get member options based on user type
+async function getMemberOptions(req) {
+  const option = {};
+  if (req.user.psusrtyp === "AGT") {
+    const member = await psmbrprf.findOne({
+      where: { psmbruid: req.query.psmbruid },
+      raw: true,
+    });
 
-  if (req.query.from_date || req.query.to_date) {
-    let transactions = await pscontrx.findAll({where:option2,raw:true})
-    let arr = []
-    for(var i = 0;i<arr.length;i++) {
-      arr.push(transactions.psconuid)
+    if (member && member.psaplref) {
+      const applications = await psagtapl.findAll({
+        where: { psaplrcb: member.psmbridn },
+        raw: true,
+      });
+      const memberIds = await psmbrprf.findAll({
+        where: { psaplref: applications.map((app) => app.psaplref) },
+        raw: true,
+      });
+      option.psagtuid = memberIds
+        .map((m) => m.psmbruid)
+        .concat(req.query.psmbruid);
+    } else {
+      option.psagtuid = [req.query.psmbruid];
     }
-
-    option.psconuid = arr
   }
+  return option;
+}
 
-  const { count, rows } = await psconmas.findAndCountAll({
-    limit: parseInt(limit),
-    offset: from,
-    where: option,
-    order: [["id", "ASC"]],
-    raw: true,
-    attributes: [
-      ["psmbruid", "id"],
-      "psprdcde",
-    ],
+// Function to get sales data within a date range
+async function getSalesDataWithinRange(contractIds, fromDate, toDate) {
+  return pscontrx.sum("pscomamt", {
+    where: {
+      psconuid: contractIds,
+      pscontrd: getDateRangeCondition(fromDate, toDate),
+    },
   });
+}
 
-  let newRows = [];
-  for (var i = 0; i < rows.length; i++) {
-    let obj = rows[i];
+// Main handler for sales
+exports.sales = async (req, res) => {
+  try {
+    const { limit, offset } = getPagination(req);
+    const option = await getMemberOptions(req);
 
-    let new_obj  = {}
-    // if (!_.isEmpty(obj.psmbrchk)) {
-    //   let gencode = await common.retrieveSpecificGenCodes(
-    //     req,
-    //     "YESORNO",
-    //     obj.psmbrchk
-    //   );
-    //   obj.psmbrchkdsc = gencode.prgedesc ? gencode.prgedesc : "";
-    // }
-    let transaction = await pscontrx.findAll({where:{psconuid:obj.psconuid},raw:true})
-    let product = await psprdcde.findOne({where:{psprdcde:obj.psprdcde},raw:true})
-    new_obj.product_code = obj.psprdcde
-    new_obj.product_desc = product?product.psprddsc:""
-    new_obj.trans_date = transaction.pscontrd
-
-    let person = await psconpsn.findOne({where:{psconuid:obj.psconuid},raw:true})
-    if(person){
-      let customer = await pscifmas.findOne({where:{pscifuid:person.pspsnuid},raw:true})
-      if(customer) new_obj.client_name = customer.pscifnme
+    if (req.query.psprdcde) {
+      option.psprdcde = req.query.psprdcde;
     }
-    new_obj.client_id = person ? person.pspsnuid : ""
-    new_obj.trans_amount = transaction ? transaction.psconamt : 0.00
-    // if (!_.isEmpty(obj.psmbrtyp)) {
-    //   let tier = await pstiepar.findOne({
-    //     where: {
-    //       pstiecde: obj.psmbrtyp,
-    //     },
-    //     raw: true,
-    //   });
 
-    //   if (tier)
-    //     obj.psmbrtypdsc =
-    //       req.headers["locale"] && req.headers["locale"].toLowerCase() == "zh"
-    //         ? tier.pstields
-    //         : tier.pstiedsc;
-    //   else obj.psmbrtypdsc = obj.psmbrtyp;
-    // }
+    const { from_date: fromDate, to_date: toDate } = req.query;
+    if (fromDate || toDate) {
+      const dateCondition = getDateRangeCondition(fromDate, toDate);
+      const transactions = await pscontrx.findAll({
+        where: { pscontrd: dateCondition },
+        raw: true,
+      });
+      option.psconuid = transactions.map((t) => t.psconuid);
+    }
 
-    newRows.push(obj);
-  }
+    const { count, rows } = await psconmas.findAndCountAll({
+      limit,
+      offset,
+      where: option,
+      order: [["id", "ASC"]],
+      raw: true,
+      attributes: [["psmbruid", "id"], "psprdcde"],
+    });
 
-  if (count > 0)
+    const summary = await summarizeSalesData(req, rows);
+
     return returnSuccess(
       200,
       {
         total: count,
-        data: newRows,
-        extra: { file: "psmbrprf", key: ["psmbruid"] },
+        data: summary.newRows,
+        extra: summary.extra,
       },
       res
     );
-  else return returnSuccess(200, { total: 0, data: [] }, res);
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ error: "Internal Server Error" });
+  }
 };
+
+// Function to calculate sales summary
+async function summarizeSalesData(req, rows) {
+  let newRows = [];
+  let personal_sales_by_search = 0;
+  let group_sales_by_search = 0;
+
+  for (let row of rows) {
+    const transaction = await pscontrx.findOne({
+      where: { psconuid: row.psconuid },
+      raw: true,
+    });
+    const product = await psprdpar.findOne({
+      where: { psprdcde: row.psprdcde },
+      raw: true,
+    });
+
+    const newObj = {
+      trans_date: transaction?.pscontrd,
+      sales_type: row.pssaltyp,
+      product_code: row.psprdcde,
+      product_desc: product?.psprddsc || "",
+      trans_amount: transaction ? transaction.psconamt : 0.0,
+    };
+
+    if (row.psagtuid === req.query.psmbruid) {
+      personal_sales_by_search += transaction?.psconamt || 0;
+    } else {
+      group_sales_by_search += transaction?.psconamt || 0;
+    }
+
+    newRows.push(newObj);
+  }
+
+  const { personal_3_month_sales, personal_6_month_sales } =
+    await getPersonalSales(req);
+  const { group_3_month_sales, group_6_month_sales } = await getGroupSales(req);
+
+  return {
+    newRows,
+    extra: {
+      file: "psconmas",
+      key: ["psconuid"],
+      personal_sales_by_search,
+      group_sales_by_search,
+      personal_3_month_sales,
+      personal_6_month_sales,
+      group_3_month_sales,
+      group_6_month_sales,
+      total_sales_by_search: personal_sales_by_search + group_sales_by_search,
+      total_3_month_sales: personal_3_month_sales + group_3_month_sales,
+      total_6_month_sales: personal_6_month_sales + group_6_month_sales,
+    },
+  };
+}
+
+// Get personal sales for the last 3 and 6 months
+async function getPersonalSales(req) {
+  const personalContracts = await psconmas.findAll({
+    where: { psagtuid: req.query.psmbruid },
+    raw: true,
+  });
+  const threeMonthsAgo = new Date();
+  threeMonthsAgo.setMonth(threeMonthsAgo.getMonth() - 3);
+  const sixMonthsAgo = new Date();
+  sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 6);
+
+  const personal_3_month_sales = await getSalesDataWithinRange(
+    personalContracts.map((c) => c.psconuid),
+    threeMonthsAgo
+  );
+  const personal_6_month_sales = await getSalesDataWithinRange(
+    personalContracts.map((c) => c.psconuid),
+    sixMonthsAgo
+  );
+
+  return { personal_3_month_sales, personal_6_month_sales };
+}
+
+// Get group sales for the last 3 and 6 months
+async function getGroupSales(req) {
+  const option = await getMemberOptions(req);
+  const groupContracts = await psconmas.findAll({
+    where: option,
+    raw: true,
+  });
+  const threeMonthsAgo = new Date();
+  threeMonthsAgo.setMonth(threeMonthsAgo.getMonth() - 3);
+  const sixMonthsAgo = new Date();
+  sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 6);
+
+  const group_3_month_sales = await getSalesDataWithinRange(
+    groupContracts.map((c) => c.psconuid),
+    threeMonthsAgo
+  );
+  const group_6_month_sales = await getSalesDataWithinRange(
+    groupContracts.map((c) => c.psconuid),
+    sixMonthsAgo
+  );
+
+  return { group_3_month_sales, group_6_month_sales };
+}
 
 exports.findOne = async (req, res) => {
   if (!req.query.id) return returnError(req, 500, "RECORDIDISREQUIRED", res);
@@ -1213,19 +1295,21 @@ function formatDateTime(date) {
 }
 
 async function getAllSuccessors(memberId) {
-
-  let members = await psmbrprf.findAll({raw:true})
-  let items = []
-  for(var i = 0;i<members.length;i++){
-    let obj = members[i]
-    let application = await psagtapl.findOne({where:{psaplref:obj.psaplref},raw:true})
-    obj.id = application.psaplref
-    items.push(obj)
+  let members = await psmbrprf.findAll({ raw: true });
+  let items = [];
+  for (var i = 0; i < members.length; i++) {
+    let obj = members[i];
+    let application = await psagtapl.findOne({
+      where: { psaplref: obj.psaplref },
+      raw: true,
+    });
+    obj.id = application.psaplref;
+    items.push(obj);
   }
 
   const result = [];
   const visited = new Set();
-  let obj = members.find((member)=>member.psmbruid===memberId)
+  let obj = members.find((member) => member.psmbruid === memberId);
   const stack = [obj]; // Stack to process items
 
   while (stack.length > 0) {
@@ -1236,7 +1320,7 @@ async function getAllSuccessors(memberId) {
     result.push(currentItem);
 
     // Push all items with `prev` equal to current item's id
-    items.forEach(item => {
+    items.forEach((item) => {
       if (item.prev === currentItem.id && !visited.has(item.id)) {
         stack.push(item);
       }
