@@ -13,6 +13,7 @@ const psmbrapl = db.psmbrapl;
 const psmbrrmd = db.psmbrrmd;
 const psusrprf = db.psusrprf;
 const psuidrsv = db.psuidrsv;
+const psagtapl = db.psagtapl;
 
 // Constant
 
@@ -256,6 +257,33 @@ async function getAllSuccessors(memberId) {
       raw: true,
     });
     obj.id = application.psaplref;
+
+    if(application){
+      let user = await psusrprf.findOne({
+        where:{
+          psusrunm: obj.psaplrcb
+        }, raw:true
+      })
+
+      if(user){
+        let member = await psmbrprf.findOne({
+          where:{
+            psmbridn: user.psusrunm
+          }
+        , raw:true})
+        if(member) obj.prev = member.psmbruid 
+        else{
+          obj.prev = ''
+        }
+      }else{
+        obj.prev = ''
+      }
+    }else{
+      obj.prev = ''
+    }
+
+
+
     items.push(obj);
   }
 

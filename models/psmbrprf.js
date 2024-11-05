@@ -82,7 +82,7 @@ module.exports = (sequelize, Sequelize) => {
       indexes: [
         {
           unique: true,
-          fields: ["psmbruid", "psmbrphn", "psmbreml"],
+          fields: ["psmbruid"],
         },
       ],
     }
