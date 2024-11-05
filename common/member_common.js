@@ -256,9 +256,10 @@ async function getAllSuccessors(memberId) {
       where: { psaplref: obj.psaplref },
       raw: true,
     });
-    obj.id = application.psaplref;
+    obj.id = obj.psmbruid;
 
     if(application){
+
       let user = await psusrprf.findOne({
         where:{
           psusrunm: application.psaplrcb
