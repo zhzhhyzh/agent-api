@@ -77,7 +77,7 @@ exports.list = async (req, res) => {
   let rows = [];
   let count = 0;
   if (req.user.psusrtyp === "AGT") {
-    rows = await member_common.getAllSuccessors();
+    rows = await member_common.getAllSuccessors(req.user.psmbruid);
     count = rows.length;
   } else {
     const { count: c, rows: r } = await psmbrprf.findAndCountAll({
