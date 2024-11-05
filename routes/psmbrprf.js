@@ -11,6 +11,10 @@ const psmbrprf = require("../controllers/psmbrprf-controller");
 // @desc    List Member Profile
 // @access  Private
 router.get("/list", authenticateRoute, psmbrprf.list);
+// @route   GET api/psmbrprf/sales
+// @desc    List Member Sales
+// @access  Private
+router.get("/sales", authenticateRoute, psmbrprf.sales);
 
 // @route   GET api/psmbrprf/detail
 // @desc    Find Member Profile
