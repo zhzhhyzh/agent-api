@@ -55,7 +55,15 @@ exports.list = async (req, res) => {
             let gencode = await common.retrieveSpecificGenCodes(req, 'YESORNO', obj.psdsgsts);
             obj.psdsgstsdsc = gencode.prgedesc ? gencode.prgedesc : '';
         }
+        if (!_.isEmpty(obj.psdsgvfv)) {
+            let gencode = await common.retrieveSpecificGenCodes(req, 'VTERM', obj.psdsgvfv);
+            obj.psdsgvfvdsc = gencode.prgedesc ? gencode.prgedesc : '';
+        }
 
+        if (!_.isEmpty(obj.psdsgupr)) {
+            let gencode = await common.retrieveSpecificGenCodes(req, 'PRDSG', obj.psdsgupr);
+            obj.psdsguprdsc = gencode.prgedesc ? gencode.prgedesc : '';
+        }
 
 
         if (!_.isEmpty('' + obj.psdsgstd)) {
@@ -105,6 +113,17 @@ exports.findOne = async (req, res) => {
                     obj.psdsgustdsc = gencode.prgedesc ? gencode.prgedesc : '';
                 }
 
+
+                if (!_.isEmpty(obj.psdsgvfv)) {
+                    let gencode = await common.retrieveSpecificGenCodes(req, 'VTERM', obj.psdsgvfv);
+                    obj.psdsgvfvdsc = gencode.prgedesc ? gencode.prgedesc : '';
+                }
+
+                if (!_.isEmpty(obj.psdsgupr)) {
+                    let gencode = await common.retrieveSpecificGenCodes(req, 'PRDSG', obj.psdsgupr);
+                    obj.psdsguprdsc = gencode.prgedesc ? gencode.prgedesc : '';
+                }
+
                 if (!_.isEmpty(obj.psdsgudt)) {
                     let gencode = await common.retrieveSpecificGenCodes(req, 'TERMS', obj.psdsgudt);
                     obj.psdsgudtdsc = gencode.prgedesc ? gencode.prgedesc : '';
@@ -143,6 +162,44 @@ exports.create = async (req, res) => {
                 return returnError(req, 400, { psdsgsts: "INVALIDDATAVALUE" }, res);
             }
         }
+
+        if (!_.isEmpty(req.body.psdsgvfv)) {
+            let description = await common.retrieveSpecificGenCodes(
+                req,
+                "VTERM",
+                req.body.psdsgvfv
+            );
+
+            if (!description || _.isEmpty(description.prgedesc)) {
+                return returnError(req, 400, { psdsgvfv: "INVALIDDATAVALUE" }, res);
+            }
+        }
+
+        if (!_.isEmpty(req.body.psdsgvfv)) {
+            let description = await common.retrieveSpecificGenCodes(
+                req,
+                "VTERM",
+                req.body.psdsgvfv
+            );
+
+            if (!description || _.isEmpty(description.prgedesc)) {
+                return returnError(req, 400, { psdsgvfv: "INVALIDDATAVALUE" }, res);
+            }
+        }
+
+        if (!_.isEmpty(req.body.psdsgupr)) {
+            let description = await common.retrieveSpecificGenCodes(
+                req,
+                "PRDSG",
+                req.body.psdsgupr
+            );
+
+            if (!description || _.isEmpty(description.prgedesc)) {
+                return returnError(req, 400, { psdsgupr: "INVALIDDATAVALUE" }, res);
+            }
+        }
+
+
 
 
         if (!_.isEmpty(req.body.psdsgaft)) {
@@ -224,15 +281,17 @@ exports.create = async (req, res) => {
                 psdsgcde: req.body.psdsgcde,
                 psdsgsqn: req.body.psdsgsqn || 1,
                 psdsgdsc: req.body.psdsgdsc,
-                psdsgsts: "Y",
+                psdsgsts: req.body.psdsgsts,
                 psdsgstd: new Date(),
                 psdsgvfq: req.body.psdsgvfq,
                 psdsgvfv: req.body.psdsgvfv,
+                psdsglds: req.body.psdsglds,
                 psdsgagf: req.body.psdsgagf,
                 psdsgaft: req.body.psdsgaft,
                 psdsgmts: req.body.psdsgmts,
                 psdsgugs: req.body.psdsgugs,
                 psdsgups: req.body.psdsgups,
+                
                 psdsgusd: req.body.psdsgusd,
                 psdsgust: req.body.psdsgust,
                 psdsgunr: req.body.psdsgunr,
@@ -319,6 +378,30 @@ exports.update = async (req, res) => {
             }
         }
 
+        if (!_.isEmpty(req.body.psdsgvfv)) {
+            let description = await common.retrieveSpecificGenCodes(
+                req,
+                "VTERM",
+                req.body.psdsgvfv
+            );
+
+            if (!description || _.isEmpty(description.prgedesc)) {
+                return returnError(req, 400, { psdsgvfv: "INVALIDDATAVALUE" }, res);
+            }
+        }
+
+        if (!_.isEmpty(req.body.psdsgupr)) {
+            let description = await common.retrieveSpecificGenCodes(
+                req,
+                "PRDSG",
+                req.body.psdsgupr
+            );
+
+            if (!description || _.isEmpty(description.prgedesc)) {
+                return returnError(req, 400, { psdsgupr: "INVALIDDATAVALUE" }, res);
+            }
+        }
+
 
         if (!_.isEmpty(req.body.psdsgudt)) {
             let description = await common.retrieveSpecificGenCodes(
@@ -355,6 +438,7 @@ exports.update = async (req, res) => {
                 const new_prd = {
                     psdsgsqn: req.body.psdsgsqn,
                     psdsgdsc: req.body.psdsgdsc,
+                    psdsglds: req.body.psdsglds,
                     psdsgsts: req.body.psdsgsts,
                     psdsgstd: new Date(),
                     psdsgvfq: req.body.psdsgvfq,
