@@ -74,7 +74,7 @@ module.exports = (sequelize, Sequelize) => {
             //Office PostCode
         },
         psprdoct: {
-            type: Sequelize.STRING(10),
+            type: Sequelize.STRING(255),
             allowNull: false
             //Office City
         },
