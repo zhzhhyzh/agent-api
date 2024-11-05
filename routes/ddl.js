@@ -33,6 +33,7 @@ const Op = db.Sequelize.Op;
 // Common Functions
 const returnSuccess = require("../common/success");
 const common = require("../common/common");
+const member_common = require("../common/member_common");
 const returnError = require("../common/error");
 // -- Load Common Authentication -- //
 const authenticateRoute = require("../common/authenticate");
@@ -78,19 +79,25 @@ router.get("/prnotmda", async (req, res) => {
 // @access  Private
 router.get("/psmbrprf", authenticateRoute, async (req, res) => {
   let option = {};
-  if (req.query.search && !_.isEmpty(req.query.search)) {
-    option = {
-      [Op.or]: [
-        { psmbruid: req.query.search },
-        { psmbruid: { [Op.like]: "%" + req.query.search + "%" } },
-        { psmbrnme: req.query.search },
-        { psmbrnme: { [Op.like]: "%" + req.query.search + "%" } },
-        { psmbrphn: req.query.search },
-        { psmbrphn: { [Op.like]: "%" + req.query.search + "%" } },
-      ],
-    };
+
+  if(req.user.psusrtyp==="AGT"){
+    return returnSuccess(200, { data: await member_common.getAllSuccessors(req.user.psmbruid) }, res);
+
   }
-  psmbrprf
+
+  // if (req.query.search && !_.isEmpty(req.query.search)) {
+  //   option = {
+  //     [Op.or]: [
+  //       { psmbruid: req.query.search },
+  //       { psmbruid: { [Op.like]: "%" + req.query.search + "%" } },
+  //       { psmbrnme: req.query.search },
+  //       { psmbrnme: { [Op.like]: "%" + req.query.search + "%" } },
+  //       { psmbrphn: req.query.search },
+  //       { psmbrphn: { [Op.like]: "%" + req.query.search + "%" } },
+  //     ],
+  //   };
+  // }
+  await psmbrprf
     .findAll({
       where: option,
       raw: true,
@@ -98,7 +105,8 @@ router.get("/psmbrprf", authenticateRoute, async (req, res) => {
     })
     .then((mbr) => {
       if (mbr) return returnSuccess(200, { data: mbr }, res);
-      else return returnSuccess(200, { data: [] }, res);
+      else return returnSuccess(200, { data:[]}, res);
+
     })
     .catch((err) => {
       console.log(err);
@@ -747,10 +755,10 @@ router.get("/psnotipf", authenticateRoute, async (req, res) => {
     });
 });
 
-// @route   GET api/ddl/psrwprdp
-// @desc   Reward Product
+// @route   GET api/ddl/psprdpar
+// @desc   Product
 // @access  Private
-router.get("/psrwprdp", authenticateRoute, async (req, res) => {
+router.get("/psprdpar", authenticateRoute, async (req, res) => {
   let option = {};
   if (req.query.psprdcid) {
     option.psprdcid = req.query.psprdcid;
