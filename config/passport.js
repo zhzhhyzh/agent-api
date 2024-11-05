@@ -36,13 +36,13 @@ module.exports = (passport) => {
               let apl = await psagtapl.findOne({
                 where: { psaplidn: user.psusrunm },
                 raw: true,
-                attributes: ["psmbruid", "psmbrtad", "psmbrpln"],
+                // attributes: ["psmbruid", "psmbrtad", "psmbrpln"],
               });
               if (apl) {
                 let mbr = await psmbrprf.findOne({
                   where: { psaplref: apl.psaplref },
                   raw: true,
-                  attributes: ["psmbruid", "psmbrtad", "psmbrpln"],
+                  // attributes: ["psmbruid", "psmbrtad", "psmbrpln"],
                 });
                 if (mbr) {
                   user.psmbruid = mbr.psmbruid;
