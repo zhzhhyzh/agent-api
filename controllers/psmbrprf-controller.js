@@ -432,19 +432,26 @@ exports.findOne = async (req, res) => {
           // }
 
           let recruited_by = application.psaplrcb;
-          let member = await psmbrprf.findOne({
-            where: { psmbridn: application.psaplrcb },
+          let recruited_by_application = await psagtapl.findOne({
+            where: { psaplidn: application.psaplrcb },
             raw: true,
           });
-          if (member) {
-            recruited_by = `${member.psmbruid} (${member.psmbrnme}) ${member.psmbrtyp}`;
-            let dsg = await psdsgpar.findOne({
-              where: { psdsgcde: member.psmbrtyp },
+          if(recruited_by_application){
+            let member = await psmbrprf.findOne({
+              where: { psaplref: recruited_by_application.psaplref },
               raw: true,
             });
-            if (dsg)
-              recruited_by = `${member.psmbruid} (${member.psmbrnme}) ${dsg.psdsgdsc}`;
+            if (member) {
+              recruited_by = `${member.psmbruid} (${member.psmbrnme}) ${member.psmbrtyp}`;
+              let dsg = await psdsgpar.findOne({
+                where: { psdsgcde: member.psmbrtyp },
+                raw: true,
+              });
+              if (dsg)
+                recruited_by = `${member.psmbruid} (${member.psmbrnme}) ${dsg.psdsgdsc}`;
+            }
           }
+      
 
           if (!_.isEmpty(mbr.psmbrtyp)) {
             let mbrtyp = await psdsgpar.findOne({
