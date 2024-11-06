@@ -214,7 +214,7 @@ async function getMemberOptions(req) {
 
 // Function to get sales data within a date range
 async function getSalesDataWithinRange(contractIds, fromDate, toDate) {
-  return pscontrx.sum("pscomamt", {
+  return pscontrx.sum("psconamt", {
     where: {
       psconuid: contractIds,
       pscontrd: getDateRangeCondition(fromDate, toDate),
