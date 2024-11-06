@@ -778,7 +778,7 @@ exports.update_profile = async (req, res) => {
     psmbrpnm: req.body.psmbrpnm,
     psmbrraw: result? result.rawPhoneNumber:req.body.psaplphn,
     psmbrctc: result? result.countryCode:"",
-    psmbrdob: data.psapldob ,
+    psmbrdob: req.body.psapldob ,
 
   };
 
