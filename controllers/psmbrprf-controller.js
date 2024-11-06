@@ -1424,10 +1424,10 @@ function update_application_information(req, t, applicationId) {
       });
       if (!existingApplication) return reject("NORECORDFOUND");
 
-      if (
-        !checkAuthorityMapping(existingApplication.psaplsts, req.user.psusrtyp)
-      )
-        return returnError(req, 500, "INVALIDAUTHORITY", res);
+      // if (
+      //   !checkAuthorityMapping(existingApplication.psaplsts, req.user.psusrtyp)
+      // )
+      //   return returnError(req, 500, "INVALIDAUTHORITY", res);
 
       // Update Application Information
       await psagtapl.update(
