@@ -267,7 +267,7 @@ async function getAllSuccessors(memberId) {
       })
 
       if(user){
-        let application = await psagtapl.findOne({
+        let application2 = await psagtapl.findOne({
           where:{ 
             psaplidn: user.psusrunm
           }
