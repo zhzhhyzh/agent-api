@@ -248,7 +248,6 @@ exports.sales = async (req, res) => {
       where: option,
       order: [["id", "ASC"]],
       raw: true,
-      attributes: [["psmbruid", "id"], "psprdcde"],
     });
 
     const summary = await summarizeSalesData(req, rows);
