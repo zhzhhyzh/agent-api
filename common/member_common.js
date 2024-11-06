@@ -275,7 +275,7 @@ async function getAllSuccessors(memberId) {
         if(application2) {
           let member = await psmbrprf.findOne({
             where:{
-              psaplref: application.psaplref
+              psaplref: application2.psaplref
             }
           , raw:true})
           obj.prev = member ? member.psmbruid  : ''
