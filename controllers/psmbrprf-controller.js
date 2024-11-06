@@ -727,7 +727,7 @@ exports.check_exist = async (req, res) => {
 };
 
 exports.update_profile = async (req, res) => {
-  if (req.user.psusrrol !== "AGT") {
+  if (req.user.psusrtyp !== "AGT") {
     return returnError(req, 500, "INVALIDAUTHORITY", res);
   }
 
