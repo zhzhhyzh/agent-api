@@ -739,53 +739,52 @@ exports.update_profile = async (req, res) => {
   if (!member) {
     return returnError(req, 500, "USERNOTFOUND", res);
   }
+  //Validation
+  const { errors, isValid } = validateApplicationInput(req.body, "C");
+  if (!isValid) return returnError(req, 400, errors, res);
 
-  let errors = {};
-  if (!req.body.psmbrnme) errors.psmbrnme = "FIELDISREQUIRED";
-  if (!req.body.psmbrdob) errors.psmbrdob = "FIELDISREQUIRED";
-  else if (isNaN(new Date(req.body.psmbrdob).getTime()))
-    errors.psmbrdob = "INVALIDDATAVALUE";
+  const t = await connection.sequelize.transaction();
 
-  if (!req.body.psmbrctc) errors.psmbrctc = "FIELDISREQUIRED";
-  else {
-    let ctc_description = await common.retrieveSpecificGenCodes(
-      req,
-      "PHNPRE",
-      req.body.psmbrctc
-    );
-    if (!ctc_description || _.isEmpty(ctc_description.prgedesc))
-      errors.psmbrctc = "INVALIDDATAVALUE";
+  
+  let application = await update_application_information(
+    req,
+    t,
+    req.body.psaplref
+  ).catch((err) => {
+    console.log("Submit Application Error", err);
+    return false;
+  });
+  if (!application || application.error) {
+    await t.rollback();
+
+    if (!application) return returnError(req, 500, "UNEXPECTEDERROR", res);
+    else return returnError(req, 400, application.errors, res);
+  } else {
+    if (application.error) {
+      await t.rollback();
+      return returnError(req, 400, application.errors, res);
+    }
+
+
+   
   }
+  const result = parsePhoneNumber(data.psmbrphn);
 
-  if (!req.body.psmbrraw) errors.psmbrraw = "FIELDISREQUIRED";
-
-  if (Object.keys(errors).length) return returnError(req, 400, errors, res);
-
-  let psmbrphn =
-    member.psmbrraw === req.body.psmbrraw
-      ? member.psmbrphn
-      : req.body.psmbrctc.replace("+", "") + req.body.psmbrraw;
   let update_payload = {
-    psmbrnme: req.body.psmbrnme,
-    psmbrdob: new Date(req.body.psmbrdob).toISOString().split("T")[0],
-    psmbrphn: psmbrphn,
-    psmbrctc: req.body.psmbrctc,
-    psmbrraw: req.body.psmbrraw,
+    psmbrnme: req.body.psaplnme,
+    psmbrphn: req.body.psaplphn,
+    psmbreml: req.body.psapleml,
+    psmbrpnm: req.body.psmbrpnm,
+    psmbrraw: result? result.rawPhoneNumber:req.body.psaplphn,
+    psmbrctc: result? result.countryCode:"",
+    psmbrdob: data.psapldob ,
+
   };
 
-  if (req.body.psmbrpic && req.body.psmbrpic !== member.psmbrpic) {
-    let picture_obj = await file_common
-      .retrieve_document(req.body.psmbrpic)
-      .catch(() => false);
-    if (!picture_obj) return returnError(req, 500, "DOCUMENTNOTFOUND", res);
-    update_payload.psmbrpic = req.body.psmbrpic;
-  }
-
-  const transaction = await sequelize.transaction();
   try {
     await psmbrprf.update(update_payload, {
       where: { psmbruid: member.psmbruid },
-      transaction,
+      transaction:t,
     });
 
     let user = await psusrprf.findOne({
@@ -793,18 +792,53 @@ exports.update_profile = async (req, res) => {
       raw: true,
     });
     if (!user) {
-      await transaction.rollback();
+      await t.rollback();
       return returnError(req, 500, "USERNOTFOUND", res);
     }
 
     await psusrprf.update(
       {
-        psusrnam: req.body.psmbrnme,
-        psusreml: req.body.psmbreml,
+        psusrnam: req.body.psaplnme,
+        psusreml: req.body.psapleml,
       },
-      { where: { psusrunm: user.psusrunm }, transaction }
+      { where: { psusrunm: user.psusrunm }, transaction:t }
     );
 
+   
+
+    // Write Maintenance Log -- Address
+    common.writeMntLog(
+      "psmbradr",
+      application.address.oldData,
+      application.address.newData,
+
+      application.application.oldData.psaplref +
+        application.address.oldData.psadrtyp,
+      "A",
+      req.user.psusrunm,
+      "Member Address Information" // Actually Useless
+    );
+    // Write Maintenance Log -- Address
+    common.writeMntLog(
+      "psmbradr",
+      application.address_home.oldData,
+      application.address_home.newData,
+      application.application.oldData.psaplref +
+        application.address_home.oldData.psadrtyp,
+      "C",
+      req.user.psusrunm,
+      "Member Address Information" // Actually Useless
+    );
+    // Write Maintenance Log -- Bank
+    common.writeMntLog(
+      "psmbrbnk",
+      application.bank.oldData,
+      application.bank.newData,
+      application.bank.oldData.psaplref + application.bank.oldData.psbnkref,
+      "A",
+      req.user.psusrunm,
+      "Member Bank Information" // Actually Useless
+    );
     common.writeMntLog(
       "psmbrprf",
       member,
@@ -816,19 +850,16 @@ exports.update_profile = async (req, res) => {
     common.writeMntLog(
       "psusrprf",
       user,
-      { psusrnam: req.body.psmbrnme, psusreml: req.body.psmbreml },
+      { psusrnam: req.body.psaplnme, psusreml: req.body.psapleml },
       user.psusrunm,
       "C",
       req.user.psusrunm
     );
 
-    if (req.body.psmbrpic)
-      await file_common.move_document(req.body.psmbrpic, 15);
-
-    await transaction.commit();
+    await t.commit();
     return returnSuccessMessage(req, 200, "RECORDUPDATED", res);
   } catch (err) {
-    await transaction.rollback();
+    await t.rollback();
     console.log(err);
     return returnError(req, 500, "UNEXPECTEDERROR", res);
   }
@@ -1382,7 +1413,99 @@ exports.purge_detail = async (req, res) => {
     return returnSuccess(200, purge_request, res);
   } else return returnSuccess(200, { existing: "N" }, res);
 };
+function update_application_information(req, t, applicationId) {
+  return new Promise(async (resolve, reject) => {
+    try {
+      // Retrieve existing application data
+      const existingApplication = await psagtapl.findOne({
+        where: { psaplref: applicationId },
+        raw: true,
+      });
+      if (!existingApplication) return reject("NORECORDFOUND");
 
+      if (
+        !checkAuthorityMapping(existingApplication.psaplsts, req.user.psusrtyp)
+      )
+        return returnError(req, 500, "INVALIDAUTHORITY", res);
+
+      // Update Application Information
+      await psagtapl.update(
+        {
+          psaplnme: req.body.psaplnme, // Applicant Name
+          psaplidn: req.body.psaplidn, // Applicant ID Number
+          psaplidt: req.body.psaplidt, // Applicant ID Type
+          psapltyp: req.body.psapltyp, // Applicant ID Type
+          // psapldat: new Date(), // Application Date
+          // psapltyp: req.body.psapltyp, // Application Type
+          psaplstd: new Date(), // Application Status Date
+          psaplapv: req.body.psaplapv, // Application Approver
+          psaplrmk: req.body.psaplrmk, // Application Approver Remarks
+          psaplnnm: req.body.psaplnnm, // Applicant Nickname
+          // psaplrcb: req.body.psaplrcb || existingApplication.psaplrcb, // Recruited By
+          psapldob: req.body.psapldob, // Date of Birth
+          psaplacd: req.body.psaplacd, // Highest Academic Qualification
+          psaplcop: req.body.psaplcop, // Current Occupation
+          psaplicn: req.body.psaplicn, // Income Tax Number
+          psapleml: req.body.psapleml, // Applicant Email Address
+          psaplphn: req.body.psaplphn, // Applicant Phone Number
+          crtuser: req.user.psusrunm, // Maintained User (creator remains the same)
+          mntuser: req.user.psusrunm, // Maintained User
+        },
+        { where: { psaplref: applicationId }, transaction: t }
+      );
+      const updatedApp = await psagtapl.findOne({
+        where: { psaplref: applicationId },
+        transaction: t,
+      });
+      // Create Address Update Logic
+      let addr_resp = await update_address(t, req, applicationId).catch(
+        (err) => {
+          console.log("Update Applicant Address Error", err);
+          return false;
+        }
+      );
+      if (!addr_resp)
+        return resolve({ error: true, errors: "UPDATEADDRERROR" });
+
+      // Create Home Address Update Logic
+      let addr_home_resp = await update_address_home(
+        t,
+        req,
+        applicationId
+      ).catch((err) => {
+        console.log("Update Applicant Home Address Error", err);
+        return false;
+      });
+      if (!addr_home_resp)
+        return resolve({ error: true, errors: "UPDATEADDRERROR" });
+
+      // Create Bank Information Update Logic
+      let bank_resp = await update_bank_information(
+        t,
+        req,
+        updatedApp.psaplref
+      ).catch((err) => {
+        console.log("Update Applicant Bank Information Error", err);
+        return false;
+      });
+      if (!bank_resp) return reject(false);
+
+      return resolve({
+        error: false,
+        application: {
+          oldData: existingApplication,
+          newData: updatedApp.get({ plain: true }),
+        },
+        address: addr_resp,
+        address_home: addr_home_resp,
+        bank: bank_resp,
+      });
+    } catch (error) {
+      console.error("Error updating application information:", error);
+      reject(error);
+    }
+  });
+}
 function formatDateTime(date) {
   return new Promise((resolve, reject) => {
     // Format the date as YYYY-MM-DD
@@ -1399,3 +1522,136 @@ function formatDateTime(date) {
   });
 }
 
+
+function update_address(t, req, psaplref) {
+  return new Promise(async (resolve, reject) => {
+    try {
+      // Retrieve existing address
+      const existingAddress = await psmbradr.findOne({
+        where: { psaplref, psadrtyp: "REG" },
+      });
+      if (!existingAddress) return reject("NORECORDFOUND");
+
+      // Update Address Information
+      await psmbradr.update(
+        {
+          psadrad1: req.body.psadrad1, // Address Line 1
+          psadrad2: req.body.psadrad2, // Address Line 2
+          psadrad3: req.body.psadrad3, // Address Line 3
+          psadrad4: req.body.psadrad4, // Address Line 4
+          psadradp: req.body.psadradp, // Address Postal Code
+          psadradc: req.body.psadradc, // Address City
+          psadrads: req.body.psadrads, // Address State
+          mntuser: req.user.psusrunm, // Maintained User
+        },
+        { where: { psaplref, psadrtyp: "REG" }, transaction: t }
+      );
+      // Fetch the updated address
+      const updatedAddress = await psmbradr.findOne({
+        where: { psaplref, psadrtyp: "REG" },
+        transaction: t,
+      });
+      return resolve({
+        oldData: existingAddress,
+        newData: updatedAddress.get({ plain: true }),
+      });
+    } catch (error) {
+      return reject(error);
+    }
+  });
+}
+
+function update_address_home(t, req, psaplref) {
+  return new Promise(async (resolve, reject) => {
+    try {
+      // Retrieve existing home address
+      const existingHomeAddress = await psmbradr.findOne({
+        where: { psaplref, psadrtyp: "HOME" },
+      });
+      if (!existingHomeAddress) return reject("NORECORDFOUND");
+
+      // Update Home Address Information
+      await psmbradr.update(
+        {
+          psadrad1: req.body.psadrad1h, // Address Line 1
+          psadrad2: req.body.psadrad2h, // Address Line 2
+          psadrad3: req.body.psadrad3h, // Address Line 3
+          psadrad4: req.body.psadrad4h, // Address Line 4
+          psadradp: req.body.psadradph, // Address Postal Code
+          psadradc: req.body.psadradch, // Address City
+          psadrads: req.body.psadradsh, // Address State
+          mntuser: req.user.psusrunm, // Maintained User
+        },
+        { where: { psaplref, psadrtyp: "HOME" }, transaction: t }
+      );
+
+      let updatedHomeAddress = await psmbradr.findOne({
+        where: { psaplref, psadrtyp: "HOME" },
+        transaction: t,
+      });
+      return resolve({
+        oldData: existingHomeAddress,
+        newData: updatedHomeAddress.get({ plain: true }),
+      });
+    } catch (error) {
+      return reject(error);
+    }
+  });
+}
+
+function update_bank_information(t, req, reference) {
+  return new Promise(async (resolve, reject) => {
+    try {
+      // Retrieve existing bank information
+      const existingBankInfo = await psmbrbnk.findOne({
+        where: { psaplref: reference },
+      });
+      if (!existingBankInfo) return reject("NORECORDFOUND");
+
+      // Update Bank Information
+      await psmbrbnk.update(
+        {
+          psmbruid: req.body.psmbruid, // Agent ID
+          pscifuid: req.body.pscifuid, // Customer ID
+          psbnkref: req.body.psbnkref, // Bank Reference
+          psbnknme: req.body.psbnknme, // Bank Name
+          psbnkacn: req.body.psbnkacn, // Bank Account Number
+          psbnkhol: req.body.psbnkhol, // Bank Account Holder Name
+          psbnkrgn: req.body.psbnkrgn, // Bank Account NRIC / Reg No
+          psbnkdft: req.body.psbnkdft, // Default Bank Account Indicator
+          psspophn: req.body.psspophn, // Spouse Phone Number
+          mntuser: req.user.psusrunm, // Maintained User
+        },
+        { where: { psaplref: reference }, transaction: t }
+      );
+
+      let updatedBankInfo = await psmbrbnk.findOne({
+        where: { psaplref: reference },
+        transaction: t,
+      });
+      return resolve({
+        oldData: existingBankInfo,
+        newData: updatedBankInfo.get({ plain: true }),
+      });
+    } catch (error) {
+      return reject(error);
+    }
+  });
+}
+function parsePhoneNumber(fullPhoneNumber) {
+  // Define regex to capture country code and the rest of the phone number
+  const phoneRegex = /^\+?(\d{1,3})\s?(\d+)$/;
+
+  // Match the input with regex
+  const match = fullPhoneNumber.match(phoneRegex);
+
+  // Check if the match is valid
+  if (match) {
+    const countryCode = match[1];
+    const rawPhoneNumber = match[2];
+    return { countryCode, rawPhoneNumber };
+  } else {
+    // Return null if the phone number format is invalid
+    return null;
+  }
+}
