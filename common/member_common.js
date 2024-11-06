@@ -13,6 +13,7 @@ const psmbrapl = db.psmbrapl;
 const psmbrrmd = db.psmbrrmd;
 const psusrprf = db.psusrprf;
 const psuidrsv = db.psuidrsv;
+const psagtapl = db.psagtapl;
 
 // Constant
 
@@ -246,6 +247,77 @@ function generate_member_id(plan, category) {
   })
 }
 
+async function getAllSuccessors(memberId) {
+  let members = await psmbrprf.findAll({ raw: true });
+  let items = [];
+  for (var i = 0; i < members.length; i++) {
+    let obj = members[i];
+    let application = await psagtapl.findOne({
+      where: { psaplref: obj.psaplref },
+      raw: true,
+    });
+    obj.id = obj.psmbruid;
+
+    if(application){
+
+      let user = await psusrprf.findOne({
+        where:{
+          psusrunm: application.psaplrcb
+        }, raw:true
+      })
+
+      if(user){
+        let application = await psagtapl.findOne({
+          where:{ 
+            psaplidn: user.psusrunm
+          }
+        , raw:true})
+        if(application) {
+          let member = await psmbrprf.findOne({
+            where:{
+              psaplref: application.psaplref
+            }
+          , raw:true})
+          obj.prev = member ? member.psmbruid  : ''
+        }
+        else{
+          obj.prev = ''
+        }
+      }else{
+        obj.prev = ''
+      }
+    }else{
+      obj.prev = ''
+    }
+
+
+
+    items.push(obj);
+  }
+
+  const result = [];
+  const visited = new Set();
+  let obj = members.find((member) => member.psmbruid === memberId);
+  const stack = [obj]; // Stack to process items
+
+  while (stack.length > 0) {
+    const currentItem = stack.pop();
+    if (visited.has(currentItem.id)) continue; // Skip if already visited
+
+    visited.add(currentItem.id);
+    result.push(currentItem);
+
+    // Push all items with `prev` equal to current item's id
+    items.forEach((item) => {
+      if (item.prev === currentItem.id && !visited.has(item.id)) {
+        stack.push(item);
+      }
+    });
+  }
+
+  return result;
+}
+
 module.exports = {
   member_current_tier,
   member_appointment,
@@ -253,4 +325,5 @@ module.exports = {
   setup_reminder,
   adjust_member_tier,
   get_display_name,
+  getAllSuccessors,
 };

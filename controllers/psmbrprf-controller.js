@@ -36,6 +36,7 @@ const returnSuccessMessage = require("../common/successMessage");
 const common = require("../common/common");
 const connection = require("../common/db");
 const file_common = require("../common/file_common");
+const member_common = require("../common/member_common");
 
 // Input Validation
 const validatePsmbrprfInput = require("../validation/psmbrprf-validation");
@@ -76,7 +77,7 @@ exports.list = async (req, res) => {
   let rows = [];
   let count = 0;
   if (req.user.psusrtyp === "AGT") {
-    rows = await getAllSuccessors();
+    rows = await member_common.getAllSuccessors(req.user.psmbruid);
     count = rows.length;
   } else {
     const { count: c, rows: r } = await psmbrprf.findAndCountAll({
@@ -1301,38 +1302,3 @@ function formatDateTime(date) {
   });
 }
 
-async function getAllSuccessors(memberId) {
-  let members = await psmbrprf.findAll({ raw: true });
-  let items = [];
-  for (var i = 0; i < members.length; i++) {
-    let obj = members[i];
-    let application = await psagtapl.findOne({
-      where: { psaplref: obj.psaplref },
-      raw: true,
-    });
-    obj.id = application.psaplref;
-    items.push(obj);
-  }
-
-  const result = [];
-  const visited = new Set();
-  let obj = members.find((member) => member.psmbruid === memberId);
-  const stack = [obj]; // Stack to process items
-
-  while (stack.length > 0) {
-    const currentItem = stack.pop();
-    if (visited.has(currentItem.id)) continue; // Skip if already visited
-
-    visited.add(currentItem.id);
-    result.push(currentItem);
-
-    // Push all items with `prev` equal to current item's id
-    items.forEach((item) => {
-      if (item.prev === currentItem.id && !visited.has(item.id)) {
-        stack.push(item);
-      }
-    });
-  }
-
-  return result;
-}
