@@ -18,7 +18,7 @@ module.exports = (sequelize, Sequelize) => {
         },
         psprdiss: {
             type: Sequelize.STRING(255)
-            ,allowNull:false
+            , allowNull: false
             //Issuer
         },
         psprddmg: {
@@ -107,6 +107,21 @@ module.exports = (sequelize, Sequelize) => {
             type: Sequelize.STRING(255),
             allowNull: false
             //Office Website
+        },
+        psprddac: {
+            type: Sequelize.STRING(10),
+            allowNull: false
+            //day closing
+        }
+        , psprddtp: {
+            type: Sequelize.STRING(10),
+            allowNull: false,
+            //CLOSING DAY TYPE    
+        },
+        psprdsdd:{
+            type:Sequelize.STRING(10),
+            allowNull:false,
+            //Submission Due date
         },
         crtuser: {
             type: Sequelize.STRING(25),

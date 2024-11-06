@@ -63,6 +63,14 @@ module.exports = (sequelize, Sequelize) => {
             type: Sequelize.DECIMAL(15, 2),
             //Personal Sales
         },
+        psdsgsst:{
+            type:Sequelize.STRING(10),
+            //Sales Type **
+        },
+        psdsgnst:{
+            type:Sequelize.STRING(10),
+            //Sales Type **
+        },
         psdsgusd: {
             type: Sequelize.INTEGER,
             // Duration
@@ -106,6 +114,67 @@ module.exports = (sequelize, Sequelize) => {
             //Duration Terms , TERMS
         },
 
+
+        psdsgmgs: {
+            type: Sequelize.DECIMAL(15, 2),
+            //Group Sales
+        },
+        psdsgmps: {
+            type: Sequelize.DECIMAL(15, 2),
+            //Personal Sales
+        },
+        psdsgmmt:{
+            type:Sequelize.STRING(10),
+            //Sales Type **
+        },
+        psdsgmnt:{
+            type:Sequelize.STRING(10),
+            //Sales Type **
+        },
+        psdsgmsd: {
+            type: Sequelize.INTEGER,
+            // Duration
+        },
+        psdsgmst: {
+            type: Sequelize.STRING(10),
+            //Duration Terms , TERMS
+        },
+
+        psdsgmnr: {
+            type: Sequelize.INTEGER,
+            //New recruits
+        },
+        psdsgmss: {
+            type: Sequelize.INTEGER,
+            //Number of Sales
+        },
+        psdsgmdr: {
+            type: Sequelize.INTEGER,
+            // Duration
+        },
+        psdsgmdt: {
+            type: Sequelize.STRING(10),
+            //Duration Terms , TERMS
+        },
+
+        psdsgmpn: {
+            type: Sequelize.INTEGER,
+            //No. Of Promotion
+        },
+        psdsgmpr: {
+            type: Sequelize.STRING(10),
+            //Promotion Designation
+        },
+        // psdsgmpd: {
+        //     type: Sequelize.INTEGER,
+        //     // Duration
+        // },
+        psdsgmpt: {
+            type: Sequelize.STRING(10),
+            //Duration Terms , TERMS
+        },
+
+        
 
 
         crtuser: {

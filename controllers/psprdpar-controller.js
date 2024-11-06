@@ -182,6 +182,46 @@ exports.create = async (req, res) => {
                 return returnError(req, 400, { psprdocn: "INVALIDDATAVALUE" }, res);
             }
         }
+
+        if (!_.isEmpty(req.body.psprddac)) {
+
+            let description = await common.retrieveSpecificGenCodes(
+                req,
+                "DAYCLOSE",
+                req.body.psprddac
+            );
+
+            if (!description || _.isEmpty(description.prgedesc)) {
+                return returnError(req, 400, { psprddac: "INVALIDDATAVALUE" }, res);
+            }
+        }
+
+        if (!_.isEmpty(req.body.psprddtp)) {
+
+            let description = await common.retrieveSpecificGenCodes(
+                req,
+                "CLDTYPE",
+                req.body.psprddtp
+            );
+
+            if (!description || _.isEmpty(description.prgedesc)) {
+                return returnError(req, 400, { psprddtp: "INVALIDDATAVALUE" }, res);
+            }
+        }
+
+        if (!_.isEmpty(req.body.psprdsdd)) {
+
+            let description = await common.retrieveSpecificGenCodes(
+                req,
+                "SUBMITDD",
+                req.body.psprdsdd
+            );
+
+            if (!description || _.isEmpty(description.prgedesc)) {
+                return returnError(req, 400, { psprdsdd: "INVALIDDATAVALUE" }, res);
+            }
+        }
+
         psprdpar.findOne({
             where: {
                 psprdcde: req.body.psprdcde
@@ -213,6 +253,9 @@ exports.create = async (req, res) => {
                 psprdoem: req.body.psprdoem,
                 psprdows: req.body.psprdows,
                 psprdefd: new Date(),
+                psprddac: req.body.psprddac,
+                psprdsdd: req.body.psprdsdd,
+                psprddtp: req.body.psprddtp,
                 crtuser: req.user.psusrunm,
                 mntuser: req.user.psusrunm,
             }
@@ -285,6 +328,45 @@ exports.update = async (req, res) => {
                 return returnError(req, 400, { psprdocn: "INVALIDDATAVALUE" }, res);
             }
         }
+
+        if (!_.isEmpty(req.body.psprddac)) {
+
+            let description = await common.retrieveSpecificGenCodes(
+                req,
+                "DAYCLOSE",
+                req.body.psprddac
+            );
+
+            if (!description || _.isEmpty(description.prgedesc)) {
+                return returnError(req, 400, { psprddac: "INVALIDDATAVALUE" }, res);
+            }
+        }
+
+        if (!_.isEmpty(req.body.psprddtp)) {
+
+            let description = await common.retrieveSpecificGenCodes(
+                req,
+                "CLDTYPE",
+                req.body.psprddtp
+            );
+
+            if (!description || _.isEmpty(description.prgedesc)) {
+                return returnError(req, 400, { psprddtp: "INVALIDDATAVALUE" }, res);
+            }
+        }
+
+        if (!_.isEmpty(req.body.psprdsdd)) {
+
+            let description = await common.retrieveSpecificGenCodes(
+                req,
+                "SUBMITDD",
+                req.body.psprdsdd
+            );
+
+            if (!description || _.isEmpty(description.prgedesc)) {
+                return returnError(req, 400, { psprdsdd: "INVALIDDATAVALUE" }, res);
+            }
+        }
         await psprdpar.findOne({
             where: {
                 psprdcde: req.body.id
@@ -317,6 +399,9 @@ exports.update = async (req, res) => {
                     psprdoex: req.body.psprdoex,
                     psprdoem: req.body.psprdoem,
                     psprdows: req.body.psprdows,
+                    psprddac: req.body.psprddac,
+                    psprdsdd: req.body.psprdsdd,
+                    psprddtp: req.body.psprddtp,
                     mntuser: req.user.psusrunm
                 }
 

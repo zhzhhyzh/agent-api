@@ -26,6 +26,9 @@ module.exports = function validatePsprdpar(data, type) {
     data.psprdoex = !isEmpty(data.psprdoex) ? data.psprdoex : "";
     data.psprdoem = !isEmpty(data.psprdoem) ? data.psprdoem : "";
     data.psprdows = !isEmpty(data.psprdows) ? data.psprdows : "";
+    data.psprddac = !isEmpty(data.psprddac) ? data.psprddac : "";
+    data.psprddtp = !isEmpty(data.psprddtp) ? data.psprddtp : "";
+    data.psprdsdd = !isEmpty(data.psprdsdd) ? data.psprdsdd : "";
     // data.psprdefd = !isEmpty(data.psprdefd) ? data.psprdefd : new Date();
 
     if (Validator.isEmpty(data.psprdcde)) {
@@ -69,9 +72,9 @@ module.exports = function validatePsprdpar(data, type) {
     } else {
         if (data.psprdiss.length > 255) errors.psprdiss = "INVALIDVALUELENGTH&255";
     }
-    
-        if (data.psprddmg.length > 255) errors.psprddmg = "INVALIDVALUELENGTH&255";
-    
+
+    if (data.psprddmg.length > 255) errors.psprddmg = "INVALIDVALUELENGTH&255";
+
 
     if (!Validator.isEmpty("" + data.psprdmin) && isNaN(parseInt(data.psprdmin)))
         errors.psprdmin = "INVALIDDATAVALUE";
@@ -168,6 +171,25 @@ module.exports = function validatePsprdpar(data, type) {
     // // else {
     // //     if (type == 'C') errors.psprdefd = "FIELDISREQUIRED";
     // // }
+    if (Validator.isEmpty(data.psprdsdd)) {
+        errors.psprdsdd = "FIELDISREQUIRED";
+    } else {
+        if (data.psprdsdd.length > 10) errors.psprdsdd = "INVALIDVALUELENGTH&10";
+    }
+
+    if (Validator.isEmpty(data.psprddtp)) {
+        errors.psprddtp = "FIELDISREQUIRED";
+    } else {
+        if (data.psprddtp.length > 10) errors.psprddtp = "INVALIDVALUELENGTH&10";
+    }
+
+    if (Validator.isEmpty(data.psprddac)) {
+        errors.psprddac = "FIELDISREQUIRED";
+    } else {
+        if (data.psprddac.length > 10) errors.psprddac = "INVALIDVALUELENGTH&10";
+    }
+
+
 
 
     return {

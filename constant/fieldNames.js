@@ -522,6 +522,7 @@ const pscomorc = "Overriding Commission";
 const pscomefd = "Effective Date";
 const pscomsts = "Commission Status";
 const pscomstd = "Status Date";
+
 //psdsgpar
 const psdsgcde = "Designation Code";
 const psdsgsqn = "Sequence";
@@ -584,8 +585,26 @@ const psaplcop = "Current Occupation";
 const psaplicn = "Income Tax Number";
 const psapleml = "Applicant Email Address";
 const psaplphn = "Applicant Phone Number";
-
+//psholpar
+const psholcde = "Holiday code";
+const psholdsc = "Holiday Description";
+const pshollds = "Holiday Local Description";
+const psholtyp = "Holiday Type";
+const psholdat = "Holiday DateTime";
+const psholday = "Holiday Days";
+const psholsts = "Holiday Status";
+const psholstd = "Status Date";
+//pswdypar
+const pswdycde = "Working Day Code";
+const pswdydsc = "Description";
+const pswdylds = "Local Description";
+const pswdyind = "Work Day Indicator";
 module.exports = {
+  //psholpar
+  psholcde, psholdsc, pshollds, psholtyp, psholdat,
+  psholdat, psholday, psholsts, psholstd,
+  //pswdypar
+  pswdycde, pswdydsc, pswdylds, pswdyind,
   //common
   createdAt: createdAt,
   updatedAt: updatedAt,
@@ -617,7 +636,7 @@ module.exports = {
   prtfarec: prtfarec,
   prtfaact: prtfaact,
   prfstlgn: prfstlgn,
-  pscomdsg:pscomdsg,
+  pscomdsg: pscomdsg,
   //prfuncde
   prfuncde: prfuncde,
   prfunnme: prfunnme,

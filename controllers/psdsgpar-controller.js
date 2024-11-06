@@ -250,6 +250,58 @@ exports.create = async (req, res) => {
             }
         }
 
+        if (!_.isEmpty(req.body.psdsgsst)) {
+            let description = await common.retrieveSpecificGenCodes(
+                req,
+                "SALETYPE",
+                req.body.psdsgsst
+            );
+
+            if (!description || _.isEmpty(description.prgedesc)) {
+                return returnError(req, 400, { psdsgsst: "INVALIDDATAVALUE" }, res);
+            }
+        }
+
+
+        if (!_.isEmpty(req.body.psdsgnst)) {
+            let description = await common.retrieveSpecificGenCodes(
+                req,
+                "SALETYPE",
+                req.body.psdsgnst
+            );
+
+            if (!description || _.isEmpty(description.prgedesc)) {
+                return returnError(req, 400, { psdsgnst: "INVALIDDATAVALUE" }, res);
+            }
+        }
+
+        if (!_.isEmpty(req.body.psdsgmmt)) {
+            let description = await common.retrieveSpecificGenCodes(
+                req,
+                "SALETYPE",
+                req.body.psdsgmmt
+            );
+
+            if (!description || _.isEmpty(description.prgedesc)) {
+                return returnError(req, 400, { psdsgmmt: "INVALIDDATAVALUE" }, res);
+            }
+        }
+
+
+        if (!_.isEmpty(req.body.psdsgmnt)) {
+            let description = await common.retrieveSpecificGenCodes(
+                req,
+                "SALETYPE",
+                req.body.psdsgmnt
+            );
+
+            if (!description || _.isEmpty(description.prgedesc)) {
+                return returnError(req, 400, { psdsgmnt: "INVALIDDATAVALUE" }, res);
+            }
+        }
+
+
+
         // if (!isEmpty("" + req.body.psdsgsqn)) {
         //     let max = await psdsgpar.findOne({
         //         order: [['psdsgsqn', 'DESC']]
@@ -289,9 +341,10 @@ exports.create = async (req, res) => {
                 psdsgagf: req.body.psdsgagf,
                 psdsgaft: req.body.psdsgaft,
                 psdsgmts: req.body.psdsgmts,
+
+                //Uplevel
                 psdsgugs: req.body.psdsgugs,
                 psdsgups: req.body.psdsgups,
-                
                 psdsgusd: req.body.psdsgusd,
                 psdsgust: req.body.psdsgust,
                 psdsgunr: req.body.psdsgunr,
@@ -302,6 +355,25 @@ exports.create = async (req, res) => {
                 psdsgupr: req.body.psdsgupr,
                 psdsgupd: req.body.psdsgupd,
                 psdsgupt: req.body.psdsgupt,
+                psdsgsst: req.body.psdsgsst,
+                psdsgnst: req.body.psdsgnst,
+
+                //Maintain
+                psdsgmgs: req.body.psdsgmgs,
+                psdsgmps: req.body.psdsgmps,
+                psdsgmsd: req.body.psdsgmsd,
+                psdsgmst: req.body.psdsgmst,
+                psdsgmnr: req.body.psdsgmnr,
+                psdsgmss: req.body.psdsgmss,
+                psdsgmdr: req.body.psdsgmdr,
+                psdsgmdt: req.body.psdsgmdt,
+                psdsgmpn: req.body.psdsgmpn,
+                psdsgmpr: req.body.psdsgmpr,
+                // psdsgmpd: req.body.psdsgmpd,
+                psdsgmpt: req.body.psdsgmpt,
+                psdsgmmt: req.body.psdsgmmt,
+                psdsgmnt: req.body.psdsgmnt,
+
                 crtuser: req.user.psusrunm,
                 mntuser: req.user.psusrunm,
             }
@@ -426,6 +498,56 @@ exports.update = async (req, res) => {
                 return returnError(req, 400, { psdsgupt: "INVALIDDATAVALUE" }, res);
             }
         }
+
+        if (!_.isEmpty(req.body.psdsgsst)) {
+            let description = await common.retrieveSpecificGenCodes(
+                req,
+                "SALETYPE",
+                req.body.psdsgsst
+            );
+
+            if (!description || _.isEmpty(description.prgedesc)) {
+                return returnError(req, 400, { psdsgsst: "INVALIDDATAVALUE" }, res);
+            }
+        }
+
+
+        if (!_.isEmpty(req.body.psdsgnst)) {
+            let description = await common.retrieveSpecificGenCodes(
+                req,
+                "SALETYPE",
+                req.body.psdsgnst
+            );
+
+            if (!description || _.isEmpty(description.prgedesc)) {
+                return returnError(req, 400, { psdsgnst: "INVALIDDATAVALUE" }, res);
+            }
+        }
+
+        if (!_.isEmpty(req.body.psdsgmmt)) {
+            let description = await common.retrieveSpecificGenCodes(
+                req,
+                "SALETYPE",
+                req.body.psdsgmmt
+            );
+
+            if (!description || _.isEmpty(description.prgedesc)) {
+                return returnError(req, 400, { psdsgmmt: "INVALIDDATAVALUE" }, res);
+            }
+        }
+
+
+        if (!_.isEmpty(req.body.psdsgmnt)) {
+            let description = await common.retrieveSpecificGenCodes(
+                req,
+                "SALETYPE",
+                req.body.psdsgmnt
+            );
+
+            if (!description || _.isEmpty(description.prgedesc)) {
+                return returnError(req, 400, { psdsgmnt: "INVALIDDATAVALUE" }, res);
+            }
+        }
         await psdsgpar.findOne({
             where: {
                 psdsgcde: req.body.id
@@ -446,6 +568,8 @@ exports.update = async (req, res) => {
                     psdsgagf: req.body.psdsgagf,
                     psdsgaft: req.body.psdsgaft,
                     psdsgmts: req.body.psdsgmts,
+
+                    //Uplevels
                     psdsgugs: req.body.psdsgugs,
                     psdsgups: req.body.psdsgups,
                     psdsgusd: req.body.psdsgusd,
@@ -458,6 +582,24 @@ exports.update = async (req, res) => {
                     psdsgupr: req.body.psdsgupr,
                     psdsgupd: req.body.psdsgupd,
                     psdsgupt: req.body.psdsgupt,
+                    psdsgsst: req.body.psdsgsst,
+                    psdsgnst: req.body.psdsgnst,
+
+                    //Maintain
+                    psdsgmgs: req.body.psdsgmgs,
+                    psdsgmps: req.body.psdsgmps,
+                    psdsgmsd: req.body.psdsgmsd,
+                    psdsgmst: req.body.psdsgmst,
+                    psdsgmnr: req.body.psdsgmnr,
+                    psdsgmss: req.body.psdsgmss,
+                    psdsgmdr: req.body.psdsgmdr,
+                    psdsgmdt: req.body.psdsgmdt,
+                    psdsgmpn: req.body.psdsgmpn,
+                    psdsgmpr: req.body.psdsgmpr,
+                    // psdsgmpd: req.body.psdsgmpd,
+                    psdsgmpt: req.body.psdsgmpt,
+                    psdsgmmt: req.body.psdsgmmt,
+                    psdsgmnt: req.body.psdsgmnt,
                     mntuser: req.user.psusrunm,
                 }
                 //Fill Up

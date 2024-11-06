@@ -23,6 +23,8 @@ const dashboard = require("./routes/dashboard");
 const psmbrprf = require("./routes/psmbrprf");
 const psotppar = require("./routes/psotppar");
 const psprdpar = require("./routes/psprdpar");
+const psholpar = require("./routes/psholpar");
+const pswdypar = require("./routes/pswdypar");
 const psdsgpar = require("./routes/psdsgpar");
 const psprdcom = require("./routes/psprdcom");
 const pstblmas = require("./routes/pstblmas");
@@ -89,6 +91,8 @@ app.use('/api/psusrprf', psusrprf);
 app.use('/api/pstrnscd', pstrnscd);
 app.use('/api/dashboard', dashboard);
 app.use('/api/psmbrprf', psmbrprf);
+app.use('/api/psholpar', psholpar);
+app.use('/api/pswdypar', pswdypar);
 app.use('/api/psotppar', psotppar);
 app.use('/api/pstblmas', pstblmas);
 app.use('/api/psprdpar', psprdpar);
@@ -125,17 +129,17 @@ app.use(async function (req, res, next) {
 })
 
 process.on('uncaughtException', async error => {
-//     // logError(error)
-//     // console.log("UnCaught", error.original);
-//     // let exist = fs.existsSync("./logs");
-//     // if (!exist) fs.mkdirSync("./logs");
+    //     // logError(error)
+    //     // console.log("UnCaught", error.original);
+    //     // let exist = fs.existsSync("./logs");
+    //     // if (!exist) fs.mkdirSync("./logs");
 
-//     // exist = fs.existsSync("./logs/error.log");
-//     // if (exist)
-//     //     fs.appendFileSync("./logs/error.log", error ? error.original ? JSON.stringify(error.original) : JSON.stringify(error) : "");
-//     // else
-//     //     fs.writeFileSync("./logs/error.log", error ? error.original ? JSON.stringify(error.original) : JSON.stringify(error) : "");
-//     common.logging("ERROR", "[" + moment().format("DD-MM-YYYY, h:mm:ss a") + "]" + error ? error.original ? JSON.stringify(error.original) : JSON.stringify(error) : "" + "\n");
+    //     // exist = fs.existsSync("./logs/error.log");
+    //     // if (exist)
+    //     //     fs.appendFileSync("./logs/error.log", error ? error.original ? JSON.stringify(error.original) : JSON.stringify(error) : "");
+    //     // else
+    //     //     fs.writeFileSync("./logs/error.log", error ? error.original ? JSON.stringify(error.original) : JSON.stringify(error) : "");
+    //     common.logging("ERROR", "[" + moment().format("DD-MM-YYYY, h:mm:ss a") + "]" + error ? error.original ? JSON.stringify(error.original) : JSON.stringify(error) : "" + "\n");
     console.log(error);
     process.exit(1)
 })
