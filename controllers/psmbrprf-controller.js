@@ -263,8 +263,8 @@ exports.sales = async (req, res) => {
       res
     );
   } catch (error) {
-    console.error(error);
-    return returnError(req,500,error,res)
+    console.log(error);
+    return returnError(req,500,"UNEXPECTEDERROR",res)
   }
 };
 
