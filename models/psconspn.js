@@ -1,0 +1,36 @@
+module.exports = (sequelize, Sequelize) => {
+    const psconpsn = sequelize.define(
+      "psconpsn",
+      {
+        psconuid: {
+          type: Sequelize.STRING(255),
+          allowNull: false,
+          // Contract UUID (Links to psconmas table)
+          unique: true,
+        },
+        pspsnuid: {
+          type: Sequelize.STRING(255),
+          allowNull: false,
+          // Person UID (Links to psmbrmas or pscifmas)
+        },
+        pspsntyp: {
+          type: Sequelize.STRING(10),
+          allowNull: false,
+          // Person Type (Default value is CUS, Customer)
+          defaultValue: "CUS",
+        },
+      },
+      {
+        freezeTableName: true,  // Table name is not pluralized
+        indexes: [
+          {
+            unique: true,
+            fields: ["psconuid"],  // Composite unique constraint
+          },
+        ],
+      }
+    );
+  
+    return psconpsn;
+  };
+  
