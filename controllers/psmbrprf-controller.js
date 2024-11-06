@@ -224,6 +224,7 @@ async function getSalesDataWithinRange(contractIds, fromDate, toDate) {
 
 // Main handler for sales
 exports.sales = async (req, res) => {
+  if(!req.query.id) return returnError(req,500,"RECORDIDISREQUIRED",res)
   try {
     const { limit, offset } = getPagination(req);
     const option = await getMemberOptions(req);
@@ -325,7 +326,7 @@ async function summarizeSalesData(req, rows) {
 // Get personal sales for the last 3 and 6 months
 async function getPersonalSales(req) {
   const personalContracts = await psconmas.findAll({
-    where: { psagtuid: req.query.psmbruid },
+    where: { psagtuid: req.query.id },
     raw: true,
   });
   const threeMonthsAgo = new Date();
