@@ -769,7 +769,7 @@ exports.update_profile = async (req, res) => {
 
    
   }
-  const result = parsePhoneNumber(data.psmbrphn);
+  const result = parsePhoneNumber(req.body.psaplphn);
 
   let update_payload = {
     psmbrnme: req.body.psaplnme,
