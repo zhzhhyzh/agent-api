@@ -310,15 +310,15 @@ async function summarizeSalesData(req, rows) {
     extra: {
       file: "psconmas",
       key: ["psconuid"],
-      personal_sales_by_search: personal_sales_by_search ?? 0,
-      group_sales_by_search: group_sales_by_search ?? 0,
-      personal_3_month_sales: personal_3_month_sales ?? 0,
-      personal_6_month_sales: personal_6_month_sales ?? 0,
-      group_3_month_sales: group_3_month_sales ?? 0,
-      group_6_month_sales: group_6_month_sales ?? 0,
-      total_sales_by_search: personal_sales_by_search + group_sales_by_search,
-      total_3_month_sales: personal_3_month_sales + group_3_month_sales,
-      total_6_month_sales: personal_6_month_sales + group_6_month_sales,
+      personal_sales_by_search: common.formatDecimal(parseFloat(personal_sales_by_search ?? 0)),
+      group_sales_by_search: common.formatDecimal(parseFloat(group_sales_by_search ?? 0)),
+      personal_3_month_sales: common.formatDecimal(parseFloat(personal_3_month_sales ?? 0)),
+      personal_6_month_sales: common.formatDecimal(parseFloat(personal_6_month_sales ?? 0)),
+      group_3_month_sales: common.formatDecimal(parseFloat(group_3_month_sales ?? 0)),
+      group_6_month_sales: common.formatDecimal(parseFloat(group_6_month_sales ?? 0)),
+      total_sales_by_search: common.formatDecimal(parseFloat((personal_sales_by_search ?? 0) + (group_sales_by_search ?? 0))),
+      total_3_month_sales: common.formatDecimal(parseFloat((personal_3_month_sales ?? 0) + (group_3_month_sales ?? 0))),
+      total_6_month_sales: common.formatDecimal(parseFloat((personal_6_month_sales ?? 0) + (group_6_month_sales ?? 0))),
     },
   };
 }
@@ -838,34 +838,131 @@ exports.profile = async (req, res) => {
   if (req.user.psusrrol !== "AGT") {
     return returnError(req, 500, "INVALIDAUTHORITY", res);
   }
+  else {
+    await psmbrprf
+      .findOne({
+        where: {
+          psmbruid: req.user.psmbruid,
+        },
+        raw: true,
+      })
+      .then(async (mbr) => {
+        if (mbr) {
+          mbr.id = mbr.psmbruid;
+          let id = mbr.psaplref;
+          let application = await psagtapl.findOne({
+            where: { psaplref: id },
+            raw: true,
+          });
 
-  try {
-    let mbr = await psmbrprf.findOne({
-      where: { psmbruid: req.user.psmbruid },
-      raw: true,
-    });
+          let psmbrbnkobj = await psmbrbnk.findOne({
+            where: { psaplref: id },
+            raw: true,
+          });
 
-    if (!mbr) {
-      return returnError(req, 500, "NORECORDFOUND", res);
-    }
+          let psmbradrobj = await psmbradr.findOne({
+            where: { psaplref: id, psadrtyp: "REG" },
+            raw: true,
+          });
+          let psmbradrh = await psmbradr.findOne({
+            where: { psaplref: id, psadrtyp: "HOME" },
+            raw: true,
+          });
 
-    mbr.id = mbr.psmbruid;
-    // if (mbr.psmbrtyp) {
-    //   let tier = await pstiepar.findOne({
-    //     where: { pstiecde: mbr.psmbrtyp },
-    //     raw: true,
-    //     attributes: ["pstiedsc"],
-    //   });
-    //   mbr.psmbrtypdsc = tier ? tier.pstiedsc : "";
-    // }
+          let obj = {};
+          if (psmbradrh) {
+            obj.psadrad1h = psmbradrh.psadrad1;
+            obj.psadrad2h = psmbradrh.psadrad2;
+            obj.psadrad3h = psmbradrh.psadrad3;
+            obj.psadrad4h = psmbradrh.psadrad4;
+            obj.psadradph = psmbradrh.psadradp;
+            obj.psadradch = psmbradrh.psadradc;
+            obj.psadradsh = psmbradrh.psadrads;
+          } else {
+            obj.psadrad1h = "";
+            obj.psadrad2h = "";
+            obj.psadrad3h = "";
+            obj.psadrad4h = "";
+            obj.psadradph = "";
+            obj.psadradch = "";
+            obj.psadradsh = "";
+          }
 
-    return returnSuccess(200, mbr, res);
-  } catch (err) {
-    console.log(err);
-    return returnError(req, 500, "UNEXPECTEDERROR", res);
+          // if (!_.isEmpty(mbr.psmbrtad)) {
+          let date = await common.formatDate(mbr.psmbrtad, "-");
+          mbr.psmbrtad = date;
+          // }
+          // if (!_.isEmpty(application.psaplstd)) {
+          let date2 = await common.formatDate(application.psaplstd, "-");
+
+          application.psaplstd = date2;
+          // }
+
+          let recruited_by = application.psaplrcb;
+          let recruited_by_application = await psagtapl.findOne({
+            where: { psaplidn: application.psaplrcb },
+            raw: true,
+          });
+          if(recruited_by_application){
+            let member = await psmbrprf.findOne({
+              where: { psaplref: recruited_by_application.psaplref },
+              raw: true,
+            });
+            if (member) {
+              recruited_by = `${member.psmbruid} (${member.psmbrnme}) ${member.psmbrtyp}`;
+              let dsg = await psdsgpar.findOne({
+                where: { psdsgcde: member.psmbrtyp },
+                raw: true,
+              });
+              if (dsg)
+                recruited_by = `${member.psmbruid} (${member.psmbrnme}) ${dsg.psdsgdsc}`;
+            }
+          }
+      
+
+          if (!_.isEmpty(mbr.psmbrtyp)) {
+            let mbrtyp = await psdsgpar.findOne({
+              where: {
+                psdsgcde: mbr.psmbrtyp,
+              },
+              raw: true,
+            });
+            if (mbrtyp) mbr.psmbrtypdsc = mbrtyp.psdsgdsc;
+            else mbr.psmbrtypdsc = mbr.psmbrtyp;
+          }
+
+          // Retrieve User Status
+          if (mbr.psmbrsts && !_.isEmpty(mbr.psmbrsts)) {
+            let status = await common.retrieveSpecificGenCodes(
+              req,
+              "MBRSTS",
+              mbr.psmbrsts
+            );
+            if (status && !_.isEmpty(status.prgedesc))
+              mbr.psmbrstsdsc = status.prgedesc;
+            else mbr.psmbrstsdsc = "";
+          }
+
+          return returnSuccess(
+            200,
+            {
+              recruited_by,
+              ...mbr,
+              ...obj,
+              ...application,
+              ...psmbrbnkobj,
+              ...psmbradrobj,
+            },
+            res
+          );
+        } else return returnError(req, 500, "NORECORDFOUND", res);
+      })
+      .catch((err) => {
+        console.log(err);
+        return returnError(req, 500, "UNEXPECTEDERROR", res);
+      });
   }
 };
-
 exports.home = async (req, res) => {
   let member = await psmbrprf.findOne({
     where: {
