@@ -297,15 +297,15 @@ async function getAllSuccessors(memberId , option) {
 
   const result = [];
   const visited = new Set();
-  let obj = members.find((member) => member.psmbruid === memberId);
-  const stack = [obj]; // Stack to process items
+  // let obj = members.find((member) => member.psmbruid === memberId);
+  const stack = [{id:memberId}]; // Stack to process items
 
   while (stack.length > 0) {
     const currentItem = stack.pop();
     if (visited.has(currentItem.id)) continue; // Skip if already visited
 
     visited.add(currentItem.id);
-    result.push(currentItem);
+    if(currentItem.id!==memberId)result.push(currentItem);
 
     // Push all items with `prev` equal to current item's id
     items.forEach((item) => {
