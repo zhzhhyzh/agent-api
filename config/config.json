@@ -9,7 +9,7 @@
   "local": {
     "username": "root",
     "password": null,
-    "database": "goclubdev",
+    "database": "goagentdev",
     "host": "127.0.0.1",
     "dialect": "mysql"
   },
