@@ -257,7 +257,7 @@ async function getAllSuccessors(memberId , option) {
       where: { psaplref: obj.psaplref },
       raw: true,
     });
-    obj.id = obj.psmbruid;
+    obj.id = obj.psaplidn;
 
     if(application){
 
@@ -267,12 +267,8 @@ async function getAllSuccessors(memberId , option) {
           }
         , raw:true})
         if(application2) {
-          let member = await psmbrprf.findOne({
-            where:{
-              psaplref: application2.psaplref
-            }
-          , raw:true})
-          obj.prev = member ? member.psmbruid  : ''
+          
+          obj.prev = application2.psaplidn
         }
         else{
           obj.prev = ''
@@ -290,7 +286,7 @@ async function getAllSuccessors(memberId , option) {
   const result = [];
   const visited = new Set();
   // let obj = members.find((member) => member.psmbruid === memberId);
-  const stack = [{id:memberId}]; // Stack to process items
+  const stack = [{id: (await psmbrprf.findOne({where:{psmbruid:memberId},raw:true}))?.psaplidn}]; // Stack to process items
 
   while (stack.length > 0) {
     const currentItem = stack.pop();
