@@ -288,7 +288,7 @@ async function getAllSuccessors(memberId , option) {
   // let obj = members.find((member) => member.psmbruid === memberId);
   let currentMbrObj = (await psmbrprf.findOne({where:{psmbruid:memberId},raw:true}))
   let currentAplObj = (await psagtapl.findOne({where:{psmbruid:currentAplObj?.psaplref},raw:true}))
-  const stack = [{id: currecurrentAplObjntMbrObj?.psaplidn}]; // Stack to process items
+  const stack = [{id: currentAplObj?.psaplidn}]; // Stack to process items
 
   while (stack.length > 0) {
     const currentItem = stack.pop();
