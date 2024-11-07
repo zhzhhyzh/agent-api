@@ -257,7 +257,7 @@ async function getAllSuccessors(memberId , option) {
       where: { psaplref: obj.psaplref },
       raw: true,
     });
-    obj.id = obj.psaplidn;
+    obj.id = application.psaplidn;
 
     if(application){
 
