@@ -247,8 +247,8 @@ function generate_member_id(plan, category) {
   })
 }
 
-async function getAllSuccessors(memberId) {
-  let members = await psmbrprf.findAll({ raw: true });
+async function getAllSuccessors(memberId , option) {
+  let members = await psmbrprf.findAll({ where:option, raw: true });
   let items = [];
   for (var i = 0; i < members.length; i++) {
     let obj = members[i];
