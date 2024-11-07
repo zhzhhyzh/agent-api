@@ -349,7 +349,7 @@ async function getAllSuccessors(memberId, option) {
       raw: true,
     });
 
-    result = member
+    result = members
   }
 
   return result;
