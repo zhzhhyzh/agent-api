@@ -1,6 +1,14 @@
 // Import
 const db = require("../models");
 const _ = require("lodash");
+const { Sequelize } = require('sequelize');
+
+const sequelize = new Sequelize('database', 'username', 'password', {
+  host: 'localhost',
+  dialect: 'mysql',  // or 'postgres', 'sqlite', etc. depending on your DB
+});
+
+
 
 // Table File
 const psholpar = db.psholpar;
@@ -55,47 +63,95 @@ exports.list = async (req, res) => {
             ]
         };
     }
-
-    const { count, rows } = await psholpar.findAndCountAll({
-        limit: parseInt(limit),
-        offset: from,
-        where: option,
-        order: [['psholdat', 'ASC']],
-        raw: true,
-        attributes: [['psholcde', 'id'], 'psholcde', 'psholdsc', 'psholday', 'psholsts', 'psholstd', 'psholtyp', 'psholdat']
-    });
-
-    let newRows = [];
-    for (var i = 0; i < rows.length; i++) {
-        let obj = rows[i];
-
-
-        if (!_.isEmpty(obj.psholsts)) {
-            let gencode = await common.retrieveSpecificGenCodes(req, 'YESORNO', obj.psholsts);
-            obj.psholstsdsc = gencode.prgedesc ? gencode.prgedesc : '';
+    if(req.query.psholtyp &&!_.isEmpty(req.query.psholtyp) && req.query.psholtyp  == "F"){
+        const { count, rows } = await psholpar.findAndCountAll({
+            limit: parseInt(limit),
+            offset: from,
+            where: option,
+            order: [
+                [sequelize.literal(`DATE_FORMAT(psholdat, '%m-%d')`), 'ASC'] // Custom sorting based on month and day
+            ],
+            raw: true,
+            attributes: [
+                ['psholcde', 'id'], 'psholcde', 'psholdsc', 'psholday', 'psholsts', 'psholstd', 'psholtyp', 'psholdat'
+            ]
+        });
+        let newRows = [];
+        for (var i = 0; i < rows.length; i++) {
+            let obj = rows[i];
+    
+    
+            if (!_.isEmpty(obj.psholsts)) {
+                let gencode = await common.retrieveSpecificGenCodes(req, 'YESORNO', obj.psholsts);
+                obj.psholstsdsc = gencode.prgedesc ? gencode.prgedesc : '';
+            }
+            if (!_.isEmpty(obj.psholtyp)) {
+                let gencode = await common.retrieveSpecificGenCodes(req, 'HOLTYPE', obj.psholtyp);
+                obj.psholtypdsc = gencode.prgedesc ? gencode.prgedesc : '';
+            }
+    
+            if (!_.isEmpty('' + obj.psholstd)) {
+                obj.psholstd = await common.formatDate(obj.psholstd, "/");
+            }
+    
+            if (!_.isEmpty('' + obj.psholdat)) {
+                obj.psholdat = await common.formatDate(obj.psholdat, "/");
+            }
+    
+            if (!_.isEmpty('' + obj.psholday)) {
+                obj.psholday = await common.format_number(obj.psholday, true);
+            }
+    
+            newRows.push(obj);
         }
-        if (!_.isEmpty(obj.psholtyp)) {
-            let gencode = await common.retrieveSpecificGenCodes(req, 'HOLTYPE', obj.psholtyp);
-            obj.psholtypdsc = gencode.prgedesc ? gencode.prgedesc : '';
-        }
+    
+        if (count > 0) return returnSuccess(200, { total: count, data: newRows, extra: { file: 'psholpar', key: ['psholcde'] } }, res);
+        else return returnSuccess(200, { total: 0, data: [] }, res);
+    } else {
+        const { count, rows } = await psholpar.findAndCountAll({
+            limit: parseInt(limit),
+            offset: from,
+            where: option,
+            order: [['psholdat', 'ASC']],
+            raw: true,
+            attributes: [['psholcde', 'id'], 'psholcde', 'psholdsc', 'psholday', 'psholsts', 'psholstd', 'psholtyp', 'psholdat']
+        });
 
-        if (!_.isEmpty('' + obj.psholstd)) {
-            obj.psholstd = await common.formatDate(obj.psholstd, "/");
+        let newRows = [];
+        for (var i = 0; i < rows.length; i++) {
+            let obj = rows[i];
+    
+    
+            if (!_.isEmpty(obj.psholsts)) {
+                let gencode = await common.retrieveSpecificGenCodes(req, 'YESORNO', obj.psholsts);
+                obj.psholstsdsc = gencode.prgedesc ? gencode.prgedesc : '';
+            }
+            if (!_.isEmpty(obj.psholtyp)) {
+                let gencode = await common.retrieveSpecificGenCodes(req, 'HOLTYPE', obj.psholtyp);
+                obj.psholtypdsc = gencode.prgedesc ? gencode.prgedesc : '';
+            }
+    
+            if (!_.isEmpty('' + obj.psholstd)) {
+                obj.psholstd = await common.formatDate(obj.psholstd, "/");
+            }
+    
+            if (!_.isEmpty('' + obj.psholdat)) {
+                obj.psholdat = await common.formatDate(obj.psholdat, "/");
+            }
+    
+            if (!_.isEmpty('' + obj.psholday)) {
+                obj.psholday = await common.format_number(obj.psholday, true);
+            }
+    
+            newRows.push(obj);
         }
-
-        if (!_.isEmpty('' + obj.psholdat)) {
-            obj.psholdat = await common.formatDate(obj.psholdat, "/");
-        }
-
-        if (!_.isEmpty('' + obj.psholday)) {
-            obj.psholday = await common.format_number(obj.psholday, true);
-        }
-
-        newRows.push(obj);
+    
+        if (count > 0) return returnSuccess(200, { total: count, data: newRows, extra: { file: 'psholpar', key: ['psholcde'] } }, res);
+        else return returnSuccess(200, { total: 0, data: [] }, res);
     }
 
-    if (count > 0) return returnSuccess(200, { total: count, data: newRows, extra: { file: 'psholpar', key: ['psholcde'] } }, res);
-    else return returnSuccess(200, { total: 0, data: [] }, res);
+
+   
 }
 
 exports.findOne = async (req, res) => {
