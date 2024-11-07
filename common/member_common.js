@@ -280,80 +280,69 @@ function generate_member_id(plan, category) {
 }
 
 async function getAllSuccessors(memberId, option) {
+  // Fetch all members and applications in a single query for each.
   let members = await psmbrprf.findAll({ raw: true });
-  console.log("MEMBERS", members);
-  let items = [];
-  for (var i = 0; i < members.length; i++) {
-    let obj = members[i];
-    let application = await psagtapl.findOne({
-      where: { psaplref: obj.psaplref },
-      raw: true,
-    });
+  let applications = await psagtapl.findAll({ raw: true });
+  
+  // Create dictionaries for quick lookup.
+  const memberDict = members.reduce((acc, member) => {
+    acc[member.psaplref] = member;
+    return acc;
+  }, {});
 
-    if (application) {
-      obj.id = application.psaplidn;
+  const appDict = applications.reduce((acc, app) => {
+    acc[app.psaplidn] = app;
+    return acc;
+  }, {});
 
-      let application2 = await psagtapl.findOne({
-        where: {
-          psaplidn: application.psaplrcb,
-        },
-        raw: true,
-      });
-      if (application2) {
-        obj.prev = application2.psaplidn;
-      } else {
-        obj.prev = "";
-      }
+  // Add id and prev fields for each member in one go.
+  const items = members.map(member => {
+    const app = appDict[member.psaplref];
+    if (app) {
+      member.id = app.psaplidn;
+      member.prev = appDict[app.psaplrcb]?.psaplidn || "";
     } else {
-      obj.prev = "";
-      obj.id = null;
+      member.id = null;
+      member.prev = "";
     }
+    return member;
+  });
 
-    items.push(obj);
-  }
-  let result = [];
+  // Initialize result and visited set for tracking.
+  const result = [];
   const visited = new Set();
-  // let obj = members.find((member) => member.psmbruid === memberId);
-  let currentMbrObj = await psmbrprf.findOne({
-    where: { psmbruid: memberId },
-    raw: true,
-  });
-  let currentAplObj = await psagtapl.findOne({
-    where: { psaplref: currentMbrObj?.psaplref },
-    raw: true,
-  });
-  const stack = [{ id: currentAplObj?.psaplidn }]; // Stack to process items
 
+  // Find the initial application object for the given memberId.
+  const currentMbrObj = memberDict[memberId];
+  const currentAplObj = appDict[currentMbrObj?.psaplref];
+
+  // Stack-based DFS to find all successors.
+  const stack = [{ id: currentAplObj?.psaplidn }];
   while (stack.length > 0) {
     const currentItem = stack.pop();
-    if (visited.has(currentItem.id)) continue; // Skip if already visited
-
+    if (!currentItem || visited.has(currentItem.id)) continue;
+    
     visited.add(currentItem.id);
     if (currentItem.id !== currentAplObj?.psaplidn) result.push(currentItem);
 
-    // Push all items with `prev` equal to current item's id
-    items.forEach((item) => {
-      if (item.prev && item.prev === currentItem.id && !visited.has(item.id)) {
+    // Push all items with `prev` equal to current item's id.
+    items.forEach(item => {
+      if (item.prev === currentItem.id && !visited.has(item.id)) {
         stack.push(item);
       }
     });
   }
 
-  for (var i = 0; i < result.length; i++) {
-    let members = await psmbrprf.findAll({
-      where: {
-        [Op.and]: [{
-          psmbruid: result.map((res) => res.psmbruid),
-        },option],
-      },
-      raw: true,
-    });
+  // Filter results based on `option` and member IDs.
+  const resultIds = result.map(item => item.psmbruid);
+  const filteredMembers = await psmbrprf.findAll({
+    where: { psmbruid: { [Op.in]: resultIds }, ...option },
+    raw: true,
+  });
 
-    result = members
-  }
-
-  return result;
+  return filteredMembers;
 }
+
 
 module.exports = {
   member_current_tier,
