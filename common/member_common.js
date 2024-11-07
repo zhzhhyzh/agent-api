@@ -261,16 +261,9 @@ async function getAllSuccessors(memberId , option) {
 
     if(application){
 
-      let user = await psusrprf.findOne({
-        where:{
-          psusrunm: application.psaplrcb
-        }, raw:true
-      })
-
-      if(user){
         let application2 = await psagtapl.findOne({
           where:{ 
-            psaplidn: user.psusrunm
+            psaplidn: application.psaplrcb
           }
         , raw:true})
         if(application2) {
@@ -284,9 +277,7 @@ async function getAllSuccessors(memberId , option) {
         else{
           obj.prev = ''
         }
-      }else{
-        obj.prev = ''
-      }
+      
     }else{
       obj.prev = ''
     }
