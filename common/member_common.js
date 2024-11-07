@@ -257,9 +257,9 @@ async function getAllSuccessors(memberId , option) {
       where: { psaplref: obj.psaplref },
       raw: true,
     });
-    obj.id = application.psaplidn;
-
+    
     if(application){
+      obj.id = application.psaplidn;
 
         let application2 = await psagtapl.findOne({
           where:{ 
@@ -276,6 +276,7 @@ async function getAllSuccessors(memberId , option) {
       
     }else{
       obj.prev = ''
+      obj.id = null
     }
 
 
