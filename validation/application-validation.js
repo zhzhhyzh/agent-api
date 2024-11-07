@@ -154,7 +154,7 @@ module.exports = function validateApplicationInput(data, type) {
   }
 
   if (Validator.isEmpty(data.psbnkrgn)&&type==="S") {
-    errors.psbnkrgn = "FIELDISREQUIRED";
+    // errors.psbnkrgn = "FIELDISREQUIRED";
   } else if (data.psbnkrgn.length > 255) {
     errors.psbnkrgn = 'INVALIDVALUELENGTH&255';
   }
