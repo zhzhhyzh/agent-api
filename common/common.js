@@ -3114,6 +3114,24 @@ async function retrieveTrncde(req, trncde) {
       });
   });
 }
+async function retrieveOriginalFilename(systemFilename) {
+  return new Promise((resolve, reject) => {
+    psdocmas
+      .findOne({
+        where: {
+          psdocfnm: systemFilename,
+        },
+        raw: true,
+        // attributes: ["pstrnscd", "pstrndsc", "pstrnlds"],
+      })
+      .then((file) => {
+        if (file) {
+          
+          return resolve (file.psdoconm);
+        } else resolve("");
+      });
+  });
+}
 
 function csvParse(filename) {
   return new Promise(async (resolve, reject) => {
@@ -3311,5 +3329,6 @@ module.exports = {
   getTemplateInformation,
   filterByNotificationPermission,
   writeResponseLog,
-  getSysPar
+  getSysPar,
+  retrieveOriginalFilename,
 };

@@ -1015,6 +1015,7 @@ exports.document_detail = async (req, res) => {
     })
     .then(async (data) => {
       if (data) {
+        data.original_filename = await common.retrieveOriginalFilename(data.psdocnme)
         return returnSuccess(200, data, res);
       } else return returnError(req, 400, "NORECORDFOUND", res);
     })
@@ -1065,6 +1066,7 @@ exports.list_documents = async (req, res) => {
   for (var i = 0; i < rows.length; i++) {
     let obj = rows[i];
     obj.createdAt = await common.formatDate(obj.createdAt, "-");
+    obj.original_filename = await common.retrieveOriginalFilename(obj.psdocnme)
     newRows.push(obj);
   }
 

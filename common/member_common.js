@@ -23,43 +23,50 @@ function member_current_tier(member_id) {
   return new Promise(async (resolve, reject) => {
     let current_tier = await psmbrths.findAll({
       where: {
-        psmbruid: member_id
-      }, raw: true, attributes: ['psmbrtie'], limit: 1, order: [['createdAt', 'desc']]
+        psmbruid: member_id,
+      },
+      raw: true,
+      attributes: ["psmbrtie"],
+      limit: 1,
+      order: [["createdAt", "desc"]],
     });
     if (current_tier && current_tier.length > 0) current_tier = current_tier[0];
 
     // Find Tier Information
     let tier = await pstiepar.findOne({
       where: {
-        pstiecde: current_tier.psmbrtie
-      }, raw: true
+        pstiecde: current_tier.psmbrtie,
+      },
+      raw: true,
     });
 
     if (tier) {
       return resolve({
         current_tier: current_tier.psmbrtie,
         tier_description: tier.pstiedsc,
-        tier_local_description: tier.pstields
+        tier_local_description: tier.pstields,
       });
-    }
-    else return resolve(false);
-  })
+    } else return resolve(false);
+  });
 }
 
 function member_appointment(member_id, upcoming_ind) {
   return new Promise(async (resolve, reject) => {
     let option = {
-      psmbruid: member_id
-    }
+      psmbruid: member_id,
+    };
 
-    let order = [['createdAt', 'desc']]
+    let order = [["createdAt", "desc"]];
     if (upcoming_ind) {
-      option.psappsts = "B"
-      order = [['createdAt', 'asc']]
+      option.psappsts = "B";
+      order = [["createdAt", "asc"]];
     }
 
     let appointment = await psmbrapp.findAll({
-      where: option, order: order, raw: true, limit: 1
+      where: option,
+      order: order,
+      raw: true,
+      limit: 1,
     });
     if (appointment && appointment.length > 0) appointment = appointment[0];
     else appointment = false;
@@ -69,14 +76,17 @@ function member_appointment(member_id, upcoming_ind) {
     let cls = await pstrcpar.findAll({
       where: {
         pstrcref: appointment.pstrcref,
-        pstrcsts: "A"
-      }, raw: true, order: [['pstrcdat', 'ASC']], limit: 1
+        pstrcsts: "A",
+      },
+      raw: true,
+      order: [["pstrcdat", "ASC"]],
+      limit: 1,
     });
 
-    if (cls.length > 0) cls = cls[0]
+    if (cls.length > 0) cls = cls[0];
     else cls = "";
 
-    if (cls && !_.isEmpty('' + cls)) {
+    if (cls && !_.isEmpty("" + cls)) {
       return resolve({
         pstrcref: cls.pstrcref,
         pstrccde: cls.pstrccde,
@@ -85,32 +95,34 @@ function member_appointment(member_id, upcoming_ind) {
         pstrcins: cls.pstrcins,
         pstrcfrt: cls.pstrcfrt,
         pstrctot: cls.pstrctot,
-      })
-    } else return resolve(false)
-  })
+      });
+    } else return resolve(false);
+  });
 }
 
 function member_application(member_id, pending_ind) {
   return new Promise(async (resolve, reject) => {
     let option = {
-      psmbruid: member_id
-    }
+      psmbruid: member_id,
+    };
 
-    if (pending_ind) option.psaplsts = ["PEN", 'PPY']
+    if (pending_ind) option.psaplsts = ["PEN", "PPY"];
 
     let application = await psmbrapl.findOne({
-      where: option, raw: true
+      where: option,
+      raw: true,
     });
 
-    if (application) return resolve({
-      psaplref: application.psaplref,
-      psapltyp: application.psapltyp,
-      psaplsts: application.psaplsts,
-      psaplstd: application.psaplstd,
-      psaplrmk: application.psaplrmk
-    })
-    else return resolve(false)
-  })
+    if (application)
+      return resolve({
+        psaplref: application.psaplref,
+        psapltyp: application.psapltyp,
+        psaplsts: application.psaplsts,
+        psaplstd: application.psaplstd,
+        psaplrmk: application.psaplrmk,
+      });
+    else return resolve(false);
+  });
 }
 
 function setup_reminder(member_id, type, key, date) {
@@ -127,15 +139,13 @@ function setup_reminder(member_id, type, key, date) {
         psmbruid: member_id,
         psrmdtyp: type,
         psrmddat: {
-          [Op.and]: [
-            { [Op.gte]: start_time },
-            { [Op.lte]: end_time }
-          ]
-        }
-      }, raw: true
+          [Op.and]: [{ [Op.gte]: start_time }, { [Op.lte]: end_time }],
+        },
+      },
+      raw: true,
     });
     if (dup_check) {
-      console.log("Record Exists")
+      console.log("Record Exists");
       return resolve(false);
     }
 
@@ -143,21 +153,25 @@ function setup_reminder(member_id, type, key, date) {
       psmbruid: member_id,
       psrmdtyp: type,
       psrmdkey: key,
-      psrmddat: reminder_date
-    }
+      psrmddat: reminder_date,
+    };
 
     await psmbrrmd.create(reminder_body);
 
     return resolve(true);
-  })
+  });
 }
 
 function adjust_member_tier(member_id, tier) {
   return new Promise(async (resolve, reject) => {
     let current_tier = await psmbrths.findAll({
       where: {
-        psmbruid: member_id
-      }, raw: true, attributes: ['psmbrtie'], limit: 1, order: [['createdAt', 'desc']]
+        psmbruid: member_id,
+      },
+      raw: true,
+      attributes: ["psmbrtie"],
+      limit: 1,
+      order: [["createdAt", "desc"]],
     });
     if (current_tier && current_tier.length > 0) current_tier = current_tier[0];
     else current_tier = "";
@@ -165,8 +179,9 @@ function adjust_member_tier(member_id, tier) {
     // Find Current Tier
     let tier_obj = await pstiepar.findOne({
       where: {
-        pstiecde: tier
-      }, raw: true
+        pstiecde: tier,
+      },
+      raw: true,
     });
     if (!tier_obj) {
       console.log("Tier Not Found");
@@ -177,40 +192,52 @@ function adjust_member_tier(member_id, tier) {
       psmbrtie: tier,
       psmbrind: "U",
       pstieacm: 0,
-      psmbruid: member_id
-    }
-    if (!current_tier && !_.isEmpty('' + current_tier)) create_option.psmbrpte = current_tier.psmbrtie;
+      psmbruid: member_id,
+    };
+    if (!current_tier && !_.isEmpty("" + current_tier))
+      create_option.psmbrpte = current_tier.psmbrtie;
 
     await psmbrths.create(create_option, {
       where: {
-        psmbruid: member_id
-      }
+        psmbruid: member_id,
+      },
     });
 
-    await psmbrprf.update({
-      psmbrtyp: tier
-    }, {
-      where: {
-        psmbruid: member_id
+    await psmbrprf.update(
+      {
+        psmbrtyp: tier,
+      },
+      {
+        where: {
+          psmbruid: member_id,
+        },
       }
-    });
+    );
 
     return resolve(true);
-  })
+  });
 }
 
 function get_display_name(id) {
   return new Promise(async (resolve, reject) => {
-    let name = ""
+    let name = "";
 
-    let member = await psmbrprf.findOne({ where: { [Op.or]: [{ psmbruid: id }, { psmbreml: id }] }, raw: true })
-    if (member) name = member.psmbrfnm ? member.psmbrfnm : member.psmbrpnm ? member.psmbrpnm : member.psmbrnme
+    let member = await psmbrprf.findOne({
+      where: { [Op.or]: [{ psmbruid: id }, { psmbreml: id }] },
+      raw: true,
+    });
+    if (member)
+      name = member.psmbrfnm
+        ? member.psmbrfnm
+        : member.psmbrpnm
+        ? member.psmbrpnm
+        : member.psmbrnme;
     else {
-      let user = await psusrprf.findOne({ where: { psusrunm: id }, raw: true })
-      if (user) name = user.psusrnam
+      let user = await psusrprf.findOne({ where: { psusrunm: id }, raw: true });
+      if (user) name = user.psusrnam;
     }
     return resolve(name);
-  })
+  });
 }
 
 function generate_member_id(plan, category) {
@@ -221,7 +248,8 @@ function generate_member_id(plan, category) {
     let reserve = await psuidrsv.findOne({
       where: {
         psrsvcat: category,
-      }, raw: true
+      },
+      raw: true,
     });
 
     while (reserve) {
@@ -229,94 +257,97 @@ function generate_member_id(plan, category) {
       reserve = await psuidrsv.findOne({
         where: {
           pstiecde: plan,
-          psrsvnum: next_running
-        }, raw: true
+          psrsvnum: next_running,
+        },
+        raw: true,
       });
     }
 
     // Update Running Number
-    await syrnsqpf.update({
-      current: next_running
-    }, {
-      where: {
-        id: running.id
+    await syrnsqpf.update(
+      {
+        current: next_running,
+      },
+      {
+        where: {
+          id: running.id,
+        },
       }
-    });
+    );
 
     return resolve(running);
-  })
+  });
 }
 
-async function getAllSuccessors(memberId) {
+async function getAllSuccessors(memberId, option) {
+  // Fetch all members and applications in a single query for each.
   let members = await psmbrprf.findAll({ raw: true });
-  let items = [];
-  for (var i = 0; i < members.length; i++) {
-    let obj = members[i];
-    let application = await psagtapl.findOne({
-      where: { psaplref: obj.psaplref },
-      raw: true,
-    });
-    obj.id = obj.psmbruid;
+  let applications = await psagtapl.findAll({ raw: true });
+  
+  // Create dictionaries for quick lookup.
+  const memberDict = members.reduce((acc, member) => {
+    acc[member.psmbruid] = member;
+    return acc;
+  }, {});
 
-    if(application){
+  const appDict = applications.reduce((acc, app) => {
+    acc[app.psaplref] = app;
+    return acc;
+  }, {});
 
-      let user = await psusrprf.findOne({
-        where:{
-          psusrunm: application.psaplrcb
-        }, raw:true
-      })
+  const appDict2= applications.reduce((acc, app) => {
+    acc[app.psaplidn] = app;
+    return acc;
+  }, {});
 
-      if(user){
-        let application = await psagtapl.findOne({
-          where:{ 
-            psaplidn: user.psusrunm
-          }
-        , raw:true})
-        if(application) {
-          let member = await psmbrprf.findOne({
-            where:{
-              psaplref: application.psaplref
-            }
-          , raw:true})
-          obj.prev = member ? member.psmbruid  : ''
-        }
-        else{
-          obj.prev = ''
-        }
-      }else{
-        obj.prev = ''
-      }
-    }else{
-      obj.prev = ''
+  // Add id and prev fields for each member in one go.
+  const items = members.map(member => {
+    const app = appDict[member.psaplref];
+    if (app) {
+      member.id = app.psaplidn;
+      member.prev = appDict2[app.psaplrcb]?.psaplidn || "";
+    } else {
+      member.id = null;
+      member.prev = "";
     }
+    return member;
+  });
 
-
-
-    items.push(obj);
-  }
-
+  // Initialize result and visited set for tracking.
   const result = [];
   const visited = new Set();
-  let obj = members.find((member) => member.psmbruid === memberId);
-  const stack = [obj]; // Stack to process items
 
+  // Find the initial application object for the given memberId.
+  const currentMbrObj = memberDict[memberId];
+  const currentAplObj = appDict[currentMbrObj?.psaplref];
+
+  // Stack-based DFS to find all successors.
+  const stack = [{ id: currentAplObj?.psaplidn }];
   while (stack.length > 0) {
     const currentItem = stack.pop();
-    if (visited.has(currentItem.id)) continue; // Skip if already visited
-
+    if (!currentItem || visited.has(currentItem.id)) continue;
+    
     visited.add(currentItem.id);
-    result.push(currentItem);
+    if (currentItem.id !== currentAplObj?.psaplidn) result.push(currentItem);
 
-    // Push all items with `prev` equal to current item's id
-    items.forEach((item) => {
+    // Push all items with `prev` equal to current item's id.
+    items.forEach(item => {
       if (item.prev === currentItem.id && !visited.has(item.id)) {
         stack.push(item);
       }
     });
   }
 
-  return result;
+  // Filter results based on `option` and member IDs.
+  const resultIds = result.map(item => item.psmbruid);
+  const filteredMembers = await psmbrprf.findAll({
+    where: { psmbruid: { [Op.in]: resultIds }, ...option },
+    raw: true,
+  });
+
+  return filteredMembers;
 }
+
 
 module.exports = {
   member_current_tier,
