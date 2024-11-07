@@ -286,11 +286,16 @@ async function getAllSuccessors(memberId, option) {
   
   // Create dictionaries for quick lookup.
   const memberDict = members.reduce((acc, member) => {
-    acc[member.psaplref] = member;
+    acc[member.psmbruid] = member;
     return acc;
   }, {});
 
   const appDict = applications.reduce((acc, app) => {
+    acc[app.psaplref] = app;
+    return acc;
+  }, {});
+
+  const appDict2= applications.reduce((acc, app) => {
     acc[app.psaplidn] = app;
     return acc;
   }, {});
@@ -300,7 +305,7 @@ async function getAllSuccessors(memberId, option) {
     const app = appDict[member.psaplref];
     if (app) {
       member.id = app.psaplidn;
-      member.prev = appDict[app.psaplrcb]?.psaplidn || "";
+      member.prev = appDict2[app.psaplrcb]?.psaplidn || "";
     } else {
       member.id = null;
       member.prev = "";
