@@ -300,7 +300,7 @@ async function getAllSuccessors(memberId , option) {
 
     // Push all items with `prev` equal to current item's id
     items.forEach((item) => {
-      if (item.prev === currentItem.id && !visited.has(item.id)) {
+      if (item.prev && item.prev === currentItem.id && !visited.has(item.id)) {
         stack.push(item);
       }
     });
