@@ -43,9 +43,9 @@ exports.list = async (req, res) => {
         limit: parseInt(limit),
         offset: from,
         where: option,
-        order: [['pswdycde', 'ASC']],
+        order: [['id', 'ASC']],
         raw: true,
-        attributes: [['pswdycde', 'id'], 'pswdycde', 'pswdydsc', 'pswdyind']
+        attributes: [ 'id', 'pswdycde', 'pswdydsc', 'pswdyind']
     });
 
     let newRows = [];
@@ -162,7 +162,7 @@ exports.update = async (req, res) => {
       
         await pswdypar.findOne({
             where: {
-                pswdycde: req.body.id
+                id: req.body.id
             }
             , raw: true, attributes: { exclude: ['mntuser', 'createdAt'] }
         }).then(async found => {
@@ -170,12 +170,8 @@ exports.update = async (req, res) => {
                 // if (isNaN(new Date(req.body.updatedAt)) || (new Date(found.updatedAt).getTime() !== new Date(req.body.updatedAt).getTime())) return returnError(req, 500, "RECORDOUTOFSYNC", res)
 
                 const new_prd = {
-                    psholday: req.body.psholday,
                     pswdydsc: req.body.pswdydsc,
                     psdsglds: req.body.psdsglds,
-                    pswdyind: req.body.pswdyind,
-                    psholdat: req.body.psholdat,
-                    psholstd: new Date(),
                     pswdyind: req.body.pswdyind,
                     mntuser: req.user.psusrunm,
                 }
