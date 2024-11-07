@@ -19,6 +19,11 @@ module.exports = (sequelize, Sequelize) => {
           // Person Type (Default value is CUS, Customer)
           defaultValue: "CUS",
         },
+        pspsndsg: {
+          type: Sequelize.STRING(10),
+          allowNull: false,
+          // Current Designation   
+        },
       },
       {
         freezeTableName: true,  // Table name is not pluralized

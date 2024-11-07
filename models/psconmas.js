@@ -1,68 +1,75 @@
 module.exports = (sequelize, Sequelize) => {
-    const psconmas = sequelize.define(
-      "psconmas",
-      {
-        psconuid: {
-          type: Sequelize.STRING(255),
-          allowNull: false,
-          // Contract UUID
-          unique: true,
-          defaultValue: Sequelize.UUIDV4,  // UUIDV4 as default for psconuid
-        },
-        psconsts: {
-          type: Sequelize.STRING(10),
-          allowNull: false,
-          defaultValue: 'A',  // Default Contract Status A
-          // Contract Status (e.g., A - Active, I - Inactive, etc.)
-        },
-        psconesd: {
-          type: Sequelize.DATE,
-          allowNull: false,
-          defaultValue: Sequelize.NOW,  // Default to current date/time
-          // Established Date (Contract Start Date)
-        },
-        psconexd: {
-          type: Sequelize.DATE,
-          allowNull: false,
-          // Expiry Date (Contract End Date)
-        },
-        pscontmd: {
-          type: Sequelize.DATE,
-          // Terminate Date (Optional field)
-        },
-        psagtuid: {
-          type: Sequelize.STRING(255),
-          allowNull: false,
-          // Agent UID (Who made the contract)
-        },
-        psconamt: {
-          type: Sequelize.DECIMAL(15, 2),
-          allowNull: false,
-          // Contract Amount (Decimal format with two decimal places)
-        },
-        psprdcde: {
-          type: Sequelize.STRING(10),
-          allowNull: false,
-          // Product Code (Linked to psprdpar)
-        },
-        psconsbd: {
-          type: Sequelize.DATE,
-          allowNull: false,
-          defaultValue: Sequelize.NOW,  // Default to current date/time
-          // Submission Date (Date of contract submission)
-        }
+  const psconmas = sequelize.define(
+    "psconmas",
+    {
+      psconuid: {
+        type: Sequelize.STRING(255),
+        allowNull: false,
+        unique: true,
+        defaultValue: Sequelize.UUIDV4,  // Contract UUID
       },
-      {
-        freezeTableName: true,  // Table name is not pluralized
-        indexes: [
-          {
-            unique: true,
-            fields: ["psconuid"],  // Unique constraint on the Contract UUID
-          },
-        ],
-      }
-    );
-  
-    return psconmas;
-  };
-  
+      psconsts: {
+        type: Sequelize.STRING(10),
+        allowNull: false,
+        defaultValue: 'N',  // Default Contract Status N
+      },
+      pscontyp: {
+        type: Sequelize.STRING(10),
+        allowNull: true,
+        defaultValue: 'N',  // Default Contract Type N
+      },
+      psconesd: {
+        type: Sequelize.DATE,
+        allowNull: false,
+        defaultValue: Sequelize.NOW,  // Established Date (Default to current date/time)
+      },
+      psconexd: {
+        type: Sequelize.DATE,
+        allowNull: false,
+        // Expiry Date
+      },
+      pscontmd: {
+        type: Sequelize.DATE,
+        allowNull: true,
+        // Terminate Date (Optional)
+      },
+    
+      pscifuid: {
+        type: Sequelize.STRING(255),
+        allowNull: false,
+        // Customer UID (Link to pscifmas)
+      },
+      psconamt: {
+        type: Sequelize.DECIMAL(15, 2),
+        allowNull: false,
+        // Contract Amount
+      },
+      psprdcde: {
+        type: Sequelize.STRING(10),
+        allowNull: false,
+        // Product Code (Link to psprdpar)
+      },
+      psconsbd: {
+        type: Sequelize.DATE,
+        allowNull: false,
+        defaultValue: Sequelize.NOW,  // Submission Date
+      },
+      psconlcd: {
+        type: Sequelize.DATE,
+        allowNull: false,
+        // Last Commission Issue Date
+      },
+    },
+    {
+      freezeTableName: true,  // Table name is not pluralized
+      indexes: [
+        {
+          unique: true,
+          fields: ["psconuid"],  // Unique constraint on the Contract UUID
+        },
+      ],
+    }
+  );
+
+  return psconmas;
+};

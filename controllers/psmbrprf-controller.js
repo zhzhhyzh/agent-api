@@ -235,6 +235,12 @@ exports.sales = async (req, res) => {
     }
 
     const { from_date: fromDate, to_date: toDate } = req.query;
+    if(!fromDate&&!toDate) {
+      let date = new Date()
+      date.setDate(1)
+      date.setHours(0,0,0,0)
+      fromDate = date
+    }
     if (fromDate || toDate) {
       const dateCondition = getDateRangeCondition(fromDate, toDate);
       const transactions = await pscontrx.findAll({
@@ -242,6 +248,8 @@ exports.sales = async (req, res) => {
         raw: true,
       });
       option.psconuid = transactions.map((t) => t.psconuid);
+    }else{
+
     }
 
     const { count, rows } = await psconmas.findAndCountAll({
