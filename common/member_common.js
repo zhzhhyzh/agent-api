@@ -311,7 +311,7 @@ async function getAllSuccessors(memberId, option) {
 
     items.push(obj);
   }
-  const result = [];
+  let result = [];
   const visited = new Set();
   // let obj = members.find((member) => member.psmbruid === memberId);
   let currentMbrObj = await psmbrprf.findOne({
