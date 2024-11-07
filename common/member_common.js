@@ -280,10 +280,10 @@ async function getAllSuccessors(memberId , option) {
     }
 
 
-
+    
     items.push(obj);
   }
-
+console.log("ITEMSSS",items)
   const result = [];
   const visited = new Set();
   // let obj = members.find((member) => member.psmbruid === memberId);
@@ -296,7 +296,7 @@ async function getAllSuccessors(memberId , option) {
     if (visited.has(currentItem.id)) continue; // Skip if already visited
 
     visited.add(currentItem.id);
-    if(currentItem.id!==currentMbrObj?.psaplidn)result.push(currentItem);
+    if(currentItem.id!==currentAplObj?.psaplidn)result.push(currentItem);
 
     // Push all items with `prev` equal to current item's id
     items.forEach((item) => {
