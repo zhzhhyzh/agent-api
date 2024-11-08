@@ -6,6 +6,7 @@ const _ = require("lodash");
 const psconmas = db.psconmas;
 const psconcom = db.psconcom;
 const psconspn = db.psconspn;
+const pscifmas = db.pscifmas;
 
 // Common Function
 const Op = db.Sequelize.Op;
