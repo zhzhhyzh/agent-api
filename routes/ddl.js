@@ -45,7 +45,7 @@ router.get("/general", async (req, res) => {
   let code = req.query.code;
   let direction = req.query.direction;
   if (!code)
-    return returnError(req, 400, { code: "GENERALCODEISREQUIRED", res });
+    return returnError(req, 400, { code: "GENERALCODEISREQUIRED"}, res );
   let genCodes = await common.retrieveGenCodes(
     req,
     code,
