@@ -1,0 +1,98 @@
+const Validator = require('validator');
+const isEmpty = require('./is-empty');
+
+module.exports = function validatePsconmasInput(data, type) {
+  let errors = {};
+
+  data.psconuid = !isEmpty(data.psconuid) ? data.psconuid : '';
+  data.psconsts = !isEmpty(data.psconsts) ? data.psconsts : 'N';
+  data.pscontyp = !isEmpty(data.pscontyp) ? data.pscontyp : 'N';
+  data.psconesd = !isEmpty(data.psconesd) ? data.psconesd : '';
+  data.psconexd = !isEmpty(data.psconexd) ? data.psconexd : '';
+  data.psagtuid = !isEmpty(data.psagtuid) ? data.psagtuid : '';
+  data.pscifuid = !isEmpty(data.pscifuid) ? data.pscifuid : '';
+  data.psconamt = !isEmpty(data.psconamt) ? data.psconamt : '';
+  data.psprdcde = !isEmpty(data.psprdcde) ? data.psprdcde : '';
+  data.psconsbd = !isEmpty(data.psconsbd) ? data.psconsbd : '';
+  data.psconlcd = !isEmpty(data.psconlcd) ? data.psconlcd : '';
+
+  // // Validate psconuid
+  // if (Validator.isEmpty(data.psconuid)) {
+  //   errors.psconuid = "FIELDISREQUIRED";
+  // } else if (data.psconuid.length > 255) {
+  //   errors.psconuid = 'INVALIDVALUELENGTH&255';
+  // }
+
+  // Validate psconsts
+  if (Validator.isEmpty(data.psconsts)) {
+    errors.psconsts = "FIELDISREQUIRED";
+  } else if (data.psconsts.length > 10) {
+    errors.psconsts = 'INVALIDVALUELENGTH&10';
+  }
+
+  // Validate pscontyp
+  if (!Validator.isEmpty(data.pscontyp) && data.pscontyp.length > 10) {
+    errors.pscontyp = 'INVALIDVALUELENGTH&10';
+  }
+
+  // Validate psconesd
+  if (Validator.isEmpty(data.psconesd)) {
+    errors.psconesd = "FIELDISREQUIRED";
+  } else if (!Validator.isISO8601(data.psconesd)) {
+    errors.psconesd = "INVALIDDATEFORMAT";
+  }
+
+  // Validate psconexd
+  if (Validator.isEmpty(data.psconexd)) {
+    errors.psconexd = "FIELDISREQUIRED";
+  } else if (!Validator.isISO8601(data.psconexd)) {
+    errors.psconexd = "INVALIDDATEFORMAT";
+  }
+
+  // Validate psagtuid
+  if (Validator.isEmpty(data.psagtuid)) {
+    errors.psagtuid = "FIELDISREQUIRED";
+  } else if (data.psagtuid.length > 255) {
+    errors.psagtuid = 'INVALIDVALUELENGTH&255';
+  }
+
+  // Validate pscifuid
+  if (Validator.isEmpty(data.pscifuid)) {
+    errors.pscifuid = "FIELDISREQUIRED";
+  } else if (data.pscifuid.length > 255) {
+    errors.pscifuid = 'INVALIDVALUELENGTH&255';
+  }
+
+  // Validate psconamt
+  if (Validator.isEmpty(data.psconamt)) {
+    errors.psconamt = "FIELDISREQUIRED";
+  } else if (!Validator.isDecimal(data.psconamt.toString(), { decimal_digits: '1,2' })) {
+    errors.psconamt = 'INVALIDDECIMALFORMAT';
+  }
+
+  // Validate psprdcde
+  if (Validator.isEmpty(data.psprdcde)) {
+    errors.psprdcde = "FIELDISREQUIRED";
+  } else if (data.psprdcde.length > 10) {
+    errors.psprdcde = 'INVALIDVALUELENGTH&10';
+  }
+
+  // Validate psconsbd
+  if (Validator.isEmpty(data.psconsbd)) {
+    errors.psconsbd = "FIELDISREQUIRED";
+  } else if (!Validator.isISO8601(data.psconsbd)) {
+    errors.psconsbd = "INVALIDDATEFORMAT";
+  }
+
+  // Validate psconlcd
+  if (Validator.isEmpty(data.psconlcd)) {
+    errors.psconlcd = "FIELDISREQUIRED";
+  } else if (!Validator.isISO8601(data.psconlcd)) {
+    errors.psconlcd = "INVALIDDATEFORMAT";
+  }
+
+  return {
+    errors,
+    isValid: isEmpty(errors)
+  };
+};

@@ -43,7 +43,7 @@ exports.list = async (req, res) => {
         raw: true,
         attributes: [
             'psconuid', 'psconsts', 'pscontyp', 'psconesd', 'psconexd', 'pscontmd', 
-            'psagtuid', 'pscifuid', 'psconamt', 'psprdcde', 'psconsbd', 'psconlcd'
+             'pscifuid', 'psconamt', 'psprdcde', 'psconsbd', 'psconlcd'
         ]
     });
 
