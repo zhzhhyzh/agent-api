@@ -39,14 +39,14 @@ module.exports = function validatePsconmasInput(data, type) {
   if (Validator.isEmpty(data.psconesd)) {
     errors.psconesd = "FIELDISREQUIRED";
   } else if (!Validator.isISO8601(data.psconesd)) {
-    errors.psconesd = "INVALIDDATEFORMAT";
+    errors.psconesd = "INVALIDDATAVALUE";
   }
 
   // Validate psconexd
   if (Validator.isEmpty(data.psconexd)) {
-    errors.psconexd = "FIELDISREQUIRED";
+    // errors.psconexd = "FIELDISREQUIRED";
   } else if (!Validator.isISO8601(data.psconexd)) {
-    errors.psconexd = "INVALIDDATEFORMAT";
+    errors.psconexd = "INVALIDDATAVALUE";
   }
 
   // Validate psagtuid
@@ -81,14 +81,14 @@ module.exports = function validatePsconmasInput(data, type) {
   if (Validator.isEmpty(data.psconsbd)) {
     errors.psconsbd = "FIELDISREQUIRED";
   } else if (!Validator.isISO8601(data.psconsbd)) {
-    errors.psconsbd = "INVALIDDATEFORMAT";
+    errors.psconsbd = "INVALIDDATAVALUE";
   }
 
   // Validate psconlcd
   if (Validator.isEmpty(data.psconlcd)) {
     errors.psconlcd = "FIELDISREQUIRED";
   } else if (!Validator.isISO8601(data.psconlcd)) {
-    errors.psconlcd = "INVALIDDATEFORMAT";
+    errors.psconlcd = "INVALIDDATAVALUE";
   }
 
   return {
