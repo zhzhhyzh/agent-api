@@ -4,21 +4,21 @@ const _ = require("lodash");
 
 module.exports = function validatePsholpar(data, type) {
     let errors = {};
-    data.psholcde = !isEmpty(data.psholcde) ? data.psholcde : "";
+    // data.psholcde = !isEmpty(data.psholcde) ? data.psholcde : "";
     data.psholday = !isEmpty(data.psholday) ? data.psholday : 1;
     data.psholdsc = !isEmpty(data.psholdsc) ? data.psholdsc : "";
     data.pshollds = !isEmpty(data.pshollds) ? data.pshollds : "";
-    data.psholsts = !isEmpty(data.psholsts) ? data.psholsts : "Y";
+    // data.psholsts = !isEmpty(data.psholsts) ? data.psholsts : "Y";
     data.psholtyp = !isEmpty(data.psholtyp) ? data.psholtyp : "F";
     // data.psholdat = !isEmpty(data.psholdat) ? data.psholdat : new Date();
     data.psholdat = !isEmpty(data.psholdat) ? data.psholdat : "";
 
 
-    if (Validator.isEmpty(data.psholcde) && type == 'A') {
-        errors.psholcde = "FIELDISREQUIRED";
-    } else {
-        if (data.psholcde.length > 10) errors.psholcde = "INVALIDVALUELENGTH&10";
-    }
+    // if (Validator.isEmpty(data.psholcde) && type == 'A') {
+    //     errors.psholcde = "FIELDISREQUIRED";
+    // } else {
+    //     if (data.psholcde.length > 10) errors.psholcde = "INVALIDVALUELENGTH&10";
+    // }
 
     if (!Validator.isEmpty("" + data.psholday) && isNaN(parseInt(data.psholday)))
         errors.psholday = "INVALIDDATAVALUE";
@@ -39,11 +39,11 @@ module.exports = function validatePsholpar(data, type) {
         if (data.psholtyp.length > 10) errors.psholtyp = "INVALIDVALUELENGTH&10";
     }
 
-    if (Validator.isEmpty(data.psholsts)) {
-        errors.psholsts = "FIELDISREQUIRED";
-    } else {
-        if (data.psholsts.length > 10) errors.psholsts = "INVALIDVALUELENGTH&10";
-    }
+    // if (Validator.isEmpty(data.psholsts)) {
+    //     errors.psholsts = "FIELDISREQUIRED";
+    // } else {
+    //     if (data.psholsts.length > 10) errors.psholsts = "INVALIDVALUELENGTH&10";
+    // }
 
     if (!Validator.isEmpty('' + data.psholdat)) {
         // Validate it is a valid date

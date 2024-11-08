@@ -2,10 +2,11 @@
 const db = require("../models");
 const _ = require("lodash");
 const { Sequelize } = require('sequelize');
+const { v4: uuidv4 } = require("uuid");
 
 const sequelize = new Sequelize('database', 'username', 'password', {
-  host: 'localhost',
-  dialect: 'mysql',  // or 'postgres', 'sqlite', etc. depending on your DB
+    host: 'localhost',
+    dialect: 'mysql',  // or 'postgres', 'sqlite', etc. depending on your DB
 });
 
 
@@ -63,7 +64,7 @@ exports.list = async (req, res) => {
             ]
         };
     }
-    if(req.query.psholtyp &&!_.isEmpty(req.query.psholtyp) && req.query.psholtyp  == "F"){
+    if (req.query.psholtyp && !_.isEmpty(req.query.psholtyp) && req.query.psholtyp == "F") {
         const { count, rows } = await psholpar.findAndCountAll({
             limit: parseInt(limit),
             offset: from,
@@ -79,8 +80,8 @@ exports.list = async (req, res) => {
         let newRows = [];
         for (var i = 0; i < rows.length; i++) {
             let obj = rows[i];
-    
-    
+
+
             if (!_.isEmpty(obj.psholsts)) {
                 let gencode = await common.retrieveSpecificGenCodes(req, 'YESORNO', obj.psholsts);
                 obj.psholstsdsc = gencode.prgedesc ? gencode.prgedesc : '';
@@ -89,22 +90,22 @@ exports.list = async (req, res) => {
                 let gencode = await common.retrieveSpecificGenCodes(req, 'HOLTYPE', obj.psholtyp);
                 obj.psholtypdsc = gencode.prgedesc ? gencode.prgedesc : '';
             }
-    
+
             if (!_.isEmpty('' + obj.psholstd)) {
                 obj.psholstd = await common.formatDate(obj.psholstd, "/");
             }
-    
+
             if (!_.isEmpty('' + obj.psholdat)) {
                 obj.psholdat = await common.formatDate(obj.psholdat, "/");
             }
-    
+
             if (!_.isEmpty('' + obj.psholday)) {
                 obj.psholday = await common.format_number(obj.psholday, true);
             }
-    
+
             newRows.push(obj);
         }
-    
+
         if (count > 0) return returnSuccess(200, { total: count, data: newRows, extra: { file: 'psholpar', key: ['psholcde'] } }, res);
         else return returnSuccess(200, { total: 0, data: [] }, res);
     } else {
@@ -120,8 +121,8 @@ exports.list = async (req, res) => {
         let newRows = [];
         for (var i = 0; i < rows.length; i++) {
             let obj = rows[i];
-    
-    
+
+
             if (!_.isEmpty(obj.psholsts)) {
                 let gencode = await common.retrieveSpecificGenCodes(req, 'YESORNO', obj.psholsts);
                 obj.psholstsdsc = gencode.prgedesc ? gencode.prgedesc : '';
@@ -130,28 +131,28 @@ exports.list = async (req, res) => {
                 let gencode = await common.retrieveSpecificGenCodes(req, 'HOLTYPE', obj.psholtyp);
                 obj.psholtypdsc = gencode.prgedesc ? gencode.prgedesc : '';
             }
-    
+
             if (!_.isEmpty('' + obj.psholstd)) {
                 obj.psholstd = await common.formatDate(obj.psholstd, "/");
             }
-    
+
             if (!_.isEmpty('' + obj.psholdat)) {
                 obj.psholdat = await common.formatDate(obj.psholdat, "/");
             }
-    
+
             if (!_.isEmpty('' + obj.psholday)) {
                 obj.psholday = await common.format_number(obj.psholday, true);
             }
-    
+
             newRows.push(obj);
         }
-    
+
         if (count > 0) return returnSuccess(200, { total: count, data: newRows, extra: { file: 'psholpar', key: ['psholcde'] } }, res);
         else return returnSuccess(200, { total: 0, data: [] }, res);
     }
 
 
-   
+
 }
 
 exports.findOne = async (req, res) => {
@@ -223,32 +224,32 @@ exports.create = async (req, res) => {
 
 
 
-        psholpar.findOne({
-            where: {
-                psholcde: req.body.psholcde
-            }, raw: true
-        }).then(async data => {
-            if (data) return returnError(req, 500, "RECORDEXISTS", res);
+        // psholpar.findOne({
+        //     where: {
+        //         psholcde: req.body.psholcde
+        //     }, raw: true
+        // }).then(async data => {
+        //     if (data) return returnError(req, 500, "RECORDEXISTS", res);
+        let ref = uuidv4();
+        const new_prd = {
+            psholcde: ref,
+            psholday: req.body.psholday || 1,
+            psholdsc: req.body.psholdsc,
+            psholsts: req.body.psholsts,
+            psholstd: new Date(),
+            psholtyp: req.body.psholtyp,
+            pshollds: req.body.pshollds,
+            psholdat: req.body.psholdat,
+            crtuser: req.user.psusrunm,
+            mntuser: req.user.psusrunm,
+        }
 
-            const new_prd = {
-                psholcde: req.body.psholcde,
-                psholday: req.body.psholday || 1,
-                psholdsc: req.body.psholdsc,
-                psholsts: req.body.psholsts,
-                psholstd: new Date(),
-                psholtyp: req.body.psholtyp,
-                pshollds: req.body.pshollds,
-                psholdat: req.body.psholdat,
-                crtuser: req.user.psusrunm,
-                mntuser: req.user.psusrunm,
-            }
-
-            psholpar.create(new_prd).then(async data => {
-                let created = data.get({ plain: true });
-                common.writeMntLog('psholpar', null, null, created.psholcde, 'A', req.user.psusrunm, "Holiday Parameter", created.psholcde);
-                return returnSuccessMessage(req, 200, "RECORDCREATED", res);
-            })
+        psholpar.create(new_prd).then(async data => {
+            let created = data.get({ plain: true });
+            common.writeMntLog('psholpar', null, null, created.psholcde, 'A', req.user.psusrunm, "Holiday Parameter", created.psholcde);
+            return returnSuccessMessage(req, 200, "RECORDCREATED", res);
         })
+        // })
     } catch (err) {
         console.log(err);
         return returnError(req, 500, "UNEXPECTEDERROR", res);
@@ -298,10 +299,10 @@ exports.update = async (req, res) => {
                     psholday: req.body.psholday,
                     psholdsc: req.body.psholdsc,
                     pshollds: req.body.pshollds,
-                    psholsts: req.body.psholsts,
+                    // psholsts: req.body.psholsts,
                     psholdat: req.body.psholdat,
-                    psholstd: new Date(),
-                    psholtyp: req.body.psholtyp,
+                    // psholstd: new Date(),
+                    // psholtyp: req.body.psholtyp,
                     mntuser: req.user.psusrunm,
                 }
 
