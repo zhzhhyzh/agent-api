@@ -1,15 +1,17 @@
 // Import
 const db = require("../models");
 const _ = require("lodash");
-
+const { v4: uuidv4 } = require("uuid");
 // Table File
 const psconmas = db.psconmas;
 const psconcom = db.psconcom;
-const psconspn = db.psconspn;
+const psconpsn = db.psconpsn;
 const pscifmas = db.pscifmas;
+const psmbrprf = db.psmbrprf;
 
 // Common Function
 const Op = db.Sequelize.Op;
+const { connection } = db.Sequelize;
 const returnError = require("../common/error");
 const returnSuccess = require("../common/success");
 const returnSuccessMessage = require("../common/successMessage");
@@ -180,166 +182,301 @@ exports.create = async (req, res) => {
   const { errors, isValid } = validatePsconmasInput(req.body, "A");
   if (!isValid) return returnError(req, 400, errors, res);
 
-  psconmas
-    .findOne({
-      where: { psconuid: req.body.psconuid },
-      raw: true,
-    })
-    .then(async (data) => {
-      if (data) return returnError(req, 500, "RECORDEXISTS", res);
+  const t = await connection.sequelize.transaction();
+  const uuid = uuidv4();
+  try {
+    // const existingData = await psconmas.findOne({
+    //   where: { psconuid: req.body.psconuid },
+    //   raw: true,
+    // });
 
-      const newContract = {
-        psconsts: "N",
-        pscomstp: req.body.pscomstp,
-        psconrmk: req.body.psconrmk,
-        pscontyp: "N",
-        psconesd: new Date(),
-        pscifuid: req.body.pscifuid,
-        psconamt: req.body.psconamt,
-        psprdcde: req.body.psprdcde,
-        psconsbd: new Date(),
+    // if (existingData) {
+    //   await t.rollback();
+    //   return returnError(req, 500, "RECORDEXISTS", res);
+    // }
+
+    let customerObj = null;
+    let next_sqn = null;
+
+    // Validation
+    if (req.body.newCifInd) {
+      // Retrieve Application Start Sequence
+      let sqn = await common.retrieveSpecificGenCodes(req, "CIF", "SEQN");
+      if (!sqn || _.isEmpty(sqn.prgedesc)) sqn = "1000";
+      else sqn = sqn.prgedesc;
+
+      // Generate Application ID
+      next_sqn = await common.getNextRunning("CIF");
+      if (!next_sqn || _.isEmpty("" + next_sqn)) next_sqn = sqn;
+      else next_sqn = next_sqn;
+      const { errors, isValid } = validateCifmasInput(req.body, "A");
+      if (!isValid) return returnError(req, 400, errors, res);
+
+      const newCustomer = {
+        pscifuid: next_sqn,
+        pscifnme: req.body.pscifnme,
+        pscifidn: req.body.pscifidn,
+        pscifidt: req.body.pscifidt,
+        pscifphn: req.body.pscifphn,
+        pscifeml: req.body.pscifeml,
+        pscifrmk: req.body.pscifrmk,
+        psciftyp: req.body.psciftyp,
         crtuser: req.user.psusrunm,
-        mntuser: req.user.psusrunm,
       };
 
-      const t = await connection.sequelize.transaction();
+      customerObj = await pscifmas.create(newCustomer, { transaction: t });
+    }
 
-      let createdCustomer = null;
-      psconmas
-        .create(newContract, { transaction: t })
-        .then(async (data) => {
-          if (createCifInd) {
-            // Validation
-            const { errors, isValid } = validateCifmasInput(req.body, "A");
-            if (!isValid) return returnError(req, 400, errors, res);
-            // Retrieve Application Start Sequence
-            let sqn = await common.retrieveSpecificGenCodes(req, "CIF", "SEQN");
-            if (!sqn || _.isEmpty(sqn.prgedesc)) sqn = "1000";
-            else sqn = sqn.prgedesc;
+    // Create `psconmas` contract record
+    const newContract = {
+      psconsts: "N",
+      pscomstp: req.body.pscomstp,
+      psconrmk: req.body.psconrmk,
+      pscontyp: "N",
+      psconesd: new Date(),
+      pscifuid: req.body.pscifuid,
+      psconamt: req.body.psconamt,
+      psprdcde: req.body.psprdcde,
+      psconsbd: new Date(),
+      crtuser: req.user.psusrunm,
+      mntuser: req.user.psusrunm,
+    };
 
-            // Generate Application ID
-            let next_sqn = await common.getNextRunning("CIF");
-            if (!next_sqn || _.isEmpty("" + next_sqn)) next_sqn = sqn;
-            else next_sqn = next_sqn;
-            const newCustomer = {
-              pscifuid: next_sqn,
-              pscifnme: req.body.pscifnme,
-              pscifidn: req.body.pscifidn,
-              pscifidt: req.body.pscifidt,
-              pscifphn: req.body.pscifphn,
-              pscifeml: req.body.pscifeml,
-              pscifrmk: req.body.pscifrmk || "",
-              psciftyp: req.body.psciftyp,
-              crtuser: req.user.psusrunm,
-            };
+    const contractData = await psconmas.create(newContract, { transaction: t });
 
-            try {
-              let customerData = await pscifmas.create(newCustomer, {
-                transaction: t,
-              });
-              createdCustomer = customerData.get({ plain: true });
-            } catch (err) {
-              console.log(err);
-              await t.rollback();
-              return returnError(req, 500, "UNEXPECTEDERROR", res);
-            }
-          }
+    // Create `psconpsn` person record
+    const newPerson = {
+      psconuid: contractData.psconuid,
+      pspsnuid: req.body.pscifuid, // Assuming this is passed in the request body
+      pspsntyp: "CUS", // Default to "CUS" if not provided
+      // pspsndsg: req.body.pspsndsg, // Person's designation
+    };
 
-          await t.commit();
+    await psconpsn.create(newPerson, { transaction: t });
+    // Create `psconpsn` person record
 
-          if (createdCustomer)
-            common.writeMntLog(
-              "pscifmas",
-              null,
-              null,
-              createdCustomer.pscifmas,
-              "A",
-              req.user.psusrunm,
-              "Customer Profile",
-              createdCustomer.pscifmas
-            );
-          let created = data.get({ plain: true });
-
-          common.writeMntLog(
-            "psconmas",
-            null,
-            null,
-            created.psconuid,
-            "A",
-            req.user.psusrunm,
-            "Contract Creation",
-            created.psconuid
-          );
-          return returnSuccessMessage(req, 200, "RECORDCREATED", res);
-        })
-        .catch(async (err) => {
-          await t.rollback();
-
-          console.log(err);
-          return returnError(req, 500, "UNEXPECTEDERROR", res);
-        });
-    })
-    .catch((err) => {
-      console.log(err);
-      return returnError(req, 500, "UNEXPECTEDERROR", res);
+    let agent = await psmbrprf.findOne({
+      where: { psmbruid: req.body.psmbruid },
+      raw: true,
     });
+    const newAgentPerson = {
+      psconuid: contractData.psconuid,
+      pspsnuid: req.body.psmbruid, // Assuming this is passed in the request body
+      pspsntyp: "AGT", // Default to "CUS" if not provided
+      pspsndsg: agent ? agent?.psmbrtyp : "", // Person's designation
+    };
+
+    await psconpsn.create(newAgentPerson, { transaction: t });
+
+    await t.commit();
+
+    if (customerObj)
+      common.writeMntLog(
+        "pscifmas",
+        null,
+        null,
+        customerObj.pscifuid,
+        "A",
+        req.user.psusrunm,
+        "Contract",
+        customerObj.pscifuid
+      );
+    common.writeMntLog(
+      "psconmas",
+      null,
+      null,
+      contractData.psconuid,
+      "A",
+      req.user.psusrunm,
+      "Contract",
+      contractData.psconuid
+    );
+    common.writeMntLog(
+      "psconpsn",
+      null,
+      null,
+      newPerson.psconuid + "-CUS",
+      "A",
+      req.user.psusrunm,
+      "Person",
+      newPerson.psconuid
+    );
+    common.writeMntLog(
+      "psconpsn",
+      null,
+      null,
+      newAgentPerson.psconuid + "-AGT",
+      "A",
+      req.user.psusrunm,
+      "Person",
+      newAgentPerson.psconuid
+    );
+
+    return returnSuccessMessage(req, 200, "RECORDCREATED", res);
+  } catch (error) {
+    await t.rollback();
+    console.log(error);
+    return returnError(req, 500, "UNEXPECTEDERROR", res);
+  }
 };
 
 exports.update = async (req, res) => {
   if (!req.body.psconuid)
     return returnError(req, 500, "RECORDIDISREQUIRED", res);
+
   const { errors, isValid } = validatePsconmasInput(req.body, "C");
   if (!isValid) return returnError(req, 400, errors, res);
 
-  await psconmas
-    .findOne({
+  const t = await connection.sequelize.transaction();
+
+  try {
+    const contract = await psconmas.findOne({
       where: { psconuid: req.body.psconuid },
       raw: true,
       attributes: { exclude: ["mntuser", "createdAt"] },
-    })
-    .then(async (contract) => {
-      if (contract) {
-        if (
-          isNaN(new Date(req.body.updatedAt)) ||
-          new Date(contract.updatedAt).getTime() !==
-            new Date(req.body.updatedAt).getTime()
-        ) {
-          return returnError(req, 500, "RECORDOUTOFSYNC", res);
-        }
-
-        const newContract = {
-          psconrmk: req.body.psconrmk,
-          pscontyp: req.body.pscontyp,
-          pscomstp: req.body.pscomstp,
-          pscifuid: req.body.pscifuid,
-          psconamt: req.body.psconamt,
-          psprdcde: req.body.psprdcde,
-          mntuser: req.user.psusrunm,
-        };
-
-        psconmas
-          .update(newContract, {
-            where: { psconuid: contract.psconuid },
-            returning: true,
-            plain: true,
-          })
-          .then(async () => {
-            common.writeMntLog(
-              "psconmas",
-              contract,
-              await psconmas.findByPk(contract.psconuid, { raw: true }),
-              contract.psconuid,
-              "C",
-              req.user.psusrunm
-            );
-            return returnSuccessMessage(req, 200, "RECORDUPDATED", res);
-          })
-          .catch((err) => {
-            console.log(err);
-            return returnError(req, 500, "UNEXPECTEDERROR", res);
-          });
-      } else return returnError(req, 500, "NORECORDFOUND", res);
     });
+
+    if (!contract) {
+      await t.rollback();
+      return returnError(req, 500, "NORECORDFOUND", res);
+    }
+
+    if (
+      isNaN(new Date(req.body.updatedAt)) ||
+      new Date(contract.updatedAt).getTime() !==
+        new Date(req.body.updatedAt).getTime()
+    ) {
+      await t.rollback();
+      return returnError(req, 500, "RECORDOUTOFSYNC", res);
+    }
+
+    let customerObj = null;
+    let next_sqn = null;
+    // Validation
+    if (req.body.newCifInd) {
+      const { errors, isValid } = validateCifmasInput(req.body, "A");
+      if (!isValid) return returnError(req, 400, errors, res);
+      // Retrieve Application Start Sequence
+      let sqn = await common.retrieveSpecificGenCodes(req, "CIF", "SEQN");
+      if (!sqn || _.isEmpty(sqn.prgedesc)) sqn = "1000";
+      else sqn = sqn.prgedesc;
+
+      // Generate Application ID
+      next_sqn = await common.getNextRunning("CIF");
+      if (!next_sqn || _.isEmpty("" + next_sqn)) next_sqn = sqn;
+      else next_sqn = next_sqn;
+      const newCustomer = {
+        pscifuid: next_sqn,
+        pscifnme: req.body.pscifnme,
+        pscifidn: req.body.pscifidn,
+        pscifidt: req.body.pscifidt,
+        pscifphn: req.body.pscifphn,
+        pscifeml: req.body.pscifeml,
+        pscifrmk: req.body.pscifrmk,
+        psciftyp: req.body.psciftyp,
+        crtuser: req.user.psusrunm,
+      };
+
+      customerObj = await pscifmas.create(newCustomer, { transaction: t });
+    }
+
+    // Update `psconmas` contract record
+    const updatedContract = {
+      psconrmk: req.body.psconrmk,
+      pscontyp: req.body.pscontyp,
+      pscomstp: req.body.pscomstp,
+      pscifuid: req.body.pscifuid,
+      psconamt: req.body.psconamt,
+      psprdcde: req.body.psprdcde,
+      mntuser: req.user.psusrunm,
+    };
+
+    await psconmas.update(updatedContract, {
+      where: { psconuid: contract.psconuid },
+      transaction: t,
+    });
+
+    // const oldPerson = await psconpsn.findOne({
+    //   where: { psconuid: req.body.psconuid, pspsntyp: "CUS" },
+    //   raw: true,
+    //   attributes: { exclude: ["mntuser", "createdAt"] },
+    // });
+    // // Update `psconpsn` person record (assuming person UID might change)
+    // const updatedPerson = {
+    //   pspsnuid: req.body.pscifuid,
+    //   // pspsntyp: req.body.pspsntyp || "CUS", // Default to "CUS" if not provided
+    //   // pspsndsg: req.body.pspsndsg, // Update designation
+    // };
+
+    // await psconpsn.update(updatedPerson, {
+    //   where: { psconuid: req.body.psconuid, pspsntyp: "CUS" },
+    //   transaction: t,
+    // });
+    // const oldAgent = await psconpsn.findOne({
+    //   where: { psconuid: req.body.psconuid, pspsntyp: "AGT" },
+    //   raw: true,
+    //   attributes: { exclude: ["mntuser", "createdAt"] },
+    // });
+    // let agent = await psmbrprf.findOne({
+    //   where: { psmbruid: req.body.psmbruid },
+    //   raw: true,
+    // });
+    // const updatedAgent = {
+    //   pspsnuid: req.body.psmbruid, // Assuming this is passed in the request body
+    //   pspsntyp: "AGT", // Default to "CUS" if not provided
+    //   pspsndsg: agent ? agent?.psmbrtyp : "", // Person's designation
+    // };
+    // await psconpsn.update(updatedAgent, {
+    //   where: { psconuid: req.body.psconuid, pspsntyp: "AGT" },
+    //   transaction: t,
+    // });
+    await t.commit();
+    if (customerObj)
+      common.writeMntLog(
+        "pscifmas",
+        null,
+        null,
+        customerObj.pscifuid,
+        "A",
+        req.user.psusrunm,
+        "Contract",
+        customerObj.pscifuid
+      );
+    common.writeMntLog(
+      "psconmas",
+      contract,
+      await psconmas.findByPk(contract.psconuid, { raw: true }),
+      contract.psconuid,
+      "C",
+      req.user.psusrunm
+    );
+    // common.writeMntLog(
+    //   "psconpsn",
+    //   oldPerson,
+    //   await psconpsn.findByPk(oldPerson.id, { raw: true }),
+    //   updatedPerson.psconuid + "-CUS",
+    //   "C",
+    //   req.user.psusrunm,
+    //   "Person",
+    //   updatedPerson.psconuid + "-CUS"
+    // );
+    // common.writeMntLog(
+    //   "psconpsn",
+    //   oldAgent,
+    //   await psconpsn.findByPk(oldAgent.id, { raw: true }),
+    //   updatedAgent.psconuid + "-AGT",
+    //   "C",
+    //   req.user.psusrunm,
+    //   "Person ",
+    //   updatedAgent.psconuid + "-AGT"
+    // );
+
+    return returnSuccessMessage(req, 200, "RECORDUPDATED", res);
+  } catch (error) {
+    await t.rollback();
+    console.log(error);
+    return returnError(req, 500, "UNEXPECTEDERROR", res);
+  }
 };
 
 exports.delete = (req, res) => {
