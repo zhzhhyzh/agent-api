@@ -103,7 +103,7 @@ router.get("/psmbrprf", authenticateRoute, async (req, res) => {
     .findAll({
       where: option,
       raw: true,
-      attributes: ["psmbruid", "psmbrnme", "psmbrphn", "psmbreml",'psmbrapl','psmbrtyp'],
+      attributes: ["psmbruid", "psmbrnme", "psmbrphn", "psmbreml",'psaplref','psmbrtyp'],
     })
     .then(async (mbr) => {
       if (mbr) {
