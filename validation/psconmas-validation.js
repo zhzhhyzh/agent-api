@@ -55,6 +55,18 @@ module.exports = function validatePsconmasInput(data, type) {
   } else if (data.psagtuid.length > 255) {
     errors.psagtuid = 'INVALIDVALUELENGTH&255';
   }
+  // Validate psagtuid
+  if (Validator.isEmpty(data.psmbruid)) {
+    errors.psmbruid = "FIELDISREQUIRED";
+  } else if (data.psmbruid.length > 255) {
+    errors.psmbruid = 'INVALIDVALUELENGTH&255';
+  }
+  // Validate psagtuid
+  if (Validator.isEmpty(data.psagtuid)) {
+    errors.psagtuid = "FIELDISREQUIRED";
+  } else if (data.psagtuid.length > 255) {
+    errors.psagtuid = 'INVALIDVALUELENGTH&255';
+  }
 
   // Validate pscifuid
   if (Validator.isEmpty(data.pscifuid)) {

@@ -27,6 +27,8 @@ const psnotipf = db.psnotipf;
 const psprdpar = db.psprdpar;
 const pstrcpar = db.pstrcpar;
 const psdsgpar = db.psdsgpar;
+const pscifmas = db.pscifmas;
+const psagtapl = db.psagtapl;
 
 const Op = db.Sequelize.Op;
 
@@ -101,10 +103,33 @@ router.get("/psmbrprf", authenticateRoute, async (req, res) => {
     .findAll({
       where: option,
       raw: true,
-      attributes: ["psmbruid", "psmbrnme", "psmbrphn", "psmbreml"],
+      attributes: ["psmbruid", "psmbrnme", "psmbrphn", "psmbreml",'psaplref','psmbrtyp'],
     })
-    .then((mbr) => {
-      if (mbr) return returnSuccess(200, { data: mbr }, res);
+    .then(async (members) => {
+      if (members) {
+
+        for(var i =0;i<members.length;i++){
+          let mbr = members[i]
+          mbr.recruiter_agent_id = ""
+          mbr.recruiter_agent_name = ""
+          mbr.recruiter_agent_designation = ""
+          if(mbr.psaplref){
+            let application = await psagtapl.findOne({where:{psaplref:mbr.psaplref},raw:true})
+            if(application){
+              
+              mbr.recruiter_agent_id = application.psaplrcb
+              let recruiter_appl = await psagtapl.findOne({where:{psaplidn:application.psaplrcb},raw:true})
+              if(recruiter_appl){
+                let recruiter = await psmbrprf.findOne({where:{psaplref:recruiter_appl.psaplref},raw:true})
+                mbr.recruiter_agent_name = recruiter.psmbrnme
+                mbr.recruiter_agent_designation = recruiter.psmbrtyp
+              }
+            }
+          }
+         
+        }
+        return returnSuccess(200, { data: members }, res);
+      }
       else return returnSuccess(200, { data:[]}, res);
 
     })
@@ -664,6 +689,53 @@ router.get("/fieldNames", authenticateRoute, async (req, res) => {
   return returnSuccess(200, newData, res);
 });
 
+// @route   POST api/ddl/pscmkpar
+// @desc    Checker Maker Parameter
+// @access  Private
+router.get("/pscmkpar", authenticateRoute, async (req, res) => {
+  let option = {};
+  let usergroup = await prwrkusr.findOne({
+    where: { prwrkusr: req.user.psusrunm },
+    raw: true,
+    attributes: ["prwrkcde"],
+  });
+  if (usergroup) option.pscmkgrp = usergroup.prwrkcde;
+  else return returnSuccess(200, { data: [] }, res);
+  pscmkpar
+    .findAll({
+      where: option,
+      raw: true,
+      attributes: ["pscmkcde", "pscmkdsc"],
+    })
+    .then((mbr) => {
+      if (mbr) return returnSuccess(200, { data: mbr }, res);
+      else return returnSuccess(200, { data: [] }, res);
+    })
+    .catch((err) => {
+      console.log(err);
+      return returnError(req, 400, "UNEXPECTEDERROR", res);
+    });
+});
+// @route   POST api/ddl/pscifmas
+// @desc    Checker Maker Parameter
+// @access  Private
+router.get("/pscifmas", authenticateRoute, async (req, res) => {
+  let option = {};
+ 
+  pscifmas
+    .findAll({
+      where: option,
+      raw: true,
+    })
+    .then((mbr) => {
+      if (mbr) return returnSuccess(200, { data: mbr }, res);
+      else return returnSuccess(200, { data: [] }, res);
+    })
+    .catch((err) => {
+      console.log(err);
+      return returnError(req, 400, "UNEXPECTEDERROR", res);
+    });
+});
 // @route   POST api/ddl/pscmkpar
 // @desc    Checker Maker Parameter
 // @access  Private

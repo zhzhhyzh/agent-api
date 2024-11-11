@@ -59,10 +59,10 @@ module.exports = (sequelize, Sequelize) => {
         allowNull: false,
         // Last Commission Issue Date
       },
-      psconrmk: {
-        type: Sequelize.TEXT,
-        // Remarks
-      },
+      // psconrmk: {
+      //   type: Sequelize.TEXT,
+      //   // Remarks
+      // },
     },
     {
       freezeTableName: true,  // Table name is not pluralized
