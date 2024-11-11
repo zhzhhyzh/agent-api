@@ -842,7 +842,7 @@ router.get("/psprdpar", authenticateRoute, async (req, res) => {
     .findAll({
       where: option,
       raw: true,
-      attributes: ["psprdcde", "psprddsc"],
+      // attributes: ["psprdcde", "psprddsc"],
       order: [["psprdcde", "ASC"]],
     })
     .then((rwprdp) => {
