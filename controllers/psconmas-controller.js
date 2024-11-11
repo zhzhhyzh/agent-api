@@ -84,6 +84,15 @@ exports.list = async (req, res) => {
       obj.pscontypdsc = type ? type.prgedesc : "";
     }
 
+    if (!_.isEmpty(obj.psprdcde)) {
+      const product = await psprdpar.findOne({
+        where: { psprdcde: req.body.psprdcde },
+        raw: true,
+      });
+      obj.psprddsc = product ? product.psprddsc : "";
+
+      
+    }
     newRows.push(obj);
   }
 
@@ -228,20 +237,23 @@ exports.create = async (req, res) => {
     }
     const psprdparRecord = await psprdpar.findOne({
       where: { psprdcde: req.body.psprdcde },
-      raw: true
-  });
-  console.log(psprdparRecord,"rec")
+      raw: true,
+    });
+    console.log(psprdparRecord, "rec");
 
-  const yearsToAdd = psprdparRecord && psprdparRecord.psprdten ? parseInt(psprdparRecord.psprdten) : 0;
-  console.log(yearsToAdd,"years")
+    const yearsToAdd =
+      psprdparRecord && psprdparRecord.psprdten
+        ? parseInt(psprdparRecord.psprdten)
+        : 0;
+    console.log(yearsToAdd, "years");
     // Create `psconmas` contract record
     const newContract = {
-      psconuid:uuid,
+      psconuid: uuid,
       psconsts: "N",
       pscomstp: req.body.pscomstp,
       psconrmk: req.body.psconrmk,
       pscontyp: "N",
-      psconexd:generateMaturityDate(req.body.psconesd,yearsToAdd),
+      psconexd: generateMaturityDate(req.body.psconesd, yearsToAdd),
       psconesd: new Date(),
       pscifuid: req.body.newCifInd ? next_sqn : req.body.pscifuid,
       psconamt: req.body.psconamt,
@@ -390,12 +402,15 @@ exports.update = async (req, res) => {
     }
     const psprdparRecord = await psprdpar.findOne({
       where: { psprdcde: req.body.psprdcde },
-      raw: true
-  });
-  console.log(psprdparRecord,"rec")
+      raw: true,
+    });
+    console.log(psprdparRecord, "rec");
 
-  const yearsToAdd = psprdparRecord && psprdparRecord.psprdten ? parseInt(psprdparRecord.psprdten) : 0;
-  console.log(yearsToAdd,"years")
+    const yearsToAdd =
+      psprdparRecord && psprdparRecord.psprdten
+        ? parseInt(psprdparRecord.psprdten)
+        : 0;
+    console.log(yearsToAdd, "years");
     // Update `psconmas` contract record
     const updatedContract = {
       psconexd: generateMaturityDate(req.body.psconesd, yearsToAdd),
@@ -543,12 +558,12 @@ exports.delete = (req, res) => {
 function generateMaturityDate(startDate, yearsToAdd) {
   // If the startDate is a string, convert it to a dayjs object
   const start = new Date(startDate);
-  console.log(start,"START 1")
-  console.log(yearsToAdd, "YEARSTOADD")
+  console.log(start, "START 1");
+  console.log(yearsToAdd, "YEARSTOADD");
 
   // Add the number of years to the start date
   start.setFullYear(start.getFullYear() + yearsToAdd);
-  console.log(start,"START 2")
+  console.log(start, "START 2");
 
   // Return the maturity date
   return start;
