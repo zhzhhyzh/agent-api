@@ -41,7 +41,30 @@ exports.list = async (req, res) => {
       ],
     };
   }
-
+  if (!_.isEmpty(req.query.from_date)) {
+    let from = new Date(req.query.from_date);
+    from.setHours(0, 0, 0, 0);
+    if (!_.isEmpty(req.query.to_date)) {
+        let to = new Date(req.query.to_date);
+        to.setHours(23, 59, 59, 999);
+        option.psconesd = {
+            [Op.and]: [
+                { [Op.gte]: from },
+                { [Op.lte]: to }
+            ]
+        }
+    } else {
+        option.psconesd = {
+            [Op.gte]: from
+        }
+    }
+} else if (!_.isEmpty(req.query.to_date) && _.isEmpty(req.query.from_date)) {
+    let to = new Date(req.query.to_date);
+    to.setHours(23, 59, 59, 999);
+    option.psconesd = {
+        [Op.lte]: to
+    }
+}
   const { count, rows } = await psconmas.findAndCountAll({
     limit: parseInt(limit),
     offset: from,
