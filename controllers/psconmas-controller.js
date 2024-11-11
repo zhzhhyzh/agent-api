@@ -8,6 +8,7 @@ const psconcom = db.psconcom;
 const psconpsn = db.psconpsn;
 const pscifmas = db.pscifmas;
 const psmbrprf = db.psmbrprf;
+const psprdpar = db.psprdpar;
 
 // Common Function
 const Op = db.Sequelize.Op;
@@ -383,6 +384,12 @@ exports.update = async (req, res) => {
 
     // Update `psconmas` contract record
     const updatedContract = {
+      psconexd:generateMaturityDate(req.body.psconesd, await psprdpar.findOne({where:{psprdcde:req.body.psprdcde},raw:true}).psprdten),
+
+      psconsbd: req.body.psconsbd,
+      psconesd: req.body.psconesd,
+      psconsts: req.body.psconsts,
+      pscontmd: req.body.pscontmd,
       psconrmk: req.body.psconrmk,
       pscontyp: req.body.pscontyp,
       pscomstp: req.body.pscomstp,
