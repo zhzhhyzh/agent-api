@@ -28,6 +28,7 @@ const psprdpar = db.psprdpar;
 const pstrcpar = db.pstrcpar;
 const psdsgpar = db.psdsgpar;
 const pscifmas = db.pscifmas;
+const psagtapl = db.psagtapl;
 
 const Op = db.Sequelize.Op;
 
@@ -102,10 +103,28 @@ router.get("/psmbrprf", authenticateRoute, async (req, res) => {
     .findAll({
       where: option,
       raw: true,
-      attributes: ["psmbruid", "psmbrnme", "psmbrphn", "psmbreml"],
+      attributes: ["psmbruid", "psmbrnme", "psmbrphn", "psmbreml",'psmbrapl','psmbrtyp'],
     })
-    .then((mbr) => {
-      if (mbr) return returnSuccess(200, { data: mbr }, res);
+    .then(async (mbr) => {
+      if (mbr) {
+
+
+        mbr.recruiter_agent_id = ""
+        mbr.recruiter_agent_name = ""
+        mbr.recruiter_agent_designation = ""
+        let application = await psagtapl.findOne({where:{psaplref:mbr.psaplref},raw:true})
+        if(application){
+          
+          mbr.recruiter_agent_id = application.psaplrcb
+          let recruiter_appl = await psagtapl.findOne({where:{psaplidn:application.psaplrcb},raw:true})
+          if(recruiter_appl){
+            let recruiter = await psmbrprf.findOne({where:{psaplref:recruiter_appl.psaplref},raw:true})
+            mbr.recruiter_agent_name = recruiter.psmbrnme
+            mbr.recruiter_agent_designation = recruiter.psmbrtyp
+          }
+        }
+        return returnSuccess(200, { data: mbr }, res);
+      }
       else return returnSuccess(200, { data:[]}, res);
 
     })
