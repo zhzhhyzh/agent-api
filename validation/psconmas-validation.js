@@ -69,6 +69,7 @@ module.exports = function validatePsconmasInput(data, type) {
   }
 
   // Validate pscifuid
+  console.log(data.newCifInd)
   if (Validator.isEmpty(data.pscifuid)&&!data.newCifInd) {
     errors.pscifuid = "FIELDISREQUIRED";
   } else if (data.pscifuid.length > 255) {
