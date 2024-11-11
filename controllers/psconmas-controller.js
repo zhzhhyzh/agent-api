@@ -11,7 +11,7 @@ const psmbrprf = db.psmbrprf;
 
 // Common Function
 const Op = db.Sequelize.Op;
-const { connection } = db.Sequelize;
+const connection = require("../common/db");
 const returnError = require("../common/error");
 const returnSuccess = require("../common/success");
 const returnSuccessMessage = require("../common/successMessage");
