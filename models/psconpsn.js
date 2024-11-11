@@ -11,6 +11,8 @@ module.exports = (sequelize, Sequelize) => {
         pspsnuid: {
           type: Sequelize.STRING(255),
           allowNull: false,
+          unique: true,
+
           // Person UID (Links to psmbrmas or pscifmas)
         },
         pspsntyp: {

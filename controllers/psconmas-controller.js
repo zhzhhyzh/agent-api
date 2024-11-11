@@ -147,7 +147,7 @@ exports.findOne = async (req, res) => {
         });
         if (concom) contract.psmbruid = concom.psmbruid;
 
-        let conspn = await psconspn.findOne({
+        let conspn = await psconpsn.findOne({
           where: { psconuid: contract.psconuid, pspsntyp: "CUS" },
           raw: true,
         });
