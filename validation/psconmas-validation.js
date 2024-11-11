@@ -76,7 +76,7 @@ module.exports = function validatePsconmasInput(data, type) {
   }
 
   // Validate psconamt
-  if (Validator.isEmpty(data.psconamt)) {
+  if (Validator.isEmpty(''+data.psconamt)) {
     errors.psconamt = "FIELDISREQUIRED";
   } else if (!Validator.isDecimal(data.psconamt.toString(), { decimal_digits: '1,2' })) {
     errors.psconamt = 'INVALIDDECIMALFORMAT';
