@@ -70,7 +70,7 @@ module.exports = function validatePsconmasInput(data, type) {
 
   // Validate pscifuid
   if (Validator.isEmpty(data.pscifuid)) {
-    // errors.pscifuid = "FIELDISREQUIRED";
+    errors.pscifuid = "FIELDISREQUIRED";
   } else if (data.pscifuid.length > 255) {
     errors.pscifuid = 'INVALIDVALUELENGTH&255';
   }
