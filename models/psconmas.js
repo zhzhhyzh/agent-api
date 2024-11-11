@@ -59,6 +59,11 @@ module.exports = (sequelize, Sequelize) => {
         allowNull: false,
         // Last Commission Issue Date
       },
+      pscomstp: {
+        type: Sequelize.STRING(10),
+        allowNull: false,
+        // Last Commission Issue Date
+      },
       // psconrmk: {
       //   type: Sequelize.TEXT,
       //   // Remarks

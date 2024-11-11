@@ -11,7 +11,7 @@ const psmbrprf = db.psmbrprf;
 
 // Common Function
 const Op = db.Sequelize.Op;
-const { connection } = db.Sequelize;
+const connection = require("../common/db");
 const returnError = require("../common/error");
 const returnSuccess = require("../common/success");
 const returnSuccessMessage = require("../common/successMessage");
@@ -113,7 +113,6 @@ exports.findOne = async (req, res) => {
         "psconesd",
         "psconexd",
         "pscontmd",
-        "psagtuid",
         "pscifuid",
         "psconamt",
         "psprdcde",
@@ -234,7 +233,7 @@ exports.create = async (req, res) => {
       psconrmk: req.body.psconrmk,
       pscontyp: "N",
       psconesd: new Date(),
-      pscifuid: req.body.pscifuid,
+      pscifuid: req.body.newCifInd ? next_sqn : req.body.pscifuid,
       psconamt: req.body.psconamt,
       psprdcde: req.body.psprdcde,
       psconsbd: new Date(),
