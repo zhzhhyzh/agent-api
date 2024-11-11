@@ -30,7 +30,7 @@ module.exports = (sequelize, Sequelize) => {
         indexes: [
           {
             unique: true,
-            fields: ["psconuid"],  // Composite unique constraint
+            fields: ["psconuid","pspsnuid"],  // Composite unique constraint
           },
         ],
       }
