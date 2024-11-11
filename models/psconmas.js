@@ -56,13 +56,13 @@ module.exports = (sequelize, Sequelize) => {
       },
       psconlcd: {
         type: Sequelize.DATE,
-        allowNull: false,
+        // allowNull: false,
         // Last Commission Issue Date
       },
       pscomstp: {
         type: Sequelize.STRING(10),
         allowNull: false,
-        // Last Commission Issue Date
+        // Sales Type
       },
       // psconrmk: {
       //   type: Sequelize.TEXT,
