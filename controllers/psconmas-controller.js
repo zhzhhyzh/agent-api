@@ -228,10 +228,12 @@ exports.create = async (req, res) => {
 
     // Create `psconmas` contract record
     const newContract = {
+      psconuid:uuid,
       psconsts: "N",
       pscomstp: req.body.pscomstp,
       psconrmk: req.body.psconrmk,
       pscontyp: "N",
+      psconexd:generateMaturityDate(req.body.psconesd, await psprdpar.findOne({where:{psprdcde:req.body.psprdcde},raw:true}).psprdten),
       psconesd: new Date(),
       pscifuid: req.body.newCifInd ? next_sqn : req.body.pscifuid,
       psconamt: req.body.psconamt,
@@ -517,3 +519,13 @@ exports.delete = (req, res) => {
       return returnError(req, 500, "UNEXPECTEDERROR", res);
     });
 };
+function generateMaturityDate(startDate, yearsToAdd) {
+  // If the startDate is a string, convert it to a dayjs object
+  const start = new Date(startDate);
+    
+  // Add the number of years to the start date
+  start.setFullYear(start.getFullYear() + yearsToAdd);
+
+  // Return the maturity date
+  return start;
+}
