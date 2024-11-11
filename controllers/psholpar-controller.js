@@ -74,7 +74,7 @@ exports.list = async (req, res) => {
             ],
             raw: true,
             attributes: [
-                ['psholcde', 'id'], 'psholcde', 'psholdsc', 'psholday', 'psholsts', 'psholstd', 'psholtyp', 'psholdat'
+                ['psholcde', 'id'], 'psholcde', 'psholdsc', 'psholtyp', 'psholdat'
             ]
         });
         let newRows = [];
@@ -99,9 +99,9 @@ exports.list = async (req, res) => {
                 obj.psholdat = await common.formatDate(obj.psholdat, "/");
             }
 
-            if (!_.isEmpty('' + obj.psholday)) {
-                obj.psholday = await common.format_number(obj.psholday, true);
-            }
+            // if (!_.isEmpty('' + obj.psholday)) {
+            //     obj.psholday = await common.format_number(obj.psholday, true);
+            // }
 
             newRows.push(obj);
         }
@@ -115,7 +115,7 @@ exports.list = async (req, res) => {
             where: option,
             order: [['psholdat', 'ASC']],
             raw: true,
-            attributes: [['psholcde', 'id'], 'psholcde', 'psholdsc', 'psholday', 'psholsts', 'psholstd', 'psholtyp', 'psholdat']
+            attributes: [['psholcde', 'id'], 'psholcde', 'psholdsc', 'psholtyp', 'psholdat']
         });
 
         let newRows = [];
@@ -140,9 +140,9 @@ exports.list = async (req, res) => {
                 obj.psholdat = await common.formatDate(obj.psholdat, "/");
             }
 
-            if (!_.isEmpty('' + obj.psholday)) {
-                obj.psholday = await common.format_number(obj.psholday, true);
-            }
+            // if (!_.isEmpty('' + obj.psholday)) {
+            //     obj.psholday = await common.format_number(obj.psholday, true);
+            // }
 
             newRows.push(obj);
         }
@@ -190,71 +190,59 @@ exports.findOne = async (req, res) => {
     }
 }
 
+
 exports.create = async (req, res) => {
-
-
-
     try {
-        // //Validation
+        // Validation
         const { errors, isValid } = validatePsholpar(req.body, 'A');
         if (!isValid) return returnError(req, 400, errors, res);
-        if (!_.isEmpty(req.body.psholsts)) {
-            let description = await common.retrieveSpecificGenCodes(
-                req,
-                "YESORNO",
-                req.body.psholsts
-            );
 
-            if (!description || _.isEmpty(description.prgedesc)) {
-                return returnError(req, 400, { psholsts: "INVALIDDATAVALUE" }, res);
-            }
-        }
+        // if (!_.isEmpty(req.body.psholsts)) {
+        //     let description = await common.retrieveSpecificGenCodes(req, "YESORNO", req.body.psholsts);
+        //     if (!description || _.isEmpty(description.prgedesc)) {
+        //         return returnError(req, 400, { psholsts: "INVALIDDATAVALUE" }, res);
+        //     }
+        // }
 
         if (!_.isEmpty(req.body.psholtyp)) {
-            let description = await common.retrieveSpecificGenCodes(
-                req,
-                "HOLTYPE",
-                req.body.psholtyp
-            );
-
+            let description = await common.retrieveSpecificGenCodes(req, "HOLTYPE", req.body.psholtyp);
             if (!description || _.isEmpty(description.prgedesc)) {
                 return returnError(req, 400, { psholtyp: "INVALIDDATAVALUE" }, res);
             }
         }
 
+        const recordCount = req.body.psholday || 1;
 
+        let psholdat = req.body.psholdat ? new Date(req.body.psholdat) : new Date();
 
-        // psholpar.findOne({
-        //     where: {
-        //         psholcde: req.body.psholcde
-        //     }, raw: true
-        // }).then(async data => {
-        //     if (data) return returnError(req, 500, "RECORDEXISTS", res);
-        let ref = uuidv4();
-        const new_prd = {
-            psholcde: ref,
-            psholday: req.body.psholday || 1,
-            psholdsc: req.body.psholdsc,
-            psholsts: req.body.psholsts,
-            psholstd: new Date(),
-            psholtyp: req.body.psholtyp,
-            pshollds: req.body.pshollds,
-            psholdat: req.body.psholdat,
-            crtuser: req.user.psusrunm,
-            mntuser: req.user.psusrunm,
+        for (let i = 0; i < recordCount; i++) {
+            let ref = uuidv4();
+            const new_prd = {
+                psholcde: ref,
+                psholdsc: req.body.psholdsc,
+                psholtyp: req.body.psholtyp,
+                pshollds: req.body.pshollds,
+                psholdat: psholdat,
+                crtuser: req.user.psusrunm,
+                mntuser: req.user.psusrunm,
+            };
+            await psholpar.create(new_prd).then(async data => {
+                let created = data.get({ plain: true });
+                let formatDt = await common.formatDate(created.psholdat, "/");
+
+                common.writeMntLog('psholpar', null, null, created.psholcde + '-' + formatDt, 'A', req.user.psusrunm, "Holiday Parameter", created.psholcde + '-' + formatDt);
+            });
+
+            psholdat.setDate(psholdat.getDate() + 1);
         }
 
-        psholpar.create(new_prd).then(async data => {
-            let created = data.get({ plain: true });
-            common.writeMntLog('psholpar', null, null, created.psholcde, 'A', req.user.psusrunm, "Holiday Parameter", created.psholcde);
-            return returnSuccessMessage(req, 200, "RECORDCREATED", res);
-        })
-        // })
+        return returnSuccessMessage(req, 200, "RECORDSCREATED", res);
+
     } catch (err) {
         console.log(err);
         return returnError(req, 500, "UNEXPECTEDERROR", res);
     }
-}
+};
 
 exports.update = async (req, res) => {
 
@@ -264,17 +252,17 @@ exports.update = async (req, res) => {
         // //Validation
         const { errors, isValid } = validatePsholpar(req.body, 'C');
         if (!isValid) return returnError(req, 400, errors, res);
-        if (!_.isEmpty(req.body.psholsts)) {
-            let description = await common.retrieveSpecificGenCodes(
-                req,
-                "YESORNO",
-                req.body.psholsts
-            );
+        // if (!_.isEmpty(req.body.psholsts)) {
+        //     let description = await common.retrieveSpecificGenCodes(
+        //         req,
+        //         "YESORNO",
+        //         req.body.psholsts
+        //     );
 
-            if (!description || _.isEmpty(description.prgedesc)) {
-                return returnError(req, 400, { psholsts: "INVALIDDATAVALUE" }, res);
-            }
-        }
+        //     if (!description || _.isEmpty(description.prgedesc)) {
+        //         return returnError(req, 400, { psholsts: "INVALIDDATAVALUE" }, res);
+        //     }
+        // }
         if (!_.isEmpty(req.body.psholtyp)) {
             let description = await common.retrieveSpecificGenCodes(
                 req,
@@ -296,11 +284,11 @@ exports.update = async (req, res) => {
                 if (isNaN(new Date(req.body.updatedAt)) || (new Date(found.updatedAt).getTime() !== new Date(req.body.updatedAt).getTime())) return returnError(req, 500, "RECORDOUTOFSYNC", res)
 
                 const new_prd = {
-                    psholday: req.body.psholday,
+                    // psholday: req.body.psholday,
                     psholdsc: req.body.psholdsc,
                     pshollds: req.body.pshollds,
                     // psholsts: req.body.psholsts,
-                    psholdat: req.body.psholdat,
+                    // psholdat: req.body.psholdat,
                     // psholstd: new Date(),
                     // psholtyp: req.body.psholtyp,
                     mntuser: req.user.psusrunm,
@@ -312,8 +300,9 @@ exports.update = async (req, res) => {
                             id: found.id
                         }, returning: true, plain: true
                     }).then(async () => {
+                        let formatDt = await common.formatDate(found.psholdat, "/");
 
-                        common.writeMntLog('psholpar', found, await psholpar.findByPk(found.id, { raw: true }), found.psholcde, 'C', req.user.psusrunm, "Holiday Parameter", found.psholcde);
+                        common.writeMntLog('psholpar', found, await psholpar.findByPk(found.id, { raw: true }), found.psholcde + '-' + formatDt, 'C', req.user.psusrunm, "Holiday Parameter", found.psholcde + '-' + formatDt);
                         return returnSuccessMessage(req, 200, "RECORDUPDATED", res);
                     })
             } else return returnError(req, 500, "NORECORDFOUND", res);
@@ -339,7 +328,9 @@ exports.delete = async (req, res) => {
                 psholpar.destroy({
                     where: { id: found.id }
                 }).then(async () => {
-                    common.writeMntLog('psholpar', null, null, found.psholcde, 'D', req.user.psusrunm, 'Holiday Parameter', found.psholcdes);
+                    let formatDt = await common.formatDate(found.psholdat, "/");
+
+                    common.writeMntLog('psholpar', null, null, found.psholcde + '-' + formatDt, 'D', req.user.psusrunm, 'Holiday Parameter', found.psholcde + '-' + formatDt);
                     return returnSuccessMessage(req, 200, "RECORDDELETED", res);
                 }).catch(err => {
                     console.log(err);

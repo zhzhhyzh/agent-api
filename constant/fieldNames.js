@@ -586,11 +586,11 @@ const psaplicn = "Income Tax Number";
 const psapleml = "Applicant Email Address";
 const psaplphn = "Applicant Phone Number";
 //psholpar
-const psholcde = "Holiday code";
+const psholcde = "Holiday ID";
 const psholdsc = "Holiday Description";
 const pshollds = "Holiday Local Description";
 const psholtyp = "Holiday Type";
-const psholdat = "Holiday DateTime";
+const psholdat = "Holiday Date";
 const psholday = "Holiday Days";
 const psholsts = "Holiday Status";
 const psholstd = "Status Date";
