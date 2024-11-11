@@ -529,9 +529,12 @@ exports.delete = (req, res) => {
 function generateMaturityDate(startDate, yearsToAdd) {
   // If the startDate is a string, convert it to a dayjs object
   const start = new Date(startDate);
-    
+  console.log(start)
+  console.log(yearsToAdd)
+
   // Add the number of years to the start date
   start.setFullYear(start.getFullYear() + yearsToAdd);
+  console.log(start)
 
   // Return the maturity date
   return start;
