@@ -226,7 +226,14 @@ exports.create = async (req, res) => {
 
       customerObj = await pscifmas.create(newCustomer, { transaction: t });
     }
+    const psprdparRecord = await psprdpar.findOne({
+      where: { psprdcde: req.body.psprdcde },
+      raw: true
+  });
+  console.log(psprdparRecord,"rec")
 
+  const yearsToAdd = psprdparRecord && psprdparRecord.psprdten ? parseInt(psprdparRecord.psprdten) : 0;
+  console.log(yearsToAdd,"years")
     // Create `psconmas` contract record
     const newContract = {
       psconuid:uuid,
@@ -234,7 +241,7 @@ exports.create = async (req, res) => {
       pscomstp: req.body.pscomstp,
       psconrmk: req.body.psconrmk,
       pscontyp: "N",
-      psconexd:generateMaturityDate(req.body.psconesd, await psprdpar.findOne({where:{psprdcde:req.body.psprdcde},raw:true}).psprdten),
+      psconexd:generateMaturityDate(req.body.psconesd,yearsToAdd),
       psconesd: new Date(),
       pscifuid: req.body.newCifInd ? next_sqn : req.body.pscifuid,
       psconamt: req.body.psconamt,
@@ -390,7 +397,6 @@ exports.update = async (req, res) => {
   const yearsToAdd = psprdparRecord && psprdparRecord.psprdten ? parseInt(psprdparRecord.psprdten) : 0;
   console.log(yearsToAdd,"years")
     // Update `psconmas` contract record
-    console.log()
     const updatedContract = {
       psconexd: generateMaturityDate(req.body.psconesd, yearsToAdd),
 
