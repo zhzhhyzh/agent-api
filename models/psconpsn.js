@@ -21,7 +21,7 @@ module.exports = (sequelize, Sequelize) => {
         },
         pspsndsg: {
           type: Sequelize.STRING(10),
-          allowNull: false,
+          // allowNull: false,
           // Current Designation   
         },
       },
