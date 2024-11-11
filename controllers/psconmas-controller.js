@@ -384,7 +384,7 @@ exports.update = async (req, res) => {
 
     // Update `psconmas` contract record
     const updatedContract = {
-      psconexd:generateMaturityDate(req.body.psconesd, await psprdpar.findOne({where:{psprdcde:req.body.psprdcde},raw:true}).psprdten),
+      psconexd:generateMaturityDate(req.body.psconesd, parseInt((await psprdpar.findOne({where:{psprdcde:req.body.psprdcde},raw:true})).psprdten)),
 
       psconsbd: req.body.psconsbd,
       psconesd: req.body.psconesd,
