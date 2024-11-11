@@ -105,28 +105,30 @@ router.get("/psmbrprf", authenticateRoute, async (req, res) => {
       raw: true,
       attributes: ["psmbruid", "psmbrnme", "psmbrphn", "psmbreml",'psaplref','psmbrtyp'],
     })
-    .then(async (mbr) => {
-      if (mbr) {
+    .then(async (members) => {
+      if (members) {
 
-
-        mbr.recruiter_agent_id = ""
-        mbr.recruiter_agent_name = ""
-        mbr.recruiter_agent_designation = ""
-        if(mbr.psaplref){
-          let application = await psagtapl.findOne({where:{psaplref:mbr.psaplref},raw:true})
-          if(application){
-            
-            mbr.recruiter_agent_id = application.psaplrcb
-            let recruiter_appl = await psagtapl.findOne({where:{psaplidn:application.psaplrcb},raw:true})
-            if(recruiter_appl){
-              let recruiter = await psmbrprf.findOne({where:{psaplref:recruiter_appl.psaplref},raw:true})
-              mbr.recruiter_agent_name = recruiter.psmbrnme
-              mbr.recruiter_agent_designation = recruiter.psmbrtyp
+        for(var i =0;i<members.length;i++){
+          let mbr = members[i]
+          mbr.recruiter_agent_id = ""
+          mbr.recruiter_agent_name = ""
+          mbr.recruiter_agent_designation = ""
+          if(mbr.psaplref){
+            let application = await psagtapl.findOne({where:{psaplref:mbr.psaplref},raw:true})
+            if(application){
+              
+              mbr.recruiter_agent_id = application.psaplrcb
+              let recruiter_appl = await psagtapl.findOne({where:{psaplidn:application.psaplrcb},raw:true})
+              if(recruiter_appl){
+                let recruiter = await psmbrprf.findOne({where:{psaplref:recruiter_appl.psaplref},raw:true})
+                mbr.recruiter_agent_name = recruiter.psmbrnme
+                mbr.recruiter_agent_designation = recruiter.psmbrtyp
+              }
             }
           }
+         
         }
-       
-        return returnSuccess(200, { data: mbr }, res);
+        return returnSuccess(200, { data: members }, res);
       }
       else return returnSuccess(200, { data:[]}, res);
 
