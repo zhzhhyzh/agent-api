@@ -5,7 +5,7 @@ const _ = require("lodash");
 module.exports = function validatePsholpar(data, type) {
     let errors = {};
     // data.psholcde = !isEmpty(data.psholcde) ? data.psholcde : "";
-    data.psholday = !isEmpty(data.psholday) ? data.psholday : 1;
+    // data.psholday = !isEmpty(data.psholday) ? data.psholday : 1;
     data.psholdsc = !isEmpty(data.psholdsc) ? data.psholdsc : "";
     data.pshollds = !isEmpty(data.pshollds) ? data.pshollds : "";
     // data.psholsts = !isEmpty(data.psholsts) ? data.psholsts : "Y";
@@ -20,9 +20,9 @@ module.exports = function validatePsholpar(data, type) {
     //     if (data.psholcde.length > 10) errors.psholcde = "INVALIDVALUELENGTH&10";
     // }
 
-    if (!Validator.isEmpty("" + data.psholday) && isNaN(parseInt(data.psholday)))
-        errors.psholday = "INVALIDDATAVALUE";
-    else if (data.psholday < 1) errors.psholday = "Sequence Must Greater than 0"
+    // if (!Validator.isEmpty("" + data.psholday) && isNaN(parseInt(data.psholday)))
+    //     errors.psholday = "INVALIDDATAVALUE";
+    // else if (data.psholday < 1) errors.psholday = "Sequence Must Greater than 0"
 
 
     if (Validator.isEmpty(data.psholdsc)) {

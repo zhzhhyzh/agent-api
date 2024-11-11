@@ -2,7 +2,7 @@
 module.exports = (sequelize, Sequelize) => {
     const psholpar = sequelize.define("psholpar", {
         psholcde: {
-            type: Sequelize.STRING(10),
+            type: Sequelize.STRING(255),
             allowNull: false
             //Holiday Code
         },
@@ -27,22 +27,22 @@ module.exports = (sequelize, Sequelize) => {
             allowNull:false
             //Holiday date
         },
-        psholday: {
-            type: Sequelize.INTEGER,
-            defaultValue: 1,
-            //Holiday Sequence
-        },
-        psholsts: {
-            type: Sequelize.STRING(10),
-            allowNull: false,
-            defaultValue:"Y"
-            //Holiday Status - YESORNO  
-        },
-        psholstd: {
-            type: Sequelize.DATE,
-            defaultValue: new Date()
-            //Status date
-        },
+        // psholday: {
+        //     type: Sequelize.INTEGER,
+        //     defaultValue: 1,
+        //     //Holiday Sequence
+        // },
+        // psholsts: {
+        //     type: Sequelize.STRING(10),
+        //     allowNull: false,
+        //     defaultValue:"Y"
+        //     //Holiday Status - YESORNO  
+        // },
+        // psholstd: {
+        //     type: Sequelize.DATE,
+        //     defaultValue: new Date()
+        //     //Status date
+        // },
         crtuser: {
             type: Sequelize.STRING(25),
             allowNull: false
