@@ -234,7 +234,7 @@ exports.create = async (req, res) => {
       psconrmk: req.body.psconrmk,
       pscontyp: "N",
       psconesd: new Date(),
-      pscifuid: req.body.pscifuid,
+      pscifuid: newCifInd?next_sqn :req.body.pscifuid,
       psconamt: req.body.psconamt,
       psprdcde: req.body.psprdcde,
       psconsbd: new Date(),

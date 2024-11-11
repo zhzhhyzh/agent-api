@@ -16,7 +16,7 @@ module.exports = function validateCifmasInput(data, type) {
     if (data.pscifnme.length > 255) errors.pscifnme = 'INVALIDVALUELENGTH&255';
   }
 
-  if (Validator.isEmpty(data.pscifidn)) {
+  if (Validator.isEmpty(data.pscifidn)&&!data.newCifInd) {
     errors.pscifidn = "FIELDISREQUIRED";
   } else {
     if (data.pscifidn.length > 255) errors.pscifidn = 'INVALIDVALUELENGTH&255';
