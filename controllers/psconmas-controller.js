@@ -381,10 +381,18 @@ exports.update = async (req, res) => {
 
       customerObj = await pscifmas.create(newCustomer, { transaction: t });
     }
+    const psprdparRecord = await psprdpar.findOne({
+      where: { psprdcde: req.body.psprdcde },
+      raw: true
+  });
+  console.log(psprdparRecord,"rec")
 
+  const yearsToAdd = psprdparRecord && psprdparRecord.psprdten ? parseInt(psprdparRecord.psprdten) : 0;
+  console.log(yearsToAdd,"years")
     // Update `psconmas` contract record
+    console.log()
     const updatedContract = {
-      psconexd:generateMaturityDate(req.body.psconesd, parseInt((await psprdpar.findOne({where:{psprdcde:req.body.psprdcde},raw:true})).psprdten)),
+      psconexd: generateMaturityDate(req.body.psconesd, yearsToAdd),
 
       psconsbd: req.body.psconsbd,
       psconesd: req.body.psconesd,
