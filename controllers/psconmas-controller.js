@@ -86,7 +86,7 @@ exports.list = async (req, res) => {
 
     if (!_.isEmpty(obj.psprdcde)) {
       const product = await psprdpar.findOne({
-        where: { psprdcde: req.body.psprdcde },
+        where: { psprdcde:obj.psprdcde },
         raw: true,
       });
       obj.psprddsc = product ? product.psprddsc : "";
