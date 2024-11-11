@@ -113,9 +113,11 @@ router.get("/psmbrprf", authenticateRoute, async (req, res) => {
           mbr.recruiter_agent_id = ""
           mbr.recruiter_agent_name = ""
           mbr.recruiter_agent_designation = ""
+          mbr.psusrunm = ""
           if(mbr.psaplref){
             let application = await psagtapl.findOne({where:{psaplref:mbr.psaplref},raw:true})
             if(application){
+              mbr.psusrunm = application.psaplidn
               
               mbr.recruiter_agent_id = application.psaplrcb
               let recruiter_appl = await psagtapl.findOne({where:{psaplidn:application.psaplrcb},raw:true})
