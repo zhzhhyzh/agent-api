@@ -128,7 +128,6 @@ exports.create = async (req, res) => {
                 pscmkred: req.body.pscmkred,
                 crtuser: req.user.psusrunm
             }
-console.log("Test");
             pscmkpar.create(new_found).then(data => {
                 let created = data.get({ plain: true });
                 common.writeMntLog('pscmkpar', null, null, created.pscmkcde, 'A', req.user.psusrunm, "", created.pscmkcde);
