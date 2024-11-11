@@ -49,12 +49,12 @@ module.exports = function validatePsconmasInput(data, type) {
     errors.psconexd = "INVALIDDATAVALUE";
   }
 
-  // Validate psagtuid
-  if (Validator.isEmpty(data.psagtuid)) {
-    errors.psagtuid = "FIELDISREQUIRED";
-  } else if (data.psagtuid.length > 255) {
-    errors.psagtuid = 'INVALIDVALUELENGTH&255';
-  }
+  // // Validate psagtuid
+  // if (Validator.isEmpty(data.psagtuid)) {
+  //   errors.psagtuid = "FIELDISREQUIRED";
+  // } else if (data.psagtuid.length > 255) {
+  //   errors.psagtuid = 'INVALIDVALUELENGTH&255';
+  // }
   // Validate psagtuid
   if (Validator.isEmpty(data.psmbruid)) {
     errors.psmbruid = "FIELDISREQUIRED";
@@ -69,7 +69,6 @@ module.exports = function validatePsconmasInput(data, type) {
   }
 
   // Validate pscifuid
-  console.log(data.newCifInd)
   if (Validator.isEmpty(data.pscifuid)&&!data.newCifInd) {
     errors.pscifuid = "FIELDISREQUIRED";
   } else if (data.pscifuid.length > 255) {
