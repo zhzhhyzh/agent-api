@@ -165,10 +165,10 @@ module.exports = (sequelize, Sequelize) => {
             type: Sequelize.STRING(10),
             //Promotion Designation
         },
-        // psdsgmpd: {
-        //     type: Sequelize.INTEGER,
-        //     // Duration
-        // },
+        psdsgmpd: {
+            type: Sequelize.INTEGER,
+            // Duration
+        },
         psdsgmpt: {
             type: Sequelize.STRING(10),
             //Duration Terms , TERMS

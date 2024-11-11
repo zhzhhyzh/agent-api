@@ -56,14 +56,30 @@ exports.list = async (req, res) => {
             obj.psdsgstsdsc = gencode.prgedesc ? gencode.prgedesc : '';
         }
         if (!_.isEmpty(obj.psdsgvfv)) {
-            let gencode = await common.retrieveSpecificGenCodes(req, 'VTERM', obj.psdsgvfv);
+            let gencode = await common.retrieveSpecificGenCodes(req, 'TERMS', obj.psdsgvfv);
             obj.psdsgvfvdsc = gencode.prgedesc ? gencode.prgedesc : '';
         }
 
+
         if (!_.isEmpty(obj.psdsgupr)) {
-            let gencode = await common.retrieveSpecificGenCodes(req, 'PRDSG', obj.psdsgupr);
-            obj.psdsguprdsc = gencode.prgedesc ? gencode.prgedesc : '';
+
+            let gencode = await psdsgpar.findOne({
+                where: {
+                    psdsgcde: obj.psdsgupr
+                }, raw: true
+            })
+            obj.psdsguprdsc = gencode.psdsgdsc ? gencode.psdsgdsc : '';
         }
+
+        if (!_.isEmpty(obj.psdsgmpr)) {
+            let gencode = await psdsgpar.findOne({
+                where: {
+                    psdsgcde: obj.psdsgmpr
+                }, raw: true
+            })
+            obj.psdsgmprdsc = gencode.psdsgdsc ? gencode.psdsgdsc : '';
+        }
+
 
 
         if (!_.isEmpty('' + obj.psdsgstd)) {
@@ -115,13 +131,27 @@ exports.findOne = async (req, res) => {
 
 
                 if (!_.isEmpty(obj.psdsgvfv)) {
-                    let gencode = await common.retrieveSpecificGenCodes(req, 'VTERM', obj.psdsgvfv);
+                    let gencode = await common.retrieveSpecificGenCodes(req, 'TERMS', obj.psdsgvfv);
                     obj.psdsgvfvdsc = gencode.prgedesc ? gencode.prgedesc : '';
                 }
 
                 if (!_.isEmpty(obj.psdsgupr)) {
-                    let gencode = await common.retrieveSpecificGenCodes(req, 'PRDSG', obj.psdsgupr);
-                    obj.psdsguprdsc = gencode.prgedesc ? gencode.prgedesc : '';
+
+                    let gencode = await psdsgpar.findOne({
+                        where: {
+                            psdsgcde: obj.psdsgupr
+                        }, raw: true
+                    })
+                    obj.psdsguprdsc = gencode.psdsgdsc ? gencode.psdsgdsc : '';
+                }
+
+                if (!_.isEmpty(obj.psdsgmpr)) {
+                    let gencode = await psdsgpar.findOne({
+                        where: {
+                            psdsgcde: obj.psdsgmpr
+                        }, raw: true
+                    })
+                    obj.psdsgmprdsc = gencode.psdsgdsc ? gencode.psdsgdsc : '';
                 }
 
                 if (!_.isEmpty(obj.psdsgudt)) {
@@ -166,19 +196,7 @@ exports.create = async (req, res) => {
         if (!_.isEmpty(req.body.psdsgvfv)) {
             let description = await common.retrieveSpecificGenCodes(
                 req,
-                "VTERM",
-                req.body.psdsgvfv
-            );
-
-            if (!description || _.isEmpty(description.prgedesc)) {
-                return returnError(req, 400, { psdsgvfv: "INVALIDDATAVALUE" }, res);
-            }
-        }
-
-        if (!_.isEmpty(req.body.psdsgvfv)) {
-            let description = await common.retrieveSpecificGenCodes(
-                req,
-                "VTERM",
+                "TERMS",
                 req.body.psdsgvfv
             );
 
@@ -188,17 +206,28 @@ exports.create = async (req, res) => {
         }
 
         if (!_.isEmpty(req.body.psdsgupr)) {
-            let description = await common.retrieveSpecificGenCodes(
-                req,
-                "PRDSG",
-                req.body.psdsgupr
-            );
 
-            if (!description || _.isEmpty(description.prgedesc)) {
-                return returnError(req, 400, { psdsgupr: "INVALIDDATAVALUE" }, res);
+            let description = await psdsgpar.findOne({
+                where: {
+                    psdsgcde: req.body.psdsgupr
+                }, raw: true
+            })
+            if (!description || _.isEmpty(description.psdsgdsc)) {
+                return returnError(req, 400, { psdsgupr: "INVALIDDATAVALUE" }, res)
             }
         }
 
+        if (!_.isEmpty(req.body.psdsgmpr)) {
+
+            let description = await psdsgpar.findOne({
+                where: {
+                    psdsgcde: req.body.psdsgmpr
+                }, raw: true
+            })
+            if (!description || _.isEmpty(description.psdsgdsc)) {
+                return returnError(req, 400, { psdsgmpr: "INVALIDDATAVALUE" }, res)
+            }
+        }
 
 
 
@@ -369,7 +398,7 @@ exports.create = async (req, res) => {
                 psdsgmdt: req.body.psdsgmdt,
                 psdsgmpn: req.body.psdsgmpn,
                 psdsgmpr: req.body.psdsgmpr,
-                // psdsgmpd: req.body.psdsgmpd,
+                psdsgmpd: req.body.psdsgmpd,
                 psdsgmpt: req.body.psdsgmpt,
                 psdsgmmt: req.body.psdsgmmt,
                 psdsgmnt: req.body.psdsgmnt,
@@ -453,7 +482,7 @@ exports.update = async (req, res) => {
         if (!_.isEmpty(req.body.psdsgvfv)) {
             let description = await common.retrieveSpecificGenCodes(
                 req,
-                "VTERM",
+                "TERMS",
                 req.body.psdsgvfv
             );
 
@@ -463,14 +492,26 @@ exports.update = async (req, res) => {
         }
 
         if (!_.isEmpty(req.body.psdsgupr)) {
-            let description = await common.retrieveSpecificGenCodes(
-                req,
-                "PRDSG",
-                req.body.psdsgupr
-            );
 
-            if (!description || _.isEmpty(description.prgedesc)) {
-                return returnError(req, 400, { psdsgupr: "INVALIDDATAVALUE" }, res);
+            let description = await psdsgpar.findOne({
+                where: {
+                    psdsgcde: req.body.psdsgupr
+                }, raw: true
+            })
+            if (!description || _.isEmpty(description.psdsgdsc)) {
+                return returnError(req, 400, { psdsgupr: "INVALIDDATAVALUE" }, res)
+            }
+        }
+
+        if (!_.isEmpty(req.body.psdsgmpr)) {
+
+            let description = await psdsgpar.findOne({
+                where: {
+                    psdsgcde: req.body.psdsgmpr
+                }, raw: true
+            })
+            if (!description || _.isEmpty(description.psdsgdsc)) {
+                return returnError(req, 400, { psdsgmpr: "INVALIDDATAVALUE" }, res)
             }
         }
 
@@ -596,7 +637,7 @@ exports.update = async (req, res) => {
                     psdsgmdt: req.body.psdsgmdt,
                     psdsgmpn: req.body.psdsgmpn,
                     psdsgmpr: req.body.psdsgmpr,
-                    // psdsgmpd: req.body.psdsgmpd,
+                    psdsgmpd: req.body.psdsgmpd,
                     psdsgmpt: req.body.psdsgmpt,
                     psdsgmmt: req.body.psdsgmmt,
                     psdsgmnt: req.body.psdsgmnt,

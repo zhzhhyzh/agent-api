@@ -162,7 +162,7 @@ exports.update = async (req, res) => {
       
         await pswdypar.findOne({
             where: {
-                id: req.body.id
+                pswdycde: req.body.id
             }
             , raw: true, attributes: { exclude: ['mntuser', 'createdAt'] }
         }).then(async found => {
