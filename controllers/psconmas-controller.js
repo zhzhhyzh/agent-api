@@ -120,7 +120,7 @@ exports.list = async (req, res) => {
     let person = await psconpsn.findOne({where:{psconuid:obj.psconuid,pspsntyp:"AGT"},raw:true})
     let agent = await psmbrprf.findOne({where:{psmbruid:person.pspsnuid},raw:true})
     obj.psmbruid = agent.psmbruid
-    obj.psconamt = await common.formatDecimal(parseFloat(agent.psconamt))
+    obj.psconamt = await common.formatDecimal(parseFloat(obj.psconamt))
     obj.psmbrnme = agent.psmbrnme
     obj.psconesd = await common.formatDate(obj.psconesd,"-")
     obj.psconexd = await common.formatDate(obj.psconexd,"-")
