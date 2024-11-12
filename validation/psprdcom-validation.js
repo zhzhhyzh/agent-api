@@ -10,7 +10,7 @@ module.exports = function validatePsprdcom(data, type) {
     data.pscomfyr = !isEmpty(data.pscomfyr) ? data.pscomfyr : 0;
     data.pscomsyr = !isEmpty(data.pscomsyr) ? data.pscomsyr : 0;
     data.pscomtyp = !isEmpty(data.pscomtyp) ? data.pscomtyp : 0;
-    data.pscomorc = !isEmpty(data.pscomorc) ? data.pscomorc : 0;
+    data.pscomocr = !isEmpty(data.pscomocr) ? data.pscomocr : 0;
     data.pscomefd = !isEmpty(data.pscomefd) ? data.pscomefd : new Date();
     data.pscomsts = !isEmpty(data.pscomsts) ? data.pscomsts : "Y";
     // data.pscomstd = !isEmpty(data.pscomstd) ? data.pscomstd : new Date();
@@ -43,8 +43,8 @@ module.exports = function validatePsprdcom(data, type) {
     if (!Validator.isEmpty("" + data.pscomtyr) && isNaN(parseInt(data.pscomtyr)))
         errors.pscomtyr = "INVALIDDATAVALUE";
 
-    if (!Validator.isEmpty("" + data.pscomorc) && isNaN(parseInt(data.pscomorc)))
-        errors.pscomorc = "INVALIDDATAVALUE";
+    if (!Validator.isEmpty("" + data.pscomocr) && isNaN(parseInt(data.pscomocr)))
+        errors.pscomocr = "INVALIDDATAVALUE";
 
     if (Validator.isEmpty(data.pscomsts)) {
         errors.pscomsts = "FIELDISREQUIRED";
