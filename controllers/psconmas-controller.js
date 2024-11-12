@@ -154,20 +154,7 @@ exports.findOne = async (req, res) => {
     .findOne({
       where: { psconuid: req.query.id },
       raw: true,
-      attributes: [
-        "psconuid",
-        "psconsts",
-        "pscontyp",
-        "psconesd",
-        "psconexd",
-        "pscontmd",
-        "pscifuid",
-        "psconamt",
-        "psprdcde",
-        "psconsbd",
-        "psconlcd",
-        "updatedAt",
-      ],
+     
     })
     .then(async (contract) => {
       if (contract) {
