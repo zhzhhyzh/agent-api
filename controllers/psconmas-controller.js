@@ -106,6 +106,10 @@ exports.list = async (req, res) => {
       );
       obj.pscontypdsc = type ? type.prgedesc : "";
     }
+    if (!_.isEmpty(obj.pscifuid)) {
+      let customer = await pscifmas.findOne({where:{pscifuid:obj.pscifuid},raw:true})
+      obj.pscifnme = customer ?customer.pscifnme :""
+    }
 
     if (!_.isEmpty(obj.psprdcde)) {
       const product = await psprdpar.findOne({
