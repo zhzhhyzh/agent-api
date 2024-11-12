@@ -185,7 +185,7 @@ module.exports = function validateApplicationInput(data, type) {
   }
 
   if (Validator.isEmpty(data.psadrad2)&&type==="S") {
-    errors.psadrad2 = "FIELDISREQUIRED";
+    // errors.psadrad2 = "FIELDISREQUIRED";
   } else if (data.psadrad2.length > 255) {
     errors.psadrad2 = 'INVALIDVALUELENGTH&255';
   }
