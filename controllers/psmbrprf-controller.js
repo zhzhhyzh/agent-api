@@ -1030,6 +1030,7 @@ exports.profile = async (req, res) => {
               ...application,
               ...psmbrbnkobj,
               ...psmbradrobj,
+              psmbruid: mbr.psmbruid,
             },
             res
           );
