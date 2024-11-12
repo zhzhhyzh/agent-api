@@ -11,6 +11,8 @@ module.exports = (sequelize, Sequelize) => {
         pspsnuid: {
           type: Sequelize.STRING(255),
           allowNull: false,
+          unique: true,
+
           // Person UID (Links to psmbrmas or pscifmas)
         },
         pspsntyp: {
@@ -21,7 +23,7 @@ module.exports = (sequelize, Sequelize) => {
         },
         pspsndsg: {
           type: Sequelize.STRING(10),
-          allowNull: false,
+          // allowNull: false,
           // Current Designation   
         },
       },
@@ -30,7 +32,7 @@ module.exports = (sequelize, Sequelize) => {
         indexes: [
           {
             unique: true,
-            fields: ["psconuid"],  // Composite unique constraint
+            fields: ["psconuid","pspsnuid"],  // Composite unique constraint
           },
         ],
       }

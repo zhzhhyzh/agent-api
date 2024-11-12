@@ -8,6 +8,7 @@ const psconcom = db.psconcom;
 const psconpsn = db.psconpsn;
 const pscifmas = db.pscifmas;
 const psmbrprf = db.psmbrprf;
+const psprdpar = db.psprdpar;
 
 // Common Function
 const Op = db.Sequelize.Op;
@@ -40,7 +41,30 @@ exports.list = async (req, res) => {
       ],
     };
   }
-
+  if (!_.isEmpty(req.query.from_date)) {
+    let from = new Date(req.query.from_date);
+    from.setHours(0, 0, 0, 0);
+    if (!_.isEmpty(req.query.to_date)) {
+        let to = new Date(req.query.to_date);
+        to.setHours(23, 59, 59, 999);
+        option.psconesd = {
+            [Op.and]: [
+                { [Op.gte]: from },
+                { [Op.lte]: to }
+            ]
+        }
+    } else {
+        option.psconesd = {
+            [Op.gte]: from
+        }
+    }
+} else if (!_.isEmpty(req.query.to_date) && _.isEmpty(req.query.from_date)) {
+    let to = new Date(req.query.to_date);
+    to.setHours(23, 59, 59, 999);
+    option.psconesd = {
+        [Op.lte]: to
+    }
+}
   const { count, rows } = await psconmas.findAndCountAll({
     limit: parseInt(limit),
     offset: from,
@@ -83,6 +107,25 @@ exports.list = async (req, res) => {
       obj.pscontypdsc = type ? type.prgedesc : "";
     }
 
+    if (!_.isEmpty(obj.psprdcde)) {
+      const product = await psprdpar.findOne({
+        where: { psprdcde:obj.psprdcde },
+        raw: true,
+      });
+      obj.psprddsc = product ? product.psprddsc : "";
+
+      
+    }
+
+    let person = await psconpsn.findOne({where:{psconuid:obj.psconuid,pspsntyp:"AGT"},raw:true})
+    let agent = await psmbrprf.findOne({where:{psmbruid:person.pspsnuid},raw:true})
+    obj.psmbruid = agent.psmbruid
+    obj.psmbrnme = agent.psmbrnme
+    obj.psconesd = await common.formatDate(obj.psconesd,"-")
+    obj.psconexd = await common.formatDate(obj.psconexd,"-")
+    obj.pscontmd = await common.formatDate(obj.pscontmd,"-")
+    obj.psconsbd = await common.formatDate(obj.psconsbd,"-")
+    obj.psconlsd = await common.formatDate(obj.psconlsd,"-")
     newRows.push(obj);
   }
 
@@ -146,7 +189,7 @@ exports.findOne = async (req, res) => {
         });
         if (concom) contract.psmbruid = concom.psmbruid;
 
-        let conspn = await psconspn.findOne({
+        let conspn = await psconpsn.findOne({
           where: { psconuid: contract.psconuid, pspsntyp: "CUS" },
           raw: true,
         });
@@ -225,13 +268,25 @@ exports.create = async (req, res) => {
 
       customerObj = await pscifmas.create(newCustomer, { transaction: t });
     }
+    const psprdparRecord = await psprdpar.findOne({
+      where: { psprdcde: req.body.psprdcde },
+      raw: true,
+    });
+    console.log(psprdparRecord, "rec");
 
+    const yearsToAdd =
+      psprdparRecord && psprdparRecord.psprdten
+        ? parseInt(psprdparRecord.psprdten)
+        : 0;
+    console.log(yearsToAdd, "years");
     // Create `psconmas` contract record
     const newContract = {
+      psconuid: uuid,
       psconsts: "N",
       pscomstp: req.body.pscomstp,
       psconrmk: req.body.psconrmk,
       pscontyp: "N",
+      psconexd: generateMaturityDate(req.body.psconesd, yearsToAdd),
       psconesd: new Date(),
       pscifuid: req.body.newCifInd ? next_sqn : req.body.pscifuid,
       psconamt: req.body.psconamt,
@@ -378,9 +433,25 @@ exports.update = async (req, res) => {
 
       customerObj = await pscifmas.create(newCustomer, { transaction: t });
     }
+    const psprdparRecord = await psprdpar.findOne({
+      where: { psprdcde: req.body.psprdcde },
+      raw: true,
+    });
+    console.log(psprdparRecord, "rec");
 
+    const yearsToAdd =
+      psprdparRecord && psprdparRecord.psprdten
+        ? parseInt(psprdparRecord.psprdten)
+        : 0;
+    console.log(yearsToAdd, "years");
     // Update `psconmas` contract record
     const updatedContract = {
+      psconexd: generateMaturityDate(req.body.psconesd, yearsToAdd),
+
+      psconsbd: req.body.psconsbd,
+      psconesd: req.body.psconesd,
+      psconsts: req.body.psconsts,
+      pscontmd: req.body.pscontmd,
       psconrmk: req.body.psconrmk,
       pscontyp: req.body.pscontyp,
       pscomstp: req.body.pscomstp,
@@ -517,3 +588,16 @@ exports.delete = (req, res) => {
       return returnError(req, 500, "UNEXPECTEDERROR", res);
     });
 };
+function generateMaturityDate(startDate, yearsToAdd) {
+  // If the startDate is a string, convert it to a dayjs object
+  const start = new Date(startDate);
+  console.log(start, "START 1");
+  console.log(yearsToAdd, "YEARSTOADD");
+
+  // Add the number of years to the start date
+  start.setFullYear(start.getFullYear() + yearsToAdd);
+  console.log(start, "START 2");
+
+  // Return the maturity date
+  return start;
+}
