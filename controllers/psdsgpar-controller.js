@@ -644,52 +644,54 @@ exports.update = async (req, res) => {
                     mntuser: req.user.psusrunm,
                 }
                 //Fill Up
-                let sequenceFind = await psdsgpar.findAll({
-                    where: {
-                        psdsgsqn: {
-                            [Op.gt]: found.psdsgsqn
-                        }
-                    }, raw: true, order: [['psdsgsqn', 'ASC']]
-                });
-                let count = found.psdsgsqn;
-                if (sequenceFind && !_.isEmpty(sequenceFind)) {
-                    for (let i = 0; i < sequenceFind.length; i++) {
-                        const updsqn = {
-                            psdsgsqn: count
-                        }
-                        count += 1;
+                if (req.body.psdsgsqn != found.psdsgsqn) {
+                    let sequenceFind = await psdsgpar.findAll({
+                        where: {
+                            psdsgsqn: {
+                                [Op.gt]: found.psdsgsqn
+                            }
+                        }, raw: true, order: [['psdsgsqn', 'ASC']]
+                    });
+                    let count = found.psdsgsqn;
+                    if (sequenceFind && !_.isEmpty(sequenceFind)) {
+                        for (let i = 0; i < sequenceFind.length; i++) {
+                            const updsqn = {
+                                psdsgsqn: count
+                            }
+                            count += 1;
 
-                        await psdsgpar.update(updsqn,
-                            {
-                                where: {
-                                    id: sequenceFind[i].id
-                                }, returning: true, plain: true
-                            })
+                            await psdsgpar.update(updsqn,
+                                {
+                                    where: {
+                                        id: sequenceFind[i].id
+                                    }, returning: true, plain: true
+                                })
+                        }
                     }
-                }
 
-                //MakeRoom
+                    //MakeRoom
 
-                let sequenceFind2 = await psdsgpar.findAll({
-                    where: {
-                        psdsgsqn: {
-                            [Op.gte]: req.body.psdsgsqn
+                    let sequenceFind2 = await psdsgpar.findAll({
+                        where: {
+                            psdsgsqn: {
+                                [Op.gte]: req.body.psdsgsqn
+                            }
+                        }, raw: true, order: [['psdsgsqn', 'ASC']]
+                    });
+                    let count2 = req.body.psdsgsqn;
+                    if (sequenceFind2 && !_.isEmpty(sequenceFind2)) {
+                        for (let i = 0; i < sequenceFind2.length; i++) {
+                            count2 += 1;
+                            const updsqn = {
+                                psdsgsqn: count2
+                            }
+                            await psdsgpar.update(updsqn,
+                                {
+                                    where: {
+                                        id: sequenceFind2[i].id
+                                    }, returning: true, plain: true
+                                })
                         }
-                    }, raw: true, order: [['psdsgsqn', 'ASC']]
-                });
-                let count2 = req.body.psdsgsqn;
-                if (sequenceFind2 && !_.isEmpty(sequenceFind2)) {
-                    for (let i = 0; i < sequenceFind2.length; i++) {
-                        count2 += 1;
-                        const updsqn = {
-                            psdsgsqn: count2
-                        }
-                        await psdsgpar.update(updsqn,
-                            {
-                                where: {
-                                    id: sequenceFind2[i].id
-                                }, returning: true, plain: true
-                            })
                     }
                 }
                 psdsgpar.update(new_prd,
