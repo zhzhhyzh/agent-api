@@ -11,6 +11,7 @@ module.exports = function validatePsconmasInput(data, type) {
   data.psconexd = !isEmpty(data.psconexd) ? data.psconexd : '';
   // data.psagtuid = !isEmpty(data.psagtuid) ? data.psagtuid : '';
   data.pscifuid = !isEmpty(data.pscifuid) ? data.pscifuid : '';
+  data.psmbruid = !isEmpty(data.psmbruid) ? data.psmbruid : '';
   data.psconamt = !isEmpty(data.psconamt) ? data.psconamt : '';
   data.psprdcde = !isEmpty(data.psprdcde) ? data.psprdcde : '';
   data.psconsbd = !isEmpty(data.psconsbd) ? data.psconsbd : '';
@@ -89,11 +90,7 @@ module.exports = function validatePsconmasInput(data, type) {
   } else if (data.psprdcde.length > 10) {
     errors.psprdcde = 'INVALIDVALUELENGTH&10';
   }
-  if (Validator.isEmpty(data.psprdcde)) {
-    errors.psprdcde = "FIELDISREQUIRED";
-  } else if (data.psprdcde.length > 10) {
-    errors.psprdcde = 'INVALIDVALUELENGTH&10';
-  }
+ 
   if (Validator.isEmpty(data.pscomstp)) {
     errors.pscomstp = "FIELDISREQUIRED";
   } else if (data.pscomstp.length > 10) {
