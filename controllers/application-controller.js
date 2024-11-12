@@ -312,7 +312,10 @@ exports.create = async (req, res) => {
   const { errors, isValid } = validateApplicationInput(req.body, "A");
   if (!isValid) return returnError(req, 400, errors, res);
  
- 
+  if(req.body.psaplidn){
+    let is_exist = await psagtapl.findOne({where:{psaplsts:"APV",psaplidn:req.body.psaplidn,psaplref:{[Op.ne]:req.body.id}},raw:true});
+    if(is_exist) return returnError(req, 400, {psaplidn:"RECORDEXISTS"}, res);
+  }
   const t = await connection.sequelize.transaction();
 
 
@@ -446,7 +449,10 @@ exports.update = async (req, res) => {
   //Validation
   const { errors, isValid } = validateApplicationInput(req.body, "C");
   if (!isValid) return returnError(req, 400, errors, res);
-
+  if(req.body.psaplidn){
+    let is_exist = await psagtapl.findOne({where:{psaplsts:"APV",psaplidn:req.body.psaplidn,psaplref:{[Op.ne]:req.body.id}},raw:true});
+    if(is_exist) return returnError(req, 400, {psaplidn:"RECORDEXISTS"}, res);
+  }
   const t = await connection.sequelize.transaction();
 
   let application = await update_application_information(
@@ -647,7 +653,7 @@ exports.approval = async (req, res) => {
     
     }
     if(req.body.psaplidn){
-      let is_exist = await psagtapl.findOne({where:{psaplidn:req.body.psaplidn,psaplref:{[Op.ne]:req.body.id}},raw:true});
+      let is_exist = await psagtapl.findOne({where:{psaplsts:"APV",psaplidn:req.body.psaplidn,psaplref:{[Op.ne]:req.body.id}},raw:true});
       if(is_exist) return returnError(req, 400, {psaplidn:"RECORDEXISTS"}, res);
     }
     if (!checkAuthorityMapping(existingApplication.psaplsts, req.user.psusrtyp))
