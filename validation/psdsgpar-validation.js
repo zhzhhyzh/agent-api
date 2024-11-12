@@ -33,20 +33,20 @@ module.exports = function validatePsdsgpar(data, type) {
     data.psdsgnst = !isEmpty(data.psdsgnst) ? data.psdsgnst : "";
 
     //Maintain
-    data.psdsgmgs = !isEmpty(data.psdsgugs) ? data.psdsgugs : 0;
-    data.psdsgmps = !isEmpty(data.psdsgups) ? data.psdsgups : 0;
-    data.psdsgmsd = !isEmpty(data.psdsgusd) ? data.psdsgusd : 0;
-    data.psdsgmst = !isEmpty(data.psdsgust) ? data.psdsgust : "";
-    data.psdsgmnr = !isEmpty(data.psdsgunr) ? data.psdsgunr : 0;
-    data.psdsgmss = !isEmpty(data.psdsguss) ? data.psdsguss : 0;
-    data.psdsgmdr = !isEmpty(data.psdsgudr) ? data.psdsgudr : 0;
-    data.psdsgmdt = !isEmpty(data.psdsgudt) ? data.psdsgudt : "";
-    data.psdsgmpn = !isEmpty(data.psdsgupn) ? data.psdsgupn : 0;
-    data.psdsgmpr = !isEmpty(data.psdsgupr) ? data.psdsgupr : "";
-    data.psdsgmpd = !isEmpty(data.psdsgupd) ? data.psdsgupd : 0;
-    data.psdsgmpt = !isEmpty(data.psdsgupt) ? data.psdsgupt : "";
-    data.psdsgmmt = !isEmpty(data.psdsgsst) ? data.psdsgsst : "";
-    data.psdsgmnt = !isEmpty(data.psdsgnst) ? data.psdsgnst : "";
+    data.psdsgmgs = !isEmpty(data.psdsgmgs) ? data.psdsgmgs : 0;
+    data.psdsgmps = !isEmpty(data.psdsgmps) ? data.psdsgmps : 0;
+    data.psdsgmsd = !isEmpty(data.psdsgmsd) ? data.psdsgmsd : 0;
+    data.psdsgmst = !isEmpty(data.psdsgmst) ? data.psdsgmst : "";
+    data.psdsgmnr = !isEmpty(data.psdsgmnr) ? data.psdsgmnr : 0;
+    data.psdsgmss = !isEmpty(data.psdsgmss) ? data.psdsgmss : 0;
+    data.psdsgmdr = !isEmpty(data.psdsgmdr) ? data.psdsgmdr : 0;
+    data.psdsgmdt = !isEmpty(data.psdsgmdt) ? data.psdsgmdt : "";
+    data.psdsgmpn = !isEmpty(data.psdsgmpn) ? data.psdsgmpn : 0;
+    data.psdsgmpr = !isEmpty(data.psdsgmpr) ? data.psdsgmpr : "";
+    data.psdsgmpd = !isEmpty(data.psdsgmpd) ? data.psdsgmpd : 0;
+    data.psdsgmpt = !isEmpty(data.psdsgmpt) ? data.psdsgmpt : "";
+    data.psdsgmmt = !isEmpty(data.psdsgmmt) ? data.psdsgmmt : "";
+    data.psdsgmnt = !isEmpty(data.psdsgmnt) ? data.psdsgmnt : "";
 
 
     if (Validator.isEmpty(data.psdsgcde) && type == 'A') {
@@ -117,17 +117,17 @@ module.exports = function validatePsdsgpar(data, type) {
         errors.psdsgmts = "INVALIDDATAVALUE";
 
     //Uplevel
-    if (Validator.isEmpty(data.psdsgsst)) {
-        errors.psdsgsst = "FIELDISREQUIRED";
-    } else {
-        if (data.psdsgsst.length > 10) errors.psdsgsst = "INVALIDVALUELENGTH&10";
-    }
+    // if (Validator.isEmpty(data.psdsgsst)) {
+    //     errors.psdsgsst = "FIELDISREQUIRED";
+    // } else {
+    if (data.psdsgsst.length > 10) errors.psdsgsst = "INVALIDVALUELENGTH&10";
+    // }
 
-    if (Validator.isEmpty(data.psdsgnst)) {
-        errors.psdsgnst = "FIELDISREQUIRED";
-    } else {
-        if (data.psdsgnst.length > 10) errors.psdsgnst = "INVALIDVALUELENGTH&10";
-    }
+    // if (Validator.isEmpty(data.psdsgnst)) {
+    //     errors.psdsgnst = "FIELDISREQUIRED";
+    // } else {
+    if (data.psdsgnst.length > 10) errors.psdsgnst = "INVALIDVALUELENGTH&10";
+    // }
     if (!Validator.isEmpty("" + data.psdsgugs) && isNaN(parseInt(data.psdsgugs)))
         errors.psdsgugs = "INVALIDDATAVALUE";
 
@@ -163,17 +163,17 @@ module.exports = function validatePsdsgpar(data, type) {
 
 
     //Maintain
-    if (Validator.isEmpty(data.psdsgmmt)) {
-        errors.psdsgmmt = "FIELDISREQUIRED";
-    } else {
-        if (data.psdsgmmt.length > 10) errors.psdsgmmt = "INVALIDVALUELENGTH&10";
-    }
+    // if (Validator.isEmpty(data.psdsgmmt)) {
+    //     errors.psdsgmmt = "FIELDISREQUIRED";
+    // } else {
+    if (data.psdsgmmt.length > 10) errors.psdsgmmt = "INVALIDVALUELENGTH&10";
+    // }
 
-    if (Validator.isEmpty(data.psdsgmnt)) {
-        errors.psdsgmnt = "FIELDISREQUIRED";
-    } else {
-        if (data.psdsgmnt.length > 10) errors.psdsgmnt = "INVALIDVALUELENGTH&10";
-    }
+    // if (Validator.isEmpty(data.psdsgmnt)) {
+    //     errors.psdsgmnt = "FIELDISREQUIRED";
+    // } else {
+    if (data.psdsgmnt.length > 10) errors.psdsgmnt = "INVALIDVALUELENGTH&10";
+    // }
 
     if (!Validator.isEmpty("" + data.psdsgmgs) && isNaN(parseInt(data.psdsgmgs)))
         errors.psdsgmgs = "INVALIDDATAVALUE";
