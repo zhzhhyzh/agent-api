@@ -17,6 +17,7 @@ const returnError = require("../common/error");
 const returnSuccess = require("../common/success");
 const returnSuccessMessage = require("../common/successMessage");
 const common = require("../common/common");
+const member_common = require("../common/member_common");
 
 // Input Validation
 const validatePsconmasInput = require("../validation/psconmas-validation");
@@ -65,6 +66,12 @@ exports.list = async (req, res) => {
         [Op.lte]: to
     }
 }
+
+  if(req.user.psusrtyp==="AGT"){
+    let members = await member_common.getAllSuccessors(req.user.psmbruid,{})
+    let agents = await psconpsn.findAll({where:{pspsnuid:members.map(mbr=>mbr.psmbruid)},raw:true})
+    option.psconuid = agents.map(agent=>agent.psconuid)
+  }
   const { count, rows } = await psconmas.findAndCountAll({
     limit: parseInt(limit),
     offset: from,
