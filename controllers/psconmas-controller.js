@@ -209,7 +209,8 @@ exports.findOne = async (req, res) => {
             contract.psciftyp = cifmas.psciftyp;
           }
         }
-
+        contract.editable = checkAuthorityMapping(contract.psconsts, req.user.psusrtyp)
+        contract.actions =  getActionsForStatus(contract.psconsts)
         return returnSuccess(200, contract, res);
       } else return returnError(req, 500, "NORECORDFOUND", res);
     })
@@ -600,3 +601,19 @@ function generateMaturityDate(startDate, yearsToAdd) {
   // Return the maturity date
   return start;
 }
+
+function getActionsForStatus(status) {
+  const actionsMap = {
+    N: ["P"],
+    P: ["C", "R"],
+    R: ["W"],
+  };
+
+  return actionsMap[status] || [];
+}
+
+const checkAuthorityMapping = (status, authority) =>
+  (status === "N" && authority === "AGT") ||
+  (status === "P" && authority === "ADM") ||
+  (status === "R" && authority === "AGT") 
+  
