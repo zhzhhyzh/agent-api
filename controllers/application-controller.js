@@ -1725,9 +1725,9 @@ const checkAuthorityMapping = (status, authority) =>
 
 function getActionsForStatus(status) {
   const actionsMap = {
-    NEW: ["PEN"],
-    PEN: ["REJ", "PAV"],
-    PAV: ["APV", "REJ"],
+    NEW: ["NEW","PEN"],
+    PEN: ["PEN","REJ", "PAV"],
+    PAV: ["PAV","APV", "REJ"],
   };
 
   return actionsMap[status] || [];
