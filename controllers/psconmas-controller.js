@@ -46,31 +46,33 @@ exports.list = async (req, res) => {
     let from = new Date(req.query.from_date);
     from.setHours(0, 0, 0, 0);
     if (!_.isEmpty(req.query.to_date)) {
-        let to = new Date(req.query.to_date);
-        to.setHours(23, 59, 59, 999);
-        option.psconesd = {
-            [Op.and]: [
-                { [Op.gte]: from },
-                { [Op.lte]: to }
-            ]
-        }
+      let to = new Date(req.query.to_date);
+      to.setHours(23, 59, 59, 999);
+      option.psconesd = {
+        [Op.and]: [{ [Op.gte]: from }, { [Op.lte]: to }],
+      };
     } else {
-        option.psconesd = {
-            [Op.gte]: from
-        }
+      option.psconesd = {
+        [Op.gte]: from,
+      };
     }
-} else if (!_.isEmpty(req.query.to_date) && _.isEmpty(req.query.from_date)) {
+  } else if (!_.isEmpty(req.query.to_date) && _.isEmpty(req.query.from_date)) {
     let to = new Date(req.query.to_date);
     to.setHours(23, 59, 59, 999);
     option.psconesd = {
-        [Op.lte]: to
-    }
-}
+      [Op.lte]: to,
+    };
+  }
 
-  if(req.user.psusrtyp==="AGT"){
-    let members = await member_common.getAllSuccessors(req.user.psmbruid,{})
-    let agents = await psconpsn.findAll({where:{pspsnuid:[req.user.psmbruid,...(members.map(mbr=>mbr.psmbruid))]},raw:true})
-    option.psconuid = agents.map(agent=>agent.psconuid)
+  if (req.user.psusrtyp === "AGT") {
+    let members = await member_common.getAllSuccessors(req.user.psmbruid, {});
+    let agents = await psconpsn.findAll({
+      where: {
+        pspsnuid: [req.user.psmbruid, ...members.map((mbr) => mbr.psmbruid)],
+      },
+      raw: true,
+    });
+    option.psconuid = agents.map((agent) => agent.psconuid);
   }
   const { count, rows } = await psconmas.findAndCountAll({
     limit: parseInt(limit),
@@ -114,30 +116,39 @@ exports.list = async (req, res) => {
       obj.pscontypdsc = type ? type.prgedesc : "";
     }
     if (!_.isEmpty(obj.pscifuid)) {
-      let customer = await pscifmas.findOne({where:{pscifuid:obj.pscifuid},raw:true})
-      obj.pscifnme = customer ?customer.pscifnme :""
+      let customer = await pscifmas.findOne({
+        where: { pscifuid: obj.pscifuid },
+        raw: true,
+      });
+      obj.pscifnme = customer ? customer.pscifnme : "";
     }
 
     if (!_.isEmpty(obj.psprdcde)) {
       const product = await psprdpar.findOne({
-        where: { psprdcde:obj.psprdcde },
+        where: { psprdcde: obj.psprdcde },
         raw: true,
       });
       obj.psprddsc = product ? product.psprddsc : "";
-
-      
     }
 
-    let person = await psconpsn.findOne({where:{psconuid:obj.psconuid,pspsntyp:"AGT"},raw:true})
-    let agent = await psmbrprf.findOne({where:{psmbruid:person.pspsnuid},raw:true})
-    if(agent){obj.psmbruid = agent.psmbruid;    obj.psmbrnme = agent.psmbrnme
+    let person = await psconpsn.findOne({
+      where: { psconuid: obj.psconuid, pspsntyp: "AGT" },
+      raw: true,
+    });
+    let agent = await psmbrprf.findOne({
+      where: { psmbruid: person.pspsnuid },
+      raw: true,
+    });
+    if (agent) {
+      obj.psmbruid = agent.psmbruid;
+      obj.psmbrnme = agent.psmbrnme;
     }
-    obj.psconamt = await common.formatDecimal(parseFloat(obj.psconamt))
-    obj.psconesd = await common.formatDate(obj.psconesd,"-")
-    obj.psconexd = await common.formatDate(obj.psconexd,"-")
-    obj.pscontmd = await common.formatDate(obj.pscontmd,"-")
-    obj.psconsbd = await common.formatDate(obj.psconsbd,"-")
-    obj.psconlsd = await common.formatDate(obj.psconlsd,"-")
+    obj.psconamt = await common.formatDecimal(parseFloat(obj.psconamt));
+    obj.psconesd = await common.formatDate(obj.psconesd, "-");
+    obj.psconexd = await common.formatDate(obj.psconexd, "-");
+    obj.pscontmd = await common.formatDate(obj.pscontmd, "-");
+    obj.psconsbd = await common.formatDate(obj.psconsbd, "-");
+    obj.psconlsd = await common.formatDate(obj.psconlsd, "-");
     newRows.push(obj);
   }
 
@@ -161,7 +172,6 @@ exports.findOne = async (req, res) => {
     .findOne({
       where: { psconuid: req.query.id },
       raw: true,
-     
     })
     .then(async (contract) => {
       if (contract) {
@@ -209,8 +219,11 @@ exports.findOne = async (req, res) => {
             contract.psciftyp = cifmas.psciftyp;
           }
         }
-        contract.editable = checkAuthorityMapping(contract.psconsts, req.user.psusrtyp)
-        contract.actions =  getActionsForStatus(contract.psconsts)
+        contract.editable = checkAuthorityMapping(
+          contract.psconsts,
+          req.user.psusrtyp
+        );
+        contract.actions = getActionsForStatus(contract.psconsts);
         return returnSuccess(200, contract, res);
       } else return returnError(req, 500, "NORECORDFOUND", res);
     })
@@ -272,8 +285,16 @@ exports.create = async (req, res) => {
       where: { psprdcde: req.body.psprdcde },
       raw: true,
     });
-    console.log(psprdparRecord, "rec");
-
+    if (req.body.psconamt < psprdparRecord.psprdmin) {
+      return returnError(
+        req,
+        400,
+        {
+          psconamt: `Contract amount must be greater than ${psprdparRecord.psprdmin}`,
+        },
+        res
+      );
+    }
     const yearsToAdd =
       psprdparRecord && psprdparRecord.psprdten
         ? parseInt(psprdparRecord.psprdten)
@@ -384,6 +405,9 @@ exports.update = async (req, res) => {
   const t = await connection.sequelize.transaction();
 
   try {
+
+    
+    
     const contract = await psconmas.findOne({
       where: { psconuid: req.body.psconuid },
       raw: true,
@@ -437,8 +461,16 @@ exports.update = async (req, res) => {
       where: { psprdcde: req.body.psprdcde },
       raw: true,
     });
-    console.log(psprdparRecord, "rec");
-
+    if (req.body.psconamt < psprdparRecord.psprdmin) {
+      return returnError(
+        req,
+        400,
+        {
+          psconamt: `Contract amount must be greater than ${psprdparRecord.psprdmin}`,
+        },
+        res
+      );
+    }
     const yearsToAdd =
       psprdparRecord && psprdparRecord.psprdten
         ? parseInt(psprdparRecord.psprdten)
@@ -615,5 +647,4 @@ function getActionsForStatus(status) {
 const checkAuthorityMapping = (status, authority) =>
   (status === "N" && authority === "AGT") ||
   (status === "P" && authority === "ADM") ||
-  (status === "R" && authority === "AGT") 
-  
+  (status === "R" && authority === "AGT");
