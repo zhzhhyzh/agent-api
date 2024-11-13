@@ -193,7 +193,10 @@ async function getMemberOptions(req) {
       where: { psmbruid: req.query.id },
       raw: true,
     });
-    const application = await psagtapl.findOne({where:{psaplref:member.psaplref},raw:true})
+    const application = await psagtapl.findOne({
+      where: { psaplref: member.psaplref },
+      raw: true,
+    });
     if (member && member.psaplref) {
       const applications = await psagtapl.findAll({
         where: { psaplrcb: application.psaplidn },
@@ -203,9 +206,7 @@ async function getMemberOptions(req) {
         where: { psaplref: applications.map((app) => app.psaplref) },
         raw: true,
       });
-      option.psagtuid = memberIds
-        .map((m) => m.psmbruid)
-        .concat(req.query.id);
+      option.psagtuid = memberIds.map((m) => m.psmbruid).concat(req.query.id);
     } else {
       option.psagtuid = [req.query.id];
     }
@@ -225,7 +226,7 @@ async function getSalesDataWithinRange(contractIds, fromDate, toDate) {
 
 // Main handler for sales
 exports.sales = async (req, res) => {
-  if(!req.query.id) return returnError(req,500,"RECORDIDISREQUIRED",res)
+  if (!req.query.id) return returnError(req, 500, "RECORDIDISREQUIRED", res);
   try {
     const { limit, offset } = getPagination(req);
     const option = await getMemberOptions(req);
@@ -235,11 +236,11 @@ exports.sales = async (req, res) => {
     }
 
     const { from_date: fromDate, to_date: toDate } = req.query;
-    if(!fromDate&&!toDate) {
-      let date = new Date()
-      date.setDate(1)
-      date.setHours(0,0,0,0)
-      fromDate = date
+    if (!fromDate && !toDate) {
+      let date = new Date();
+      date.setDate(1);
+      date.setHours(0, 0, 0, 0);
+      fromDate = date;
     }
     if (fromDate || toDate) {
       const dateCondition = getDateRangeCondition(fromDate, toDate);
@@ -248,8 +249,7 @@ exports.sales = async (req, res) => {
         raw: true,
       });
       option.psconuid = transactions.map((t) => t.psconuid);
-    }else{
-
+    } else {
     }
 
     const { count, rows } = await psconmas.findAndCountAll({
@@ -273,7 +273,7 @@ exports.sales = async (req, res) => {
     );
   } catch (error) {
     console.log(error);
-    return returnError(req,500,"UNEXPECTEDERROR",res)
+    return returnError(req, 500, "UNEXPECTEDERROR", res);
   }
 };
 
@@ -319,15 +319,35 @@ async function summarizeSalesData(req, rows) {
     extra: {
       file: "psconmas",
       key: ["psconuid"],
-      personal_sales_by_search: await common.formatDecimal(parseFloat(personal_sales_by_search ?? 0)),
-      group_sales_by_search: await common.formatDecimal(parseFloat(group_sales_by_search ?? 0)),
-      personal_3_month_sales:await common.formatDecimal(parseFloat(personal_3_month_sales ?? 0)),
-      personal_6_month_sales: await common.formatDecimal(parseFloat(personal_6_month_sales ?? 0)),
-      group_3_month_sales:await common.formatDecimal(parseFloat(group_3_month_sales ?? 0)),
-      group_6_month_sales:await common.formatDecimal(parseFloat(group_6_month_sales ?? 0)),
-      total_sales_by_search:await common.formatDecimal(parseFloat((personal_sales_by_search ?? 0) + (group_sales_by_search ?? 0))),
-      total_3_month_sales: await common.formatDecimal(parseFloat((personal_3_month_sales ?? 0) + (group_3_month_sales ?? 0))),
-      total_6_month_sales:await  common.formatDecimal(parseFloat((personal_6_month_sales ?? 0) + (group_6_month_sales ?? 0))),
+      personal_sales_by_search: await common.formatDecimal(
+        parseFloat(personal_sales_by_search ?? 0)
+      ),
+      group_sales_by_search: await common.formatDecimal(
+        parseFloat(group_sales_by_search ?? 0)
+      ),
+      personal_3_month_sales: await common.formatDecimal(
+        parseFloat(personal_3_month_sales ?? 0)
+      ),
+      personal_6_month_sales: await common.formatDecimal(
+        parseFloat(personal_6_month_sales ?? 0)
+      ),
+      group_3_month_sales: await common.formatDecimal(
+        parseFloat(group_3_month_sales ?? 0)
+      ),
+      group_6_month_sales: await common.formatDecimal(
+        parseFloat(group_6_month_sales ?? 0)
+      ),
+      total_sales_by_search: await common.formatDecimal(
+        parseFloat(
+          (personal_sales_by_search ?? 0) + (group_sales_by_search ?? 0)
+        )
+      ),
+      total_3_month_sales: await common.formatDecimal(
+        parseFloat((personal_3_month_sales ?? 0) + (group_3_month_sales ?? 0))
+      ),
+      total_6_month_sales: await common.formatDecimal(
+        parseFloat((personal_6_month_sales ?? 0) + (group_6_month_sales ?? 0))
+      ),
     },
   };
 }
@@ -446,7 +466,7 @@ exports.findOne = async (req, res) => {
             where: { psaplidn: application.psaplrcb },
             raw: true,
           });
-          if(recruited_by_application){
+          if (recruited_by_application) {
             let member = await psmbrprf.findOne({
               where: { psaplref: recruited_by_application.psaplref },
               raw: true,
@@ -461,7 +481,6 @@ exports.findOne = async (req, res) => {
                 recruited_by = `${member.psmbruid} (${member.psmbrnme}) ${dsg.psdsgdsc}`;
             }
           }
-      
 
           if (!_.isEmpty(mbr.psmbrtyp)) {
             let mbrtyp = await psdsgpar.findOne({
@@ -754,7 +773,6 @@ exports.update_profile = async (req, res) => {
 
   const t = await connection.sequelize.transaction();
 
-  
   let application = await update_application_information(
     req,
     t,
@@ -773,9 +791,6 @@ exports.update_profile = async (req, res) => {
       await t.rollback();
       return returnError(req, 400, application.errors, res);
     }
-
-
-   
   }
   const result = parsePhoneNumber(req.body.psaplphn);
 
@@ -784,16 +799,15 @@ exports.update_profile = async (req, res) => {
     psmbrphn: req.body.psaplphn,
     psmbreml: req.body.psapleml,
     psmbrpnm: req.body.psmbrpnm,
-    psmbrraw: result? result.rawPhoneNumber:req.body.psaplphn,
-    psmbrctc: result? result.countryCode:"",
-    psmbrdob: req.body.psapldob ,
-
+    psmbrraw: result ? result.rawPhoneNumber : req.body.psaplphn,
+    psmbrctc: result ? result.countryCode : "",
+    psmbrdob: req.body.psapldob,
   };
 
   try {
     await psmbrprf.update(update_payload, {
       where: { psmbruid: member.psmbruid },
-      transaction:t,
+      transaction: t,
     });
 
     let user = await psusrprf.findOne({
@@ -810,10 +824,8 @@ exports.update_profile = async (req, res) => {
         psusrnam: req.body.psaplnme,
         psusreml: req.body.psapleml,
       },
-      { where: { psusrunm: user.psusrunm }, transaction:t }
+      { where: { psusrunm: user.psusrunm }, transaction: t }
     );
-
-   
 
     // Write Maintenance Log -- Address
     common.writeMntLog(
@@ -877,8 +889,7 @@ exports.update_profile = async (req, res) => {
 exports.profile = async (req, res) => {
   if (req.user.psusrtyp !== "AGT") {
     return returnError(req, 500, "INVALIDAUTHORITY", res);
-  }
-  else {
+  } else {
     await psmbrprf
       .findOne({
         where: {
@@ -943,7 +954,7 @@ exports.profile = async (req, res) => {
             where: { psaplidn: application.psaplrcb },
             raw: true,
           });
-          if(recruited_by_application){
+          if (recruited_by_application) {
             let member = await psmbrprf.findOne({
               where: { psaplref: recruited_by_application.psaplref },
               raw: true,
@@ -958,7 +969,6 @@ exports.profile = async (req, res) => {
                 recruited_by = `${member.psmbruid} (${member.psmbrnme}) ${dsg.psdsgdsc}`;
             }
           }
-      
 
           if (!_.isEmpty(mbr.psmbrtyp)) {
             let mbrtyp = await psdsgpar.findOne({
@@ -983,6 +993,34 @@ exports.profile = async (req, res) => {
             else mbr.psmbrstsdsc = "";
           }
 
+          mbr.recruiter_agent_id = "";
+          mbr.recruiter_agent_name = "";
+          mbr.recruiter_agent_designation = "";
+          mbr.psusrunm = "";
+          if (mbr.psaplref) {
+            let application = await psagtapl.findOne({
+              where: { psaplref: mbr.psaplref },
+              raw: true,
+            });
+            if (application) {
+              mbr.psusrunm = application.psaplidn;
+
+              mbr.recruiter_agent_id = application.psaplrcb;
+              let recruiter_appl = await psagtapl.findOne({
+                where: { psaplidn: application.psaplrcb },
+                raw: true,
+              });
+              if (recruiter_appl) {
+                let recruiter = await psmbrprf.findOne({
+                  where: { psaplref: recruiter_appl.psaplref },
+                  raw: true,
+                });
+                mbr.recruiter_agent_name = recruiter.psmbrnme;
+                mbr.recruiter_agent_designation = recruiter.psmbrtyp;
+              }
+            }
+          }
+
           return returnSuccess(
             200,
             {
@@ -992,6 +1030,7 @@ exports.profile = async (req, res) => {
               ...application,
               ...psmbrbnkobj,
               ...psmbradrobj,
+              psmbruid: mbr.psmbruid,
             },
             res
           );
@@ -1530,7 +1569,6 @@ function formatDateTime(date) {
     return resolve(`${year}-${month}-${day} ${hours}:${minutes}:${seconds}`);
   });
 }
-
 
 function update_address(t, req, psaplref) {
   return new Promise(async (resolve, reject) => {

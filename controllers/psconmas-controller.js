@@ -17,6 +17,7 @@ const returnError = require("../common/error");
 const returnSuccess = require("../common/success");
 const returnSuccessMessage = require("../common/successMessage");
 const common = require("../common/common");
+const member_common = require("../common/member_common");
 
 // Input Validation
 const validatePsconmasInput = require("../validation/psconmas-validation");
@@ -65,6 +66,12 @@ exports.list = async (req, res) => {
         [Op.lte]: to
     }
 }
+
+  if(req.user.psusrtyp==="AGT"){
+    let members = await member_common.getAllSuccessors(req.user.psmbruid,{})
+    let agents = await psconpsn.findAll({where:{pspsnuid:members.map(mbr=>mbr.psmbruid)},raw:true})
+    option.psconuid = agents.map(agent=>agent.psconuid)
+  }
   const { count, rows } = await psconmas.findAndCountAll({
     limit: parseInt(limit),
     offset: from,
@@ -106,6 +113,10 @@ exports.list = async (req, res) => {
       );
       obj.pscontypdsc = type ? type.prgedesc : "";
     }
+    if (!_.isEmpty(obj.pscifuid)) {
+      let customer = await pscifmas.findOne({where:{pscifuid:obj.pscifuid},raw:true})
+      obj.pscifnme = customer ?customer.pscifnme :""
+    }
 
     if (!_.isEmpty(obj.psprdcde)) {
       const product = await psprdpar.findOne({
@@ -119,8 +130,9 @@ exports.list = async (req, res) => {
 
     let person = await psconpsn.findOne({where:{psconuid:obj.psconuid,pspsntyp:"AGT"},raw:true})
     let agent = await psmbrprf.findOne({where:{psmbruid:person.pspsnuid},raw:true})
-    obj.psmbruid = agent.psmbruid
-    obj.psmbrnme = agent.psmbrnme
+    if(agent){obj.psmbruid = agent.psmbruid;    obj.psmbrnme = agent.psmbrnme
+    }
+    obj.psconamt = await common.formatDecimal(parseFloat(obj.psconamt))
     obj.psconesd = await common.formatDate(obj.psconesd,"-")
     obj.psconexd = await common.formatDate(obj.psconexd,"-")
     obj.pscontmd = await common.formatDate(obj.pscontmd,"-")
@@ -149,20 +161,7 @@ exports.findOne = async (req, res) => {
     .findOne({
       where: { psconuid: req.query.id },
       raw: true,
-      attributes: [
-        "psconuid",
-        "psconsts",
-        "pscontyp",
-        "psconesd",
-        "psconexd",
-        "pscontmd",
-        "pscifuid",
-        "psconamt",
-        "psprdcde",
-        "psconsbd",
-        "psconlcd",
-        "updatedAt",
-      ],
+     
     })
     .then(async (contract) => {
       if (contract) {

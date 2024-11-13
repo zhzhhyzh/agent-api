@@ -312,7 +312,10 @@ exports.create = async (req, res) => {
   const { errors, isValid } = validateApplicationInput(req.body, "A");
   if (!isValid) return returnError(req, 400, errors, res);
  
- 
+  if(req.body.psaplidn){
+    let is_exist = await psagtapl.findOne({where:{psaplsts:"APV",psaplidn:req.body.psaplidn,psaplref:{[Op.ne]:req.body.id}},raw:true});
+    if(is_exist) return returnError(req, 400, {psaplidn:"RECORDEXISTS"}, res);
+  }
   const t = await connection.sequelize.transaction();
 
 
@@ -446,7 +449,10 @@ exports.update = async (req, res) => {
   //Validation
   const { errors, isValid } = validateApplicationInput(req.body, "C");
   if (!isValid) return returnError(req, 400, errors, res);
-
+  if(req.body.psaplidn){
+    let is_exist = await psagtapl.findOne({where:{psaplsts:"APV",psaplidn:req.body.psaplidn,psaplref:{[Op.ne]:req.body.id}},raw:true});
+    if(is_exist) return returnError(req, 400, {psaplidn:"RECORDEXISTS"}, res);
+  }
   const t = await connection.sequelize.transaction();
 
   let application = await update_application_information(
@@ -647,7 +653,7 @@ exports.approval = async (req, res) => {
     
     }
     if(req.body.psaplidn){
-      let is_exist = await psagtapl.findOne({where:{psaplidn:req.body.psaplidn,psaplref:{[Op.ne]:req.body.id}},raw:true});
+      let is_exist = await psagtapl.findOne({where:{psaplsts:"APV",psaplidn:req.body.psaplidn,psaplref:{[Op.ne]:req.body.id}},raw:true});
       if(is_exist) return returnError(req, 400, {psaplidn:"RECORDEXISTS"}, res);
     }
     if (!checkAuthorityMapping(existingApplication.psaplsts, req.user.psusrtyp))
@@ -721,8 +727,25 @@ exports.approval = async (req, res) => {
     }
     // Send Email & Push Notification
     if (req.body.psaplsts === "APV") {
+      // Retrieve Application Prefix
+    let prefix = await common.retrieveSpecificGenCodes(req, "MBR", "PREFIX");
+    if (!prefix || _.isEmpty(prefix.prgedesc)) prefix = "";
+    else prefix = prefix.prgedesc;
+
+    let date = await common.formatDate(new Date(), "");
+
+    // Retrieve Application Start Sequence
+    let sqn = await common.retrieveSpecificGenCodes(req, "MBR", "SEQN");
+    if (!sqn || _.isEmpty(sqn.prgedesc)) sqn = "800";
+    else sqn = sqn.prgedesc;
+
+    // Generate Application ID
+    let next_sqn = await common.getNextRunning("MBR");
+    if (!next_sqn || _.isEmpty("" + next_sqn)) next_sqn = sqn;
+    else next_sqn = next_sqn;
+    const psmbruid = next_sqn;
       let newMember = {
-        psmbruid: updatedApp.psmbruid,
+        psmbruid,
         psmbrnme: updatedApp.psaplnme,
         psmbrphn: updatedApp.psaplphn,
         psmbreml: updatedApp.psapleml,
@@ -738,6 +761,7 @@ exports.approval = async (req, res) => {
         crtuser: req.user.psusrunm,
         mntuser: req.user.psusrunm,
       };
+
       let agent = await createAgentProfile(req,newMember);
       let newUser = {
         psusrunm: updatedApp.psaplidn,
@@ -751,6 +775,51 @@ exports.approval = async (req, res) => {
       };
 
       let user = await createUserProfile(req,newUser);
+     // Update Address Information
+     await psmbradr.update(
+      {
+        psmbruid,
+        mntuser: req.user.psusrunm, // Maintained User
+      },
+      { where: { psaplref:updatedApp.psaplref }}
+    );
+     await psmbrbnk.update(
+      {
+        psmbruid,
+        mntuser: req.user.psusrunm, // Maintained User
+      },
+      { where: { psaplref:updatedApp.psaplref }}
+    );
+      // Write Maintenance Log
+      common.writeMntLog(
+        "psmbradr",
+        { psmbruid: ""},
+        {psmbruid},
+        updatedApp.psaplref+"-REG",
+        "C",
+        req.user.psusrunm,
+        "Member Address Information" // Actually Useless
+      );
+      // Write Maintenance Log
+      common.writeMntLog(
+        "psmbradr",
+        { psmbruid: ""},
+        {psmbruid},
+        updatedApp.psaplref+"-HOME",
+        "C",
+        req.user.psusrunm,
+        "Member Address Information" // Actually Useless
+      );
+      // Write Maintenance Log
+      common.writeMntLog(
+        "psmbrbnk",
+        { psmbruid: ""},
+        {psmbruid},
+        updatedApp.psaplref,
+        "C",
+        req.user.psusrunm,
+        "Member Bank Information" // Actually Useless
+      );
       // Write Maintenance Log
       common.writeMntLog(
         "psmbrprf",
@@ -1690,29 +1759,13 @@ async function createHistory(
 
 const createAgentProfile = async (req, data) => {
   try {
-    // Retrieve Application Prefix
-    let prefix = await common.retrieveSpecificGenCodes(req, "MBR", "PREFIX");
-    if (!prefix || _.isEmpty(prefix.prgedesc)) prefix = "";
-    else prefix = prefix.prgedesc;
-
-    let date = await common.formatDate(new Date(), "");
-
-    // Retrieve Application Start Sequence
-    let sqn = await common.retrieveSpecificGenCodes(req, "MBR", "SEQN");
-    if (!sqn || _.isEmpty(sqn.prgedesc)) sqn = "800";
-    else sqn = sqn.prgedesc;
-
-    // Generate Application ID
-    let next_sqn = await common.getNextRunning("MBR");
-    if (!next_sqn || _.isEmpty("" + next_sqn)) next_sqn = sqn;
-    else next_sqn = next_sqn;
-    const psmbruid = next_sqn;
+    
     // Assuming 'psmbrprf' is the model name and it has already been imported
     // Define regex to capture country code and the rest of the phone number
     const result = parsePhoneNumber(data.psmbrphn);
 
     const newRecord = await psmbrprf.create({
-      psmbruid: psmbruid,
+      psmbruid: data.psmbruid,
       psmbrnme: data.psmbrnme,
       psmbrphn: data.psmbrphn,
       psmbreml: data.psmbreml,
