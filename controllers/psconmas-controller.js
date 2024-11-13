@@ -69,8 +69,8 @@ exports.list = async (req, res) => {
 
   if(req.user.psusrtyp==="AGT"){
     let members = await member_common.getAllSuccessors(req.user.psmbruid,{})
-    let agents = await psconpsn.findAll({where:{pspsnuid:members.map(mbr=>mbr.psmbruid)},raw:true})
-    option.psconuid = [req.query.psmbruid,...(agents.map(agent=>agent.psconuid))]
+    let agents = await psconpsn.findAll({where:{pspsnuid:[req.query.psmbruid,...(members.map(mbr=>mbr.psmbruid))]},raw:true})
+    option.psconuid = [agents.map(agent=>agent.psconuid)]
   }
   const { count, rows } = await psconmas.findAndCountAll({
     limit: parseInt(limit),
