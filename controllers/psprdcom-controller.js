@@ -15,6 +15,7 @@ const common = require('../common/common');
 
 // Input Validation
 const validatePsprdCom = require('../validation/psprdcom-validation');
+const { pscomdsg } = require("../constant/fieldNames");
 
 exports.list = async (req, res) => {
     try {
@@ -191,7 +192,7 @@ exports.create = async (req, res) => {
                 pscomdsg: req.body.pscomdsg,
             }, raw: true
         }).then(async data => {
-            if (data) return returnError(req, 500, "RECORDEXISTS", res);
+            if (data) return returnError(req, 400,[{psprdcde:  "RECORDEXISTS"}, {pscomstp:  "RECORDEXISTS"},{pscomdsg: "RECORDEXISTS"}], res);
 
             const new_prd = {
                 psprdcde: req.body.psprdcde,

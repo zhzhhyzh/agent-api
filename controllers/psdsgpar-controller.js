@@ -349,7 +349,7 @@ exports.create = async (req, res) => {
                 psdsgcde: req.body.psdsgcde
             }, raw: true
         }).then(async data => {
-            if (data) return returnError(req, 500, "RECORDEXISTS", res);
+            if (data) return returnError(req, 400, {psdsgcde: "RECORDEXISTS"}, res);
             let sequenceFind = await psdsgpar.findAll({
                 where: {
                     psdsgsqn: {
