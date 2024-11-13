@@ -227,7 +227,7 @@ exports.create = async (req, res) => {
                 psprdcde: req.body.psprdcde
             }, raw: true
         }).then(async data => {
-            if (data) return returnError(req, 500, "RECORDEXISTS", res);
+            if (data) return returnError(req, 400, {psprdcde:"RECORDEXISTS"}, res);
 
             const new_prd = {
                 psprdcde: req.body.psprdcde,

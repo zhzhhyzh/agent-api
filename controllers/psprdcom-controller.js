@@ -15,6 +15,7 @@ const common = require('../common/common');
 
 // Input Validation
 const validatePsprdCom = require('../validation/psprdcom-validation');
+const { pscomdsg } = require("../constant/fieldNames");
 
 exports.list = async (req, res) => {
     try {
@@ -191,7 +192,7 @@ exports.create = async (req, res) => {
                 pscomdsg: req.body.pscomdsg,
             }, raw: true
         }).then(async data => {
-            if (data) return returnError(req, 500, "RECORDEXISTS", res);
+            if (data) return returnError(req, 400,[{psprdcde:  "RECORDEXISTS"}, {pscomstp:  "RECORDEXISTS"},{pscomdsg: "RECORDEXISTS"}], res);
 
             const new_prd = {
                 psprdcde: req.body.psprdcde,
@@ -210,7 +211,7 @@ exports.create = async (req, res) => {
 
             psprdcom.create(new_prd).then(data => {
                 let created = data.get({ plain: true });
-                common.writeMntLog('psprdcom', null, null, `${created.psprdcde} - ${created.pscomdsg} - ${created.pscomstp}`, 'A', req.user.psusrunm, "Product Commission Parameter", `${created.psprdcde} - ${created.pscomdsg} - ${created.pscomstp}`);
+                common.writeMntLog('psprdcom', null, null, `${created.psprdcde}`, 'A', req.user.psusrunm, "Product Commission Parameter", `${created.psprdcde}`);
                 return returnSuccessMessage(req, 200, "RECORDCREATED", res);
             })
         })
@@ -296,7 +297,7 @@ exports.update = async (req, res) => {
                             id: found.id
                         }, returning: true, plain: true
                     }).then(async () => {
-                        common.writeMntLog('psprdcom', found, await psprdcom.findByPk(found.id, { raw: true }), `${found.psprdcde} - ${found.pscomdsg} - ${found.pscomstp}`, 'C', req.user.psusrunm, "Product Commission Parameter", `${found.psprdcde} - ${found.pscomdsg} - ${found.pscomstp}`);
+                        common.writeMntLog('psprdcom', found, await psprdcom.findByPk(found.id, { raw: true }), `${found.psprdcde}`, 'C', req.user.psusrunm, "Product Commission Parameter", `${found.psprdcde}`);
                         return returnSuccessMessage(req, 200, "RECORDUPDATED", res);
                     })
             } else return returnError(req, 500, "NORECORDFOUND", res);
@@ -322,7 +323,7 @@ exports.delete = (req, res) => {
                 psprdcom.destroy({
                     where: { id: found.id }
                 }).then(() => {
-                    common.writeMntLog('psprdcom', null, null, `${found.psprdcde} - ${found.pscomdsg} - ${found.pscomstp}`, 'D', req.user.psusrunm, 'Product Commission Parameter', `${found.psprdcde} - ${found.pscomdsg} - ${found.pscomstp}`);
+                    common.writeMntLog('psprdcom', null, null, `${found.psprdcde}`, 'D', req.user.psusrunm, 'Product Commission Parameter', `${found.psprdcde}`);
                     return returnSuccessMessage(req, 200, "RECORDDELETED", res);
                 }).catch(err => {
                     console.log(err);
