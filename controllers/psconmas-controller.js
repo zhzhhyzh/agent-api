@@ -100,7 +100,7 @@ exports.list = async (req, res) => {
     if (!_.isEmpty(obj.psconsts)) {
       let status = await common.retrieveSpecificGenCodes(
         req,
-        "CONSTS",
+        "CTXSTS",
         obj.psconsts
       );
       obj.psconstsdsc = status ? status.prgedesc : "";
