@@ -24,7 +24,7 @@ const psdsgpar = db.psdsgpar;
 const pscifmas = db.pscifmas;
 const psconmas = db.psconmas;
 const psconpsn = db.psconpsn;
-const pscontrx = db.pscontrx;
+const psmbrtrx = db.psmbrtrx;
 const psprdpar = db.psprdpar;
 
 // Common Function
@@ -215,11 +215,10 @@ async function getMemberOptions(req) {
 }
 
 // Function to get sales data within a date range
-async function getSalesDataWithinRange(contractIds, fromDate, toDate) {
-  return pscontrx.sum("psconamt", {
+async function getSalesDataWithinRange(fromDate, toDate) {
+  return psconmas.sum("psconamt", {
     where: {
-      psconuid: contractIds,
-      pscontrd: getDateRangeCondition(fromDate, toDate),
+      psconsbd: getDateRangeCondition(fromDate, toDate),
     },
   });
 }
@@ -236,19 +235,15 @@ exports.sales = async (req, res) => {
     }
 
     const { from_date: fromDate, to_date: toDate } = req.query;
-    if (!fromDate && !toDate) {
-      let date = new Date();
-      date.setDate(1);
-      date.setHours(0, 0, 0, 0);
-      fromDate = date;
-    }
+    // if (!fromDate && !toDate) {
+    //   let date = new Date();
+    //   date.setDate(1);
+    //   date.setHours(0, 0, 0, 0);
+    //   fromDate = date;
+    // }
     if (fromDate || toDate) {
       const dateCondition = getDateRangeCondition(fromDate, toDate);
-      const transactions = await pscontrx.findAll({
-        where: { pscontrd: dateCondition },
-        raw: true,
-      });
-      option.psconuid = transactions.map((t) => t.psconuid);
+      psconmas.psconsbd = dateCondition 
     } else {
     }
 
@@ -284,21 +279,21 @@ async function summarizeSalesData(req, rows) {
   let group_sales_by_search = 0;
 
   for (let row of rows) {
-    const transaction = await pscontrx.findOne({
-      where: { psconuid: row.psconuid },
-      raw: true,
-    });
+    // const transaction = await psmbrtrx.findOne({
+    //   where: { psconuid row:.psconuid },
+    //   raw: true,
+    // });
     const product = await psprdpar.findOne({
       where: { psprdcde: row.psprdcde },
       raw: true,
     });
 
     const newObj = {
-      trans_date: transaction?.pscontrd,
+      trans_date: row?.psconsbd,
       sales_type: row.pssaltyp,
       product_code: row.psprdcde,
       product_desc: product?.psprddsc || "",
-      trans_amount: transaction ? transaction.psconamt : 0.0,
+      trans_amount:row.psconamt ,
     };
 
     if (row.psagtuid === req.query.psmbruid) {
@@ -364,11 +359,11 @@ async function getPersonalSales(req) {
   sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 6);
 
   const personal_3_month_sales = await getSalesDataWithinRange(
-    personalContracts.map((c) => c.psconuid),
+    // personalContracts.map((c) => c.psconuid),
     threeMonthsAgo
   );
   const personal_6_month_sales = await getSalesDataWithinRange(
-    personalContracts.map((c) => c.psconuid),
+    // personalContracts.map((c) => c.psconuid),
     sixMonthsAgo
   );
 
