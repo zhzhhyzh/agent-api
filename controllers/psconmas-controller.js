@@ -636,15 +636,11 @@ function generateMaturityDate(startDate, yearsToAdd) {
 
 function getActionsForStatus(status) {
   const actionsMap = {
-    N: ["P"],
-    P: ["C", "R"],
-    R: ["W"],
+    P: ["R","C"],
   };
 
   return actionsMap[status] || [];
 }
 
 const checkAuthorityMapping = (status, authority) =>
-  (status === "N" && authority === "AGT") ||
-  (status === "P" && authority === "ADM") ||
-  (status === "R" && authority === "AGT");
+  (status === "P" && authority === "ADM")
