@@ -2,7 +2,7 @@
 const db = require("../models");
 const { Op, fn, col, literal } = require("sequelize");
 const Sequelize = require("../common/db").sequelize;
-
+const common = require('../common/common')
 // Table Models
 const {
   psagtapl,
@@ -166,8 +166,9 @@ async function getMemberApplications(req) {
         );
         obj.psaplstsdsc = status ? status.prgedesc : obj.psaplsts;
       }
+      newRes.push(result)
     }
-    return result;
+    return newRes;
   } catch (error) {
     console.error("Error finding applications by status", error);
     throw error;
