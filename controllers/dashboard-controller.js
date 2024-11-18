@@ -282,7 +282,7 @@ async function getMonthlySalesForPast12MonthsWithDescription(req, groupInd) {
         "psprdcde",
         [fn("SUM", col("psconamt")), "totalSales"],
       ],
-      group: ["month", "psprdcde"],
+      group: ["month", "psprdcde",fn("DATE_FORMAT", col("psconsbd"), "%m"), "ASC"],
       order: [
         [fn("DATE_FORMAT", col("psconsbd"), "%m"), "ASC"], // Sort by month number
         [col("psprdcde"), "ASC"], // Sort by product code within the month
@@ -328,6 +328,7 @@ async function getTotalCommissionPaidByMonthInPast12Months(req, groupInd) {
       1
     ); // Start of 12 months ago
     const todayEnd = new Date(today.getFullYear(), today.getMonth() + 1, 1); // Start of the current month
+    let option = {}
     if (req.query.psusrtyp === "AGT") {
       if (groupInd) {
         let members = await memberCommon.getAllSuccessors(
