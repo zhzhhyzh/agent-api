@@ -354,6 +354,8 @@ async function getMonthlySalesForPast12MonthsWithDescription(req, groupInd) {
         months[monthIndex].psprddsc = row.psprddsc || "";
       }
     });
+
+    return monthsf
   } catch (error) {
     console.error("Error calculating monthly sales by product:", error);
     throw error;
