@@ -158,7 +158,7 @@ async function getMemberApplications(req) {
     let newRes = []
     for(var i = 0;i<result.length;i++){
       let obj = result[i]
-      if (!_.isEmpty(obj.psaplsts)) {
+      if ((obj.psaplsts)) {
         let status = await common.retrieveSpecificGenCodes(
           req,
           "APRV",
@@ -286,7 +286,7 @@ async function getMonthlySalesForPast12MonthsWithDescription(req, groupInd) {
     }
 
     // Query the sales data
-    const salesData = await psconmas.findAll({
+    let salesData = await psconmas.findAll({
       where: {
         psconsbd: { [Op.gte]: pastYearStart, [Op.lt]: todayEnd },
         ...option,
