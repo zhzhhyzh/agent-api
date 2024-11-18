@@ -330,25 +330,25 @@ async function getMonthlySalesForPast12MonthsWithDescription(req, groupInd) {
     }));
 
     // Create an array with all months initialized to 0
-    const months = Array(12)
+    const months = Array(productDescriptions.length)
       .fill(null)
       .map((_, index) => ({
         month: new Date(
           today.getFullYear(),
-          today.getMonth() - 11 + index,
+          today.getMonth() - 11 + index/productDescriptions.length,
           1
         ).toLocaleString("en-US", {
           month: "short",
         }),
-        psprdcde: "",
-        psprddsc: "",
+        psprdcde: productDescriptions[index%productDescriptions.length].psprdcde,
+        psprddsc: productDescriptions[index%productDescriptions.length].psprddsc,
         totalSales: 0,
       }));
 
       console.log(salesData)
     // Map query results into the array
     salesData.forEach((row) => {
-      const monthIndex = months.findIndex((m) => m.month === parseInt(row.month));
+      const monthIndex = months.findIndex((m) => m.month === parseInt(row.month)&&m.psprdcde === parseInt(row.psprdcde));
       if (monthIndex !== -1) {
         months[monthIndex].totalSales = row.totalSales || 0;
         months[monthIndex].psprdcde = row.psprdcde || "";
