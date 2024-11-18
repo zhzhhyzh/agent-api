@@ -306,11 +306,11 @@ async function getMonthlySalesForPast12MonthsWithDescription(req, groupInd) {
     });
 
     // Extract product codes
-    const productCodes = [...new Set(salesData.map((sale) => sale.psprdcde))];
+    // const productCodes = [...new Set(salesData.map((sale) => sale.psprdcde))];
 
     // Query the product descriptions separately
     const productDescriptions = await psprdpar.findAll({
-      where: { psprdcde: productCodes },
+      // where: { psprdcde: productCodes },
       attributes: ["psprdcde", "psprddsc"],
       raw: true,
     });
