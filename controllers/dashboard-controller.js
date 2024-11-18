@@ -148,12 +148,25 @@ async function getMemberApplications(req) {
     const result = await psagtapl.findAll({
       where: option,
       attributes: [
+        "psaplsts"
         [Sequelize.fn("COUNT", Sequelize.col("id")), "count"], // Count users in each role
       ],
       group: ["psaplsts"], // Specify the grouping column
       raw: true, // Return raw data instead of Sequelize model instances
     });
 
+    let newRes = []
+    for(var i = 0;i<result.length;i++){
+      let obj = result[i]
+      if (!_.isEmpty(obj.psaplsts)) {
+        let status = await common.retrieveSpecificGenCodes(
+          req,
+          "APRV",
+          obj.psaplsts
+        );
+        obj.psaplstsdsc = status ? status.prgedesc : obj.psaplsts;
+      }
+    }
     return result;
   } catch (error) {
     console.error("Error finding applications by status", error);
@@ -477,7 +490,7 @@ const formatMonth = (month) =>
         result[item.pspsnuid] = { pspsnuid: item.pspsnuid, totalPsconamt : 0 };
       }
       // Add the current psconamt to the total
-      result[item.pspsnuid].totalPsconamt += item.psconamt;
+      result[item.pspsnuid].totalPsconamt += parseFloat(item.psconamt);
       return result;
     }, {});
   }
