@@ -34,7 +34,7 @@ exports.main = async (req, res) => {
       getMemberTiers(req),
       getMonthlySalesForPast12MonthsWithDescription(req, false),
       getTotalCommissionPaidByMonthInPast12Months(req, false),
-      getTop10PersonsBySales(req,"monthToDate"),
+      getTop10PersonsBySales(req, "monthToDate"),
     ]);
 
     let limit = parseInt(req.query.limit || 10);
@@ -97,7 +97,10 @@ exports.getTop10PersonsBySales = async (req, res) => {
 };
 exports.getMonthlySalesForPast12MonthsWithDescription = async (req, res) => {
   try {
-    const totalSales = await getMonthlySalesForPast12MonthsWithDescription(req,req.query.groupInd);
+    const totalSales = await getMonthlySalesForPast12MonthsWithDescription(
+      req,
+      req.query.groupInd
+    );
 
     return returnSuccess(
       200,
@@ -113,7 +116,10 @@ exports.getMonthlySalesForPast12MonthsWithDescription = async (req, res) => {
 };
 exports.getTotalCommissionPaidByMonthInPast12Months = async (req, res) => {
   try {
-    const totalCommission = await getTotalCommissionPaidByMonthInPast12Months(req,req.query.groupInd);
+    const totalCommission = await getTotalCommissionPaidByMonthInPast12Months(
+      req,
+      req.query.groupInd
+    );
 
     return returnSuccess(
       200,
@@ -128,12 +134,14 @@ exports.getTotalCommissionPaidByMonthInPast12Months = async (req, res) => {
   }
 };
 
-
 async function getMemberApplications(req) {
   try {
     let option = {};
     if (req.query.psusrtyp === "AGT") {
-      const members = await memberCommon.getAllSuccessors(req.query.psmbruid, {});
+      const members = await memberCommon.getAllSuccessors(
+        req.query.psmbruid,
+        {}
+      );
       option.psmbruid = members.map((mbr) => mbr.psmbruid);
     }
 
@@ -153,28 +161,38 @@ async function getMemberApplications(req) {
   }
 }
 const getMemberTiers = async (req) => {
-
-
   const tiers = await psdsgpar.findAll({
     raw: true,
     order: [["psdsgsqn", "ASC"]],
   });
 
-  return Promise.all(tiers.map(async (tier) => {
-    const memberTiersResult = await listMemberTier(tier.psdsgcde,req);
-    return { psdsgcde: tier.psdsgcde, ...memberTiersResult, psdsgdsc: tier.psdsgdsc };
-  }));
+  return Promise.all(
+    tiers.map(async (tier) => {
+      const memberTiersResult = await listMemberTier(tier.psdsgcde, req);
+      return {
+        psdsgcde: tier.psdsgcde,
+        ...memberTiersResult,
+        psdsgdsc: tier.psdsgdsc,
+      };
+    })
+  );
 };
 
-const listMemberTier = async (tier,req) => {
-  let option = {}
-  if(req.user.psusrtyp==="AGT"){
-    let members = await memberCommon.getAllSuccessors(req.user.psmbruid,{},true)
-    option.psmbruid = members.map((mbr)=>mbr.psmbruid)
+const listMemberTier = async (tier, req) => {
+  let option = {};
+  if (req.user.psusrtyp === "AGT") {
+    let members = await memberCommon.getAllSuccessors(
+      req.user.psmbruid,
+      {},
+      true
+    );
+    option.psmbruid = members.map((mbr) => mbr.psmbruid);
   }
-  const activeMemberCount = await psmbrprf.count({ where: { ...option,psmbrtyp: tier, psmbrsts: "A" } });
-  return {activeMemberCount}
-}
+  const activeMemberCount = await psmbrprf.count({
+    where: { ...option, psmbrtyp: tier, psmbrsts: "A" },
+  });
+  return { activeMemberCount };
+};
 const buildOption = (req) => {
   let option = {};
   if (req.query.psanntyp) {
@@ -223,8 +241,7 @@ const enrichAnnouncements = async (rows, req) => {
     })
   );
 };
-
-async function getMonthlySalesForPast12MonthsWithDescription(req,groupInd) {
+async function getMonthlySalesForPast12MonthsWithDescription(req, groupInd) {
   try {
     const today = new Date();
     const pastYearStart = new Date(
@@ -254,23 +271,16 @@ async function getMonthlySalesForPast12MonthsWithDescription(req,groupInd) {
       }
     }
 
+    // Query the sales data
     const salesData = await psconmas.findAll({
       where: {
         psconsbd: { [Op.gte]: pastYearStart, [Op.lt]: todayEnd },
         ...option,
       },
       attributes: [
-        [fn("DATE_FORMAT", col("psconsbd"), "%b"), "month"], // Extract abbreviated month name
+        [fn("DATE_FORMAT", col("psconsbd"), "%b"), "month"], // Abbreviated month name
         "psprdcde",
         [fn("SUM", col("psconamt")), "totalSales"],
-      ],
-      include: [
-        {
-          model: psprdpar,
-          attributes: ["psprddsc"],
-          required: true,
-          where: { psprdcde: sequelize.col("psconmas.psprdcde") },
-        },
       ],
       group: ["month", "psprdcde"],
       order: [
@@ -280,11 +290,27 @@ async function getMonthlySalesForPast12MonthsWithDescription(req,groupInd) {
       raw: true,
     });
 
-    // Map sales data to an array of monthly sales
+    // Extract product codes
+    const productCodes = [...new Set(salesData.map((sale) => sale.psprdcde))];
+
+    // Query the product descriptions separately
+    const productDescriptions = await psprdpar.findAll({
+      where: { psprdcde: productCodes },
+      attributes: ["psprdcde", "psprddsc"],
+      raw: true,
+    });
+
+    // Create a mapping of product codes to descriptions
+    const descriptionMap = productDescriptions.reduce((map, product) => {
+      map[product.psprdcde] = product.psprddsc;
+      return map;
+    }, {});
+
+    // Combine sales data with descriptions
     return salesData.map((sale) => ({
       month: sale.month, // Abbreviated month name (e.g., "Jan", "Feb")
       psprdcde: sale.psprdcde,
-      psprddsc: sale["psprdpar.psprddsc"],
+      psprddsc: descriptionMap[sale.psprdcde] || null,
       totalSales: sale.totalSales,
     }));
   } catch (error) {
@@ -362,8 +388,7 @@ async function getTotalCommissionPaidByMonthInPast12Months(req, groupInd) {
   }
 }
 
-
-async function getTop10PersonsBySales(req,dateFilter) {
+async function getTop10PersonsBySales(req, dateFilter) {
   try {
     // Get the current date
     const now = new Date();
@@ -400,37 +425,28 @@ async function getTop10PersonsBySales(req,dateFilter) {
         {},
         true
       );
-      option.psmbruid = members.map((mbr) => mbr.psmbruid);
+      option.pspsnuid = members.map(mbr=>mbr.psmbruid);
     }
+      // Fetch data with date filtering
+      const contracts = await psconpsn.findAll({
+        where: option,
+        raw: true,
+      });
 
-    // Fetch data with date filtering
-    const result = await psconpsn.findAll({
-      where: option,
-      attributes: [
-        "pspsnuid",
-        [fn("SUM", col("psconmas.psconamt")), "totalSales"],
-      ],
-      include: [
-        {
-          model: psconmas,
-          attributes: [],
-          where: {
-            pspsntyp: "AGT",
-            psconamt: { [Op.ne]: null },
-            pscondate: { [Op.between]: [startDate, endDate] }, // Date range filter
-          },
-        },
-      ],
-      group: ["pspsnuid"],
-      order: [[fn("SUM", col("psconmas.psconamt")), "DESC"]],
-      limit: 10,
-      raw: true,
-    });
+      let arr = []
+  
+      for(var i =0;i<contracts.length;i++){
+        let obj = contracts[i]
+        let contract = await psconmas.findOne({where:{psconuid:obj.psconuid},raw:true})
+        obj.psconamt = contract?contract?.psconamt:0.0;
+        arr.push(obj)
+      }
 
+      let newArr = combinePsconamtToArray(arr)
+      let result = newArr.slice(0,5)
     return result;
   } catch (error) {
     console.error("Error finding top 10 persons by sales:", error);
-    throw error;
   }
 }
 
@@ -452,3 +468,25 @@ const formatMonth = (month) =>
     "Nov",
     "Dec",
   ][month] || "";
+
+  function combinePsconamt(data) {
+    return data.reduce((result, item) => {
+      // Check if the pspsnuid already exists in the result
+      if (!result[item.pspsnuid]) {
+        result[item.pspsnuid] = { pspsnuid: item.pspsnuid, totalPsconamt : 0 };
+      }
+      // Add the current psconamt to the total
+      result[item.pspsnuid].totalPsconamt += item.psconamt;
+      return result;
+    }, {});
+  }
+  
+  // Convert the result to an array
+  function combinePsconamtToArray(data) {
+    const combined = combinePsconamt(data);
+    return sortByPsconamt(Object.values(combined));
+  }
+  
+  function sortByPsconamt(data) {
+    return data.sort((a, b) => b.psconamt - a.psconamt); // Sort in descending order
+  }
