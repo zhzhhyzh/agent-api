@@ -345,7 +345,6 @@ async function getTotalCommissionPaidByMonthInPast12Months(groupInd) {
   }
 }
 
-const { Op, fn, col } = require("sequelize");
 
 async function getTop10PersonsBySales(dateFilter) {
   try {
