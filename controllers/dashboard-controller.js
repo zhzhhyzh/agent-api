@@ -355,7 +355,7 @@ async function getMonthlySalesForPast12MonthsWithDescription(req, groupInd) {
       }
     });
 
-    return monthsf
+    return months
   } catch (error) {
     console.error("Error calculating monthly sales by product:", error);
     throw error;
