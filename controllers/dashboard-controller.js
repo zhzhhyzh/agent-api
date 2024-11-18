@@ -30,11 +30,11 @@ exports.main = async (req, res) => {
       totalCommission,
       top10Agents,
     ] = await Promise.all([
-      getMemberApplications(),
-      getMemberTiers(),
-      getMonthlySalesForPast12MonthsWithDescription(false),
-      getTotalCommissionPaidByMonthInPast12Months(false),
-      getTop10PersonsBySales("monthToDate"),
+      getMemberApplications(req),
+      getMemberTiers(req),
+      getMonthlySalesForPast12MonthsWithDescription(req, false),
+      getTotalCommissionPaidByMonthInPast12Months(req, false),
+      getTop10PersonsBySales(req,"monthToDate"),
     ]);
 
     let limit = parseInt(req.query.limit || 10);
@@ -81,7 +81,7 @@ exports.main = async (req, res) => {
 };
 exports.getTop10PersonsBySales = async (req, res) => {
   try {
-    const top10Agents = await getTop10PersonsBySales(req.query.option);
+    const top10Agents = await getTop10PersonsBySales(req, req.query.option);
 
     return returnSuccess(
       200,
@@ -97,7 +97,7 @@ exports.getTop10PersonsBySales = async (req, res) => {
 };
 exports.getMonthlySalesForPast12MonthsWithDescription = async (req, res) => {
   try {
-    const totalSales = await getMonthlySalesForPast12MonthsWithDescription(req.query.groupInd);
+    const totalSales = await getMonthlySalesForPast12MonthsWithDescription(req,req.query.groupInd);
 
     return returnSuccess(
       200,
@@ -113,7 +113,7 @@ exports.getMonthlySalesForPast12MonthsWithDescription = async (req, res) => {
 };
 exports.getTotalCommissionPaidByMonthInPast12Months = async (req, res) => {
   try {
-    const totalCommission = await getTotalCommissionPaidByMonthInPast12Months(req.query.groupInd);
+    const totalCommission = await getTotalCommissionPaidByMonthInPast12Months(req,req.query.groupInd);
 
     return returnSuccess(
       200,
@@ -128,11 +128,12 @@ exports.getTotalCommissionPaidByMonthInPast12Months = async (req, res) => {
   }
 };
 
-async function getMemberApplications() {
+
+async function getMemberApplications(req) {
   try {
     let option = {};
     if (req.query.psusrtyp === "AGT") {
-      const members = memberCommon.getAllSuccessors(req.query.psmbruid, {});
+      const members = await memberCommon.getAllSuccessors(req.query.psmbruid, {});
       option.psmbruid = members.map((mbr) => mbr.psmbruid);
     }
 
@@ -151,13 +152,29 @@ async function getMemberApplications() {
     throw error;
   }
 }
-const getMemberTiers = async (tier) => {
-  const activeMemberCount = await psmbrprf.count({
-    where: { psmbrtyp: tier, psmbrsts: "A" },
+const getMemberTiers = async (req) => {
+
+
+  const tiers = await psdsgpar.findAll({
+    raw: true,
+    order: [["psdsgsqn", "ASC"]],
   });
-  return { activeMemberCount };
+
+  return Promise.all(tiers.map(async (tier) => {
+    const memberTiersResult = await listMemberTier(tier.psdsgcde,req);
+    return { psdsgcde: tier.psdsgcde, ...memberTiersResult, psdsgdsc: tier.psdsgdsc };
+  }));
 };
 
+const listMemberTier = async (tier,req) => {
+  let option = {}
+  if(req.user.psusrtyp==="AGT"){
+    let members = await memberCommon.getAllSuccessors(req.user.psmbruid,{},true)
+    option.psmbruid = members.map((mbr)=>mbr.psmbruid)
+  }
+  const activeMemberCount = await psmbrprf.count({ where: { ...option,psmbrtyp: tier, psmbrsts: "A" } });
+  return {activeMemberCount}
+}
 const buildOption = (req) => {
   let option = {};
   if (req.query.psanntyp) {
@@ -207,7 +224,7 @@ const enrichAnnouncements = async (rows, req) => {
   );
 };
 
-async function getMonthlySalesForPast12MonthsWithDescription(groupInd) {
+async function getMonthlySalesForPast12MonthsWithDescription(req,groupInd) {
   try {
     const today = new Date();
     const pastYearStart = new Date(
@@ -276,7 +293,7 @@ async function getMonthlySalesForPast12MonthsWithDescription(groupInd) {
   }
 }
 
-async function getTotalCommissionPaidByMonthInPast12Months(groupInd) {
+async function getTotalCommissionPaidByMonthInPast12Months(req, groupInd) {
   try {
     const today = new Date();
     const pastYearStart = new Date(
@@ -346,7 +363,7 @@ async function getTotalCommissionPaidByMonthInPast12Months(groupInd) {
 }
 
 
-async function getTop10PersonsBySales(dateFilter) {
+async function getTop10PersonsBySales(req,dateFilter) {
   try {
     // Get the current date
     const now = new Date();
