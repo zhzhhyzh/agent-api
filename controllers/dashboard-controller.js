@@ -157,15 +157,15 @@ async function getMemberApplications(req) {
 
     let newRes = []
     for(var i = 0;i<result.length;i++){
-      let obj = result[i]
-      if (!_.isEmpty(obj.psaplsts)) {
-        let status = await common.retrieveSpecificGenCodes(
-          req,
-          "APRV",
-          obj.psaplsts
-        );
-        obj.psaplstsdsc = status ? status.prgedesc : obj.psaplsts;
-      }
+      // let obj = result[i]
+      // if (!_.isEmpty(obj.psaplsts)) {
+      //   let status = await common.retrieveSpecificGenCodes(
+      //     req,
+      //     "APRV",
+      //     obj.psaplsts
+      //   );
+      //   obj.psaplstsdsc = status ? status.prgedesc : obj.psaplsts;
+      // }
       newRes.push(obj)
     }
     return newRes;
