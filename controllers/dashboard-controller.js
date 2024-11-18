@@ -148,7 +148,7 @@ async function getMemberApplications(req) {
     const result = await psagtapl.findAll({
       where: option,
       attributes: [
-        "psaplsts"
+        // "psaplsts"
         [Sequelize.fn("COUNT", Sequelize.col("id")), "count"], // Count users in each role
       ],
       group: ["psaplsts"], // Specify the grouping column
@@ -157,15 +157,15 @@ async function getMemberApplications(req) {
 
     let newRes = []
     for(var i = 0;i<result.length;i++){
-      // let obj = result[i]
-      // if (!_.isEmpty(obj.psaplsts)) {
-      //   let status = await common.retrieveSpecificGenCodes(
-      //     req,
-      //     "APRV",
-      //     obj.psaplsts
-      //   );
-      //   obj.psaplstsdsc = status ? status.prgedesc : obj.psaplsts;
-      // }
+      let obj = result[i]
+      if (!_.isEmpty(obj.psaplsts)) {
+        let status = await common.retrieveSpecificGenCodes(
+          req,
+          "APRV",
+          obj.psaplsts
+        );
+        obj.psaplstsdsc = status ? status.prgedesc : obj.psaplsts;
+      }
       newRes.push(obj)
     }
     return newRes;
