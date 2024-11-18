@@ -65,10 +65,10 @@ exports.list = async (req, res) => {
   }
 
   if (req.user.psusrtyp === "AGT") {
-    let members = await member_common.getAllSuccessors(req.user.psmbruid, {});
+    let members = await member_common.getAllSuccessors(req.user.psmbruid, {}, true);
     let agents = await psconpsn.findAll({
       where: {
-        pspsnuid: [req.user.psmbruid, ...members.map((mbr) => mbr.psmbruid)],
+        pspsnuid: members.map((mbr) => mbr.psmbruid),
       },
       raw: true,
     });

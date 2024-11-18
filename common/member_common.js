@@ -279,7 +279,7 @@ function generate_member_id(plan, category) {
   });
 }
 
-async function getAllSuccessors(memberId, option) {
+async function getAllSuccessors(memberId, option, includeSelf) {
   // Fetch all members and applications in a single query for each.
   let members = await psmbrprf.findAll({ raw: true });
   let applications = await psagtapl.findAll({ raw: true });
@@ -328,8 +328,13 @@ async function getAllSuccessors(memberId, option) {
     if (!currentItem || visited.has(currentItem.id)) continue;
     
     visited.add(currentItem.id);
-    if (currentItem.id !== currentAplObj?.psaplidn) result.push(currentItem);
+    if(includeSelf){
+      result.push(currentItem);
+    }else{
+      if (currentItem.id !== currentAplObj?.psaplidn) 
+        result.push(currentItem);
 
+    }
     // Push all items with `prev` equal to current item's id.
     items.forEach(item => {
       if (item.prev === currentItem.id && !visited.has(item.id)) {

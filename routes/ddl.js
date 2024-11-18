@@ -84,7 +84,7 @@ router.get("/psmbrprf", authenticateRoute, async (req, res) => {
 
   if(req.user.psusrtyp==="AGT"){
 
-    let members = [await psmbrprf.findOne({where:{psmbruid:req.user.psmbruid},raw:true}),...(await member_common.getAllSuccessors(req.user.psmbruid))]
+    let members = await member_common.getAllSuccessors(req.user.psmbruid,{},true)
     for(var i =0;i<members.length;i++){
           let mbr = members[i]
           mbr.recruiter_agent_id = ""

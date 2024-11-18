@@ -10,7 +10,7 @@ const fs = require("fs");
 const { v4: uuidv4 } = require("uuid");
 
 const generalConfig = require("../constant/generalConfig");
-const sequelize = require("sequelize");
+elize = require("sequelize");
 
 // Model
 

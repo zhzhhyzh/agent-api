@@ -1,23 +1,40 @@
 // Import Dependencies
 const db = require("../models");
 const { Op, fn, col, literal } = require("sequelize");
+const Sequelize = require("../common/db").sequelize;
 
 // Table Models
-const { psconmas, psdsgpar, psprdpar, psconcom, psconpsn, psmbrprf } = db;
+const {
+  psagtapl,
+  psconmas,
+  psdsgpar,
+  psprdpar,
+  psconcom,
+  psconpsn,
+  psmbrprf,
+  pssysann,
+} = db;
 
 // Common Functions
 const returnError = require("../common/error");
 const returnSuccess = require("../common/success");
 const returnSuccessMessage = require("../common/successMessage");
 const db_query = require("../common/db").sequelize;
-
+const memberCommon = require("../common/member_common");
 exports.main = async (req, res) => {
   try {
-    const [memberTiers, totalSales, totalCommission, top10Agents] = await Promise.all([
+    const [
+      applications,
+      memberTiers,
+      totalSales,
+      totalCommission,
+      top10Agents,
+    ] = await Promise.all([
+      getMemberApplications(),
       getMemberTiers(),
-      getTotalSalesByProductInCurrentYearWithDescription(),
-      getTotalCommissionPaidByMonthInCurrentYear(),
-      getTop10PersonsBySales(),
+      getMonthlySalesForPast12MonthsWithDescription(false),
+      getTotalCommissionPaidByMonthInPast12Months(false),
+      getTop10PersonsBySales("monthToDate"),
     ]);
 
     let limit = parseInt(req.query.limit || 10);
@@ -30,39 +47,114 @@ exports.main = async (req, res) => {
       limit,
       offset,
       where: option,
-      attributes: [['psanncde', 'id'], 'psannttl', 'psannmsg', 'psanntyp', 'psannsts', 'psannnot', 'psanndat', 'psannimg'],
-      order: [['psanncde', 'desc']],
+      attributes: [
+        ["psanncde", "id"],
+        "psannttl",
+        "psannmsg",
+        "psanntyp",
+        "psannsts",
+        "psannnot",
+        "psanndat",
+        "psannimg",
+      ],
+      order: [["psanncde", "desc"]],
     });
 
     const newRows = await enrichAnnouncements(rows, req);
 
-    return returnSuccess(200, {
-      memberTiers,
-      totalSales,
-      totalCommission,
-      top10Agents,
-      announcement: newRows,
-    }, res);
+    return returnSuccess(
+      200,
+      {
+        applications,
+        memberTiers,
+        totalSales,
+        totalCommission,
+        top10Agents,
+        announcement: newRows,
+      },
+      res
+    );
+  } catch (err) {
+    console.error(err);
+    return returnError(req, 500, "UNEXPECTEDERROR", res);
+  }
+};
+exports.getTop10PersonsBySales = async (req, res) => {
+  try {
+    const top10Agents = await getTop10PersonsBySales(req.query.option);
+
+    return returnSuccess(
+      200,
+      {
+        top10Agents,
+      },
+      res
+    );
+  } catch (err) {
+    console.error(err);
+    return returnError(req, 500, "UNEXPECTEDERROR", res);
+  }
+};
+exports.getMonthlySalesForPast12MonthsWithDescription = async (req, res) => {
+  try {
+    const totalSales = await getMonthlySalesForPast12MonthsWithDescription(req.query.groupInd);
+
+    return returnSuccess(
+      200,
+      {
+        totalSales,
+      },
+      res
+    );
+  } catch (err) {
+    console.error(err);
+    return returnError(req, 500, "UNEXPECTEDERROR", res);
+  }
+};
+exports.getTotalCommissionPaidByMonthInPast12Months = async (req, res) => {
+  try {
+    const totalCommission = await getTotalCommissionPaidByMonthInPast12Months(req.query.groupInd);
+
+    return returnSuccess(
+      200,
+      {
+        totalCommission,
+      },
+      res
+    );
   } catch (err) {
     console.error(err);
     return returnError(req, 500, "UNEXPECTEDERROR", res);
   }
 };
 
-const getMemberTiers = async () => {
-  const tiers = await psdsgpar.findAll({
-    raw: true,
-    order: [["psdsgsqn", "ASC"]],
+async function getMemberApplications() {
+  try {
+    let option = {};
+    if (req.query.psusrtyp === "AGT") {
+      const members = memberCommon.getAllSuccessors(req.query.psmbruid, {});
+      option.psmbruid = members.map((mbr) => mbr.psmbruid);
+    }
+
+    const result = await psagtapl.findAll({
+      where: option,
+      attributes: [
+        [Sequelize.fn("COUNT", Sequelize.col("id")), "count"], // Count users in each role
+      ],
+      group: ["psaplsts"], // Specify the grouping column
+      raw: true, // Return raw data instead of Sequelize model instances
+    });
+
+    return result;
+  } catch (error) {
+    console.error("Error finding applications by status", error);
+    throw error;
+  }
+}
+const getMemberTiers = async (tier) => {
+  const activeMemberCount = await psmbrprf.count({
+    where: { psmbrtyp: tier, psmbrsts: "A" },
   });
-
-  return Promise.all(tiers.map(async (tier) => {
-    const memberTiersResult = await listMemberTier(tier.psdsgcde);
-    return { psdsgcde: tier.psdsgcde, ...memberTiersResult, psdsgdsc: tier.psdsgdsc };
-  }));
-};
-
-const listMemberTier = async (tier) => {
-  const activeMemberCount = await psmbrprf.count({ where: { psmbrtyp: tier, psmbrsts: "A" } });
   return { activeMemberCount };
 };
 
@@ -76,75 +168,147 @@ const buildOption = (req) => {
       ],
     };
   }
-  if (req.user.psusrtyp === 'MBR') {
-    option.psannsts = { [Op.ne]: 'N' };
+  if (req.user.psusrtyp === "MBR") {
+    option.psannsts = { [Op.ne]: "N" };
   }
   return option;
 };
 
 const enrichAnnouncements = async (rows, req) => {
-  return Promise.all(rows.map(async (obj) => {
-    if (obj.psanntyp) {
-      const description = await common.retrieveSpecificGenCodes(req, 'ANNTYP', obj.psanntyp);
-      obj.psanntypdsc = description.prgedesc || '';
-    }
-    if (obj.psannsts) {
-      const description = await common.retrieveSpecificGenCodes(req, 'YESORNO', obj.psannsts);
-      obj.psannstsdsc = description.prgedesc || '';
-    }
-    if (obj.psannnot) {
-      const description = await common.retrieveSpecificGenCodes(req, 'YESORNO', obj.psannnot);
-      obj.psannnotdsc = description.prgedesc || '';
-    }
-    obj.psanndat = await common.formatDateTime(obj.psanndat, "24");
-    return obj;
-  }));
+  return Promise.all(
+    rows.map(async (obj) => {
+      if (obj.psanntyp) {
+        const description = await common.retrieveSpecificGenCodes(
+          req,
+          "ANNTYP",
+          obj.psanntyp
+        );
+        obj.psanntypdsc = description.prgedesc || "";
+      }
+      if (obj.psannsts) {
+        const description = await common.retrieveSpecificGenCodes(
+          req,
+          "YESORNO",
+          obj.psannsts
+        );
+        obj.psannstsdsc = description.prgedesc || "";
+      }
+      if (obj.psannnot) {
+        const description = await common.retrieveSpecificGenCodes(
+          req,
+          "YESORNO",
+          obj.psannnot
+        );
+        obj.psannnotdsc = description.prgedesc || "";
+      }
+      obj.psanndat = await common.formatDateTime(obj.psanndat, "24");
+      return obj;
+    })
+  );
 };
 
-async function getTotalSalesByProductInCurrentYearWithDescription() {
+async function getMonthlySalesForPast12MonthsWithDescription(groupInd) {
   try {
-    const currentYearStart = new Date(new Date().getFullYear(), 0, 1);
-    const currentYearEnd = new Date(new Date().getFullYear() + 1, 0, 1);
+    const today = new Date();
+    const pastYearStart = new Date(
+      today.getFullYear(),
+      today.getMonth() - 12 + 1,
+      1
+    ); // Start of 12 months ago
+    const todayEnd = new Date(today.getFullYear(), today.getMonth() + 1, 1); // Start of the current month
+
+    let option = {};
+    if (req.query.psusrtyp === "AGT") {
+      if (groupInd) {
+        let members = await memberCommon.getAllSuccessors(
+          req.query.psmbruid,
+          {},
+          true
+        );
+        let persons = await psconpsn.findAll({
+          where: { psmbruid: members.map((mbr) => mbr.psmbruid), raw: true },
+        });
+        option.psconuid = persons.map((person) => person.psconuid);
+      } else {
+        let persons = await psconpsn.findAll({
+          where: { psmbruid: req.query.psmbruid },
+        });
+        option.psconuid = persons.map((person) => person.psconuid);
+      }
+    }
 
     const salesData = await psconmas.findAll({
       where: {
-        psconsbd: { [Op.gte]: currentYearStart, [Op.lt]: currentYearEnd },
+        psconsbd: { [Op.gte]: pastYearStart, [Op.lt]: todayEnd },
+        ...option,
       },
       attributes: [
+        [fn("DATE_FORMAT", col("psconsbd"), "%b"), "month"], // Extract abbreviated month name
         "psprdcde",
         [fn("SUM", col("psconamt")), "totalSales"],
       ],
-      include: [{
-        model: psprdpar,
-        attributes: ["psprddsc"],
-        required: true,
-        where: { psprdcde: sequelize.col("psconmas.psprdcde") },
-      }],
-      group: ["psprdcde"],
-      order: [[col("psprdcde"), "ASC"]],
+      include: [
+        {
+          model: psprdpar,
+          attributes: ["psprddsc"],
+          required: true,
+          where: { psprdcde: sequelize.col("psconmas.psprdcde") },
+        },
+      ],
+      group: ["month", "psprdcde"],
+      order: [
+        [fn("DATE_FORMAT", col("psconsbd"), "%m"), "ASC"], // Sort by month number
+        [col("psprdcde"), "ASC"], // Sort by product code within the month
+      ],
       raw: true,
     });
 
-    return salesData.map(sale => ({
+    // Map sales data to an array of monthly sales
+    return salesData.map((sale) => ({
+      month: sale.month, // Abbreviated month name (e.g., "Jan", "Feb")
       psprdcde: sale.psprdcde,
       psprddsc: sale["psprdpar.psprddsc"],
       totalSales: sale.totalSales,
     }));
   } catch (error) {
-    console.error("Error calculating total sales by product:", error);
+    console.error("Error calculating monthly sales by product:", error);
     throw error;
   }
 }
 
-async function getTotalCommissionPaidByMonthInCurrentYear() {
+async function getTotalCommissionPaidByMonthInPast12Months(groupInd) {
   try {
-    const currentYearStart = new Date(new Date().getFullYear(), 0, 1);
-    const currentYearEnd = new Date(new Date().getFullYear() + 1, 0, 1);
-
+    const today = new Date();
+    const pastYearStart = new Date(
+      today.getFullYear(),
+      today.getMonth() - 12 + 1,
+      1
+    ); // Start of 12 months ago
+    const todayEnd = new Date(today.getFullYear(), today.getMonth() + 1, 1); // Start of the current month
+    if (req.query.psusrtyp === "AGT") {
+      if (groupInd) {
+        let members = await memberCommon.getAllSuccessors(
+          req.query.psmbruid,
+          {},
+          true
+        );
+        option.psmbruid = await psconpsn.findAll({
+          where: { psmbruid: members.map((mbr) => mbr.psmbruid), raw: true },
+        });
+      } else {
+        option.psmbruid = await psconpsn.findAll({
+          where: { psmbruid: req.query.psmbruid },
+          raw: true,
+        });
+      }
+    }
     const result = await psconcom.findAll({
-      where: { pscomlpy: { [Op.gte]: currentYearStart, [Op.lt]: currentYearEnd } },
+      where: {
+        pscomlpy: { [Op.gte]: pastYearStart, [Op.lt]: todayEnd },
+        ...option,
+      },
       attributes: [
-        [fn("MONTH", col("pscomlpy")), "month"],
+        [fn("DATE_FORMAT", col("pscomlpy"), "%b"), "month"], // Abbreviated month name
         [fn("SUM", col("pscomamt")), "totalCommission"],
       ],
       group: [literal("MONTH(pscomlpy)")],
@@ -152,30 +316,97 @@ async function getTotalCommissionPaidByMonthInCurrentYear() {
       raw: true,
     });
 
-    return result.reduce((acc, row) => {
-      acc[row.month] = row.totalCommission || 0;
-      return acc;
-    }, {});
+    // Create an array with all months initialized to 0
+    const months = Array(12)
+      .fill(null)
+      .map((_, index) => ({
+        month: new Date(
+          today.getFullYear(),
+          today.getMonth() - 11 + index,
+          1
+        ).toLocaleString("en-US", {
+          month: "short",
+        }),
+        totalCommission: 0,
+      }));
+
+    // Map query results into the array
+    result.forEach((row) => {
+      const monthIndex = months.findIndex((m) => m.month === row.month);
+      if (monthIndex !== -1) {
+        months[monthIndex].totalCommission = row.totalCommission || 0;
+      }
+    });
+
+    return months;
   } catch (error) {
     console.error("Error calculating total commission paid by month:", error);
     throw error;
   }
 }
 
-async function getTop10PersonsBySales() {
+const { Op, fn, col } = require("sequelize");
+
+async function getTop10PersonsBySales(dateFilter) {
   try {
+    // Get the current date
+    const now = new Date();
+    let startDate, endDate;
+
+    // Determine the date range based on the filter
+    switch (dateFilter) {
+      case "monthToDate":
+        startDate = new Date(now.getFullYear(), now.getMonth(), 1);
+        endDate = now;
+        break;
+      case "lastMonth":
+        startDate = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+        endDate = new Date(now.getFullYear(), now.getMonth(), 0);
+        break;
+      case "last3Months":
+        startDate = new Date(now.getFullYear(), now.getMonth() - 3, 1);
+        endDate = now;
+        break;
+      case "last6Months":
+        startDate = new Date(now.getFullYear(), now.getMonth() - 6, 1);
+        endDate = now;
+        break;
+      default:
+        throw new Error(
+          "Invalid date filter. Use 'monthToDate', 'lastMonth', 'last3Months', or 'last6Months'."
+        );
+    }
+
+    let option = {};
+    if (req.user.psusrtyp === "AGT") {
+      let members = await memberCommon.getAllSuccessors(
+        req.query.psmbruid,
+        {},
+        true
+      );
+      option.psmbruid = members.map((mbr) => mbr.psmbruid);
+    }
+
+    // Fetch data with date filtering
     const result = await psconpsn.findAll({
+      where: option,
       attributes: [
-        'pspsnuid',
-        [fn('SUM', col('psconmas.psconamt')), 'totalSales'],
+        "pspsnuid",
+        [fn("SUM", col("psconmas.psconamt")), "totalSales"],
       ],
-      include: [{
-        model: psconmas,
-        attributes: [],
-        where: { pspsntyp: 'AGT', psconamt: { [Op.ne]: null } },
-      }],
-      group: ['pspsnuid'],
-      order: [[fn('SUM', col('psconmas.psconamt')), 'DESC']],
+      include: [
+        {
+          model: psconmas,
+          attributes: [],
+          where: {
+            pspsntyp: "AGT",
+            psconamt: { [Op.ne]: null },
+            pscondate: { [Op.between]: [startDate, endDate] }, // Date range filter
+          },
+        },
+      ],
+      group: ["pspsnuid"],
+      order: [[fn("SUM", col("psconmas.psconamt")), "DESC"]],
       limit: 10,
       raw: true,
     });
@@ -188,5 +419,20 @@ async function getTop10PersonsBySales() {
 }
 
 // Internal Functions for formatting
-const formatDay = (day) => ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][day] || "";
-const formatMonth = (month) => ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][month] || "";
+const formatDay = (day) =>
+  ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][day] || "";
+const formatMonth = (month) =>
+  [
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "May",
+    "Jun",
+    "Jul",
+    "Aug",
+    "Sep",
+    "Oct",
+    "Nov",
+    "Dec",
+  ][month] || "";
