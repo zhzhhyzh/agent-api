@@ -294,6 +294,7 @@ async function getMonthlySalesForPast12MonthsWithDescription(req, groupInd) {
         [fn("DATE_FORMAT", col("psconsbd"), "%b"), "month"], // Abbreviated month name
         "psprdcde",
         [fn("SUM", col("psconamt")), "totalSales"],
+       [ fn("DATE_FORMAT", col("psconsbd"), "%m"), "ASC", 'monthNumber']
       ],
       group: ["month", "psprdcde",fn("DATE_FORMAT", col("psconsbd"), "%m"),  "month"],
       order: [
@@ -320,12 +321,38 @@ async function getMonthlySalesForPast12MonthsWithDescription(req, groupInd) {
     }, {});
 
     // Combine sales data with descriptions
-    return salesData.map((sale) => ({
-      month: sale.month, // Abbreviated month name (e.g., "Jan", "Feb")
+    salesData = salesData.map((sale) => ({
+      month: sale.monthNumber, // Abbreviated month name (e.g., "Jan", "Feb")
       psprdcde: sale.psprdcde,
       psprddsc: descriptionMap[sale.psprdcde] || null,
       totalSales: sale.totalSales,
     }));
+
+    // Create an array with all months initialized to 0
+    const months = Array(12)
+      .fill(null)
+      .map((_, index) => ({
+        month: new Date(
+          today.getFullYear(),
+          today.getMonth() - 11 + index,
+          1
+        ).toLocaleString("en-US", {
+          month: "short",
+        }),
+        psprdcde: "",
+        psprddsc: "",
+        totalSales: 0,
+      }));
+
+    // Map query results into the array
+    salesData.forEach((row) => {
+      const monthIndex = months.findIndex((m) => m.month === row.month);
+      if (monthIndex !== -1) {
+        months[monthIndex].totalSales = row.totalSales || 0;
+        months[monthIndex].psprdcde = row.psprdcde || "";
+        months[monthIndex].psprddsc = row.psprddsc || "";
+      }
+    });
   } catch (error) {
     console.error("Error calculating monthly sales by product:", error);
     throw error;
