@@ -330,7 +330,7 @@ async function getMonthlySalesForPast12MonthsWithDescription(req, groupInd) {
     }));
 
     // Create an array with all months initialized to 0
-    const months = Array(productDescriptions.length)
+    const months = Array(productDescriptions.length*12)
       .fill(null)
       .map((_, index) => ({
         month: new Date(
