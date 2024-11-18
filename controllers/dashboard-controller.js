@@ -282,7 +282,7 @@ async function getMonthlySalesForPast12MonthsWithDescription(req, groupInd) {
         "psprdcde",
         [fn("SUM", col("psconamt")), "totalSales"],
       ],
-      group: ["month", "psprdcde",fn("DATE_FORMAT", col("psconsbd"), "%m"), "ASC", "month"],
+      group: ["month", "psprdcde",fn("DATE_FORMAT", col("psconsbd"), "%m"),  "month"],
       order: [
         [fn("DATE_FORMAT", col("psconsbd"), "%m"), "ASC"], // Sort by month number
         [col("psprdcde"), "ASC"], // Sort by product code within the month
