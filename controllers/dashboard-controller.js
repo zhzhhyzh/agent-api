@@ -145,15 +145,15 @@ async function getMemberApplications(req) {
       option.psmbruid = members.map((mbr) => mbr.psmbruid);
     }
 
-    const result = await psagtapl.findAll({
-      where: option,
-      attributes: [
-        // "psaplsts"
-        [Sequelize.fn("COUNT", Sequelize.col("id")), "count"], // Count users in each role
-      ],
-      group: ["psaplsts"], // Specify the grouping column
-      raw: true, // Return raw data instead of Sequelize model instances
-    });
+      const result = await psagtapl.findAll({
+        where: option,
+        attributes: [
+          "psaplsts",
+          [Sequelize.fn("COUNT", Sequelize.col("id")), "count"], // Count users in each role
+        ],
+        group: ["psaplsts"], // Specify the grouping column
+        raw: true, // Return raw data instead of Sequelize model instances
+      });
 
     let newRes = []
     for(var i = 0;i<result.length;i++){
@@ -295,7 +295,7 @@ async function getMonthlySalesForPast12MonthsWithDescription(req, groupInd) {
         [fn("DATE_FORMAT", col("psconsbd"), "%b"), "month"], // Abbreviated month name
         "psprdcde",
         [fn("SUM", col("psconamt")), "totalSales"],
-       [ fn("DATE_FORMAT", col("psconsbd"), "%m"), "ASC", 'monthNumber']
+       [ fn("DATE_FORMAT", col("psconsbd"), "%m"), 'monthNumber']
       ],
       group: ["month", "psprdcde",fn("DATE_FORMAT", col("psconsbd"), "%m"),  "month"],
       order: [
