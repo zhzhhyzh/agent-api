@@ -166,7 +166,7 @@ async function getMemberApplications(req) {
         );
         obj.psaplstsdsc = status ? status.prgedesc : obj.psaplsts;
       }
-      newRes.push(result)
+      newRes.push(obj)
     }
     return newRes;
   } catch (error) {
