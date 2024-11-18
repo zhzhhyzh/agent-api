@@ -348,7 +348,7 @@ async function getMonthlySalesForPast12MonthsWithDescription(req, groupInd) {
       console.log(salesData)
     // Map query results into the array
     salesData.forEach((row) => {
-      const monthIndex = months.findIndex((m) => m.month === row.month);
+      const monthIndex = months.findIndex((m) => m.month === parseInt(row.month));
       if (monthIndex !== -1) {
         months[monthIndex].totalSales = row.totalSales || 0;
         months[monthIndex].psprdcde = row.psprdcde || "";
