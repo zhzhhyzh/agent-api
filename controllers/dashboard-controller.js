@@ -282,7 +282,7 @@ async function getMonthlySalesForPast12MonthsWithDescription(req, groupInd) {
         "psprdcde",
         [fn("SUM", col("psconamt")), "totalSales"],
       ],
-      group: ["month", "psprdcde",fn("DATE_FORMAT", col("psconsbd"), "%m"), "ASC",fn("DATE_FORMAT", col("psconsbd"), "%b"), "month"],
+      group: ["month", "psprdcde",fn("DATE_FORMAT", col("psconsbd"), "%m"), "ASC", "month"],
       order: [
         [fn("DATE_FORMAT", col("psconsbd"), "%m"), "ASC"], // Sort by month number
         [col("psprdcde"), "ASC"], // Sort by product code within the month
@@ -355,7 +355,7 @@ async function getTotalCommissionPaidByMonthInPast12Months(req, groupInd) {
         [fn("DATE_FORMAT", col("pscomlpy"), "%b"), "month"], // Abbreviated month name
         [fn("SUM", col("pscomamt")), "totalCommission"],
       ],
-      group: [literal("MONTH(pscomlpy)")],
+      group: [literal("MONTH(pscomlpy)"),'month'],
       order: [[literal("MONTH(pscomlpy)"), "ASC"]],
       raw: true,
     });
