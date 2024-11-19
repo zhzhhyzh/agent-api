@@ -189,35 +189,19 @@ function getDateRangeCondition(fromDate, toDate) {
 async function getMemberOptions(req) {
   const option = {};
   if (req.user.psusrtyp === "AGT") {
-    const member = await psmbrprf.findOne({
-      where: { psmbruid: req.query.id },
-      raw: true,
-    });
-    const application = await psagtapl.findOne({
-      where: { psaplref: member.psaplref },
-      raw: true,
-    });
-    if (member && member.psaplref) {
-      const applications = await psagtapl.findAll({
-        where: { psaplrcb: application.psaplidn },
-        raw: true,
-      });
-      const memberIds = await psmbrprf.findAll({
-        where: { psaplref: applications.map((app) => app.psaplref) },
-        raw: true,
-      });
-      option.psagtuid = memberIds.map((m) => m.psmbruid).concat(req.query.id);
-    } else {
-      option.psagtuid = [req.query.id];
-    }
+   let members = await member_common.getAllSuccessors(req.query.id,{},true)
+   let contracts = await psconpsn.findAll({where:{pspsntyp:"AGT",pspsnuid:members.map((mbr)=>mbr.psmbruid)},raw:true})
+  
+  option.psconuid = contracts.map((c)=>c.psconuid)
   }
   return option;
 }
 
 // Function to get sales data within a date range
-async function getSalesDataWithinRange(fromDate, toDate) {
+async function getSalesDataWithinRange(fromDate, toDate, psconuid) {
   return psconmas.sum("psconamt", {
     where: {
+      psconuid,
       psconsbd: getDateRangeCondition(fromDate, toDate),
     },
   });
@@ -296,7 +280,8 @@ async function summarizeSalesData(req, rows) {
       trans_amount:row.psconamt ,
     };
 
-    if (row.psagtuid === req.query.psmbruid) {
+    let agent = await psconpsn.findOne({where:{psconuid:row.psconuid,pspsntyp:"AGT"},raw:true})
+    if (agent.pspsnuid === req.query.psmbruid) {
       personal_sales_by_search += transaction?.psconamt || 0;
     } else {
       group_sales_by_search += transaction?.psconamt || 0;
@@ -349,8 +334,11 @@ async function summarizeSalesData(req, rows) {
 
 // Get personal sales for the last 3 and 6 months
 async function getPersonalSales(req) {
+  let contractIds = await psconpsn.findAll({
+    where:{pspsnuid:req.query.id}, raw:true
+  })
   const personalContracts = await psconmas.findAll({
-    where: { psagtuid: req.query.id },
+    where: { psconuid: contractIds.map(contract=>contract.psconuid) },
     raw: true,
   });
   const threeMonthsAgo = new Date();
@@ -359,12 +347,14 @@ async function getPersonalSales(req) {
   sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 6);
 
   const personal_3_month_sales = await getSalesDataWithinRange(
+  personalContracts.map((con)=>con.psconuid),
     // personalContracts.map((c) => c.psconuid),
-    threeMonthsAgo
+    threeMonthsAgo, new Date()
   );
   const personal_6_month_sales = await getSalesDataWithinRange(
+    personalContracts.map((con)=>con.psconuid),
     // personalContracts.map((c) => c.psconuid),
-    sixMonthsAgo
+    sixMonthsAgo, new Date()
   );
 
   return { personal_3_month_sales, personal_6_month_sales };
@@ -383,12 +373,12 @@ async function getGroupSales(req) {
   sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 6);
 
   const group_3_month_sales = await getSalesDataWithinRange(
+    threeMonthsAgo, new Date(),
     groupContracts.map((c) => c.psconuid),
-    threeMonthsAgo
   );
   const group_6_month_sales = await getSalesDataWithinRange(
+    sixMonthsAgo, new Date(),
     groupContracts.map((c) => c.psconuid),
-    sixMonthsAgo
   );
 
   return { group_3_month_sales, group_6_month_sales };
