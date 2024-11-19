@@ -273,7 +273,7 @@ async function summarizeSalesData(req, rows) {
     });
 
     const newObj = {
-      trans_date: await common.formatDate(row?.psconsbdk,"-"),
+      trans_date: await common.formatDate(row?.psconsbd,"-"),
       sales_type: row.pssaltyp,
       product_code: row.psprdcde,
       product_desc: product?.psprddsc || "",
