@@ -282,9 +282,9 @@ async function summarizeSalesData(req, rows) {
 
     let agent = await psconpsn.findOne({where:{psconuid:row.psconuid,pspsntyp:"AGT"},raw:true})
     if (agent.pspsnuid === req.query.psmbruid) {
-      personal_sales_by_search += transaction?.psconamt || 0;
+      personal_sales_by_search += row?.psconamt || 0;
     } else {
-      group_sales_by_search += transaction?.psconamt || 0;
+      group_sales_by_search += row?.psconamt || 0;
     }
 
     newRows.push(newObj);
