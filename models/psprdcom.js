@@ -33,11 +33,26 @@ module.exports = (sequelize, Sequelize) => {
             defaultValue: 0
             //Third Year Commision %
         },
-        pscomocr: {
+        pscomofy: {
+            type: Sequelize.DECIMAL(10, 5),
+            allowNull: false
+            //First Year Commision %
+        },
+        pscomosy: {
             type: Sequelize.DECIMAL(10, 5),
             defaultValue: 0
-            //Overriding Commision %
+            //Second Year Commision %
         },
+        pscomoty: {
+            type: Sequelize.DECIMAL(10, 5),
+            defaultValue: 0
+            //Third Year Commision %
+        },
+        // pscomocr: {
+        //     type: Sequelize.DECIMAL(10, 5),
+        //     defaultValue: 0
+        //     //Overriding Commision %
+        // },
         pscomefd: {
             type: Sequelize.DATE,
             defaultValue: new Date(),

@@ -518,7 +518,9 @@ const pscomstp = "Sales Type";
 const pscomfyr = "First Year Commission";
 const pscomsyr = "Second Year Commission";
 const pscomtyr = "Third Year Commission";
-const pscomorc = "Overriding Commission";
+const pscomofy = "Overriding First Year Commission";
+const pscomosy = "Overriding Second Year Commission";
+const pscomoty = "Overriding Third Year Commission";
 const pscomefd = "Effective Date";
 const pscomsts = "Commission Status";
 const pscomstd = "Status Date";
@@ -1101,7 +1103,9 @@ module.exports = {
   pscomfyr: pscomfyr,
   pscomsyr: pscomsyr,
   pscomtyr: pscomtyr,
-  pscomorc: pscomorc,
+  pscomofy,
+  pscomosy,
+  pscomoty,
   pscomefd: pscomefd,
   pscomsts: pscomsts,
   pscomstd: pscomstd,
