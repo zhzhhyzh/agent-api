@@ -91,6 +91,18 @@ exports.list = async (req, res) => {
                 obj.pscomtyr = await format_number(obj.pscomtyr, false);
             }
 
+            if (!_.isEmpty('' + obj.pscomofy)) {
+                obj.pscomofy = await format_number(obj.pscomofy, false);
+            }
+
+            if (!_.isEmpty('' + obj.pscomosy)) {
+                obj.pscomosy = await format_number(obj.pscomosy, false);
+            }
+
+            if (!_.isEmpty('' + obj.pscomoty)) {
+                obj.pscomoty = await format_number(obj.pscomoty, false);
+            }
+
 
             newRows.push(obj);
         }
