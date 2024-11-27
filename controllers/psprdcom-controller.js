@@ -46,7 +46,7 @@ exports.list = async (req, res) => {
             where: option,
             order: [['pscomdsg', 'ASC'], ['pscomstp', 'ASC']],
             raw: true,
-            attributes: ['id', 'psprdcde', 'pscomdsg', 'pscomstp', 'pscomfyr', 'pscomsyr', 'pscomtyr', 'pscomocr', 'pscomefd', 'pscomsts', 'pscomstd']
+            attributes: ['id', 'psprdcde', 'pscomdsg', 'pscomstp', 'pscomfyr', 'pscomsyr', 'pscomtyr', 'pscomofy','pscomosy','pscomoty', 'pscomefd', 'pscomsts', 'pscomstd']
         });
 
         let newRows = [];
@@ -89,6 +89,18 @@ exports.list = async (req, res) => {
 
             if (!_.isEmpty('' + obj.pscomtyr)) {
                 obj.pscomtyr = await format_number(obj.pscomtyr, false);
+            }
+
+            if (!_.isEmpty('' + obj.pscomofy)) {
+                obj.pscomofy = await format_number(obj.pscomofy, false);
+            }
+
+            if (!_.isEmpty('' + obj.pscomosy)) {
+                obj.pscomosy = await format_number(obj.pscomosy, false);
+            }
+
+            if (!_.isEmpty('' + obj.pscomoty)) {
+                obj.pscomoty = await format_number(obj.pscomoty, false);
             }
 
 
@@ -201,7 +213,9 @@ exports.create = async (req, res) => {
                 pscomfyr: req.body.pscomfyr,
                 pscomsyr: req.body.pscomsyr,
                 pscomtyr: req.body.pscomtyr,
-                pscomocr: req.body.pscomocr,
+                pscomofy: req.body.pscomofy,
+                pscomosy: req.body.pscomosy,
+                pscomoty: req.body.pscomoty,
                 pscomefd: req.body.pscomefd || new Date(),
                 pscomsts: req.body.pscomsts || "Y",
                 pscomstd: new Date(),
@@ -284,7 +298,9 @@ exports.update = async (req, res) => {
                     pscomfyr: req.body.pscomfyr,
                     pscomsyr: req.body.pscomsyr,
                     pscomtyr: req.body.pscomtyr,
-                    pscomocr: req.body.pscomocr,
+                    pscomofy: req.body.pscomofy,
+                    pscomosy: req.body.pscomosy,
+                    pscomoty: req.body.pscomoty,
                     pscomefd: req.body.pscomefd,
                     pscomsts: req.body.pscomsts,
                     pscomstd: new Date(),

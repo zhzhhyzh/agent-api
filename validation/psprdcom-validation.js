@@ -10,7 +10,10 @@ module.exports = function validatePsprdcom(data, type) {
     data.pscomfyr = !isEmpty(data.pscomfyr) ? data.pscomfyr : 0;
     data.pscomsyr = !isEmpty(data.pscomsyr) ? data.pscomsyr : 0;
     data.pscomtyp = !isEmpty(data.pscomtyp) ? data.pscomtyp : 0;
-    data.pscomocr = !isEmpty(data.pscomocr) ? data.pscomocr : 0;
+
+    data.pscomofy = !isEmpty(data.pscomofy) ? data.pscomofy : 0;
+    data.pscomosy = !isEmpty(data.pscomosy) ? data.pscomosy : 0;
+    data.pscomoty = !isEmpty(data.pscomoty) ? data.pscomoty : 0;
     data.pscomefd = !isEmpty(data.pscomefd) ? data.pscomefd : new Date();
     data.pscomsts = !isEmpty(data.pscomsts) ? data.pscomsts : "Y";
     // data.pscomstd = !isEmpty(data.pscomstd) ? data.pscomstd : new Date();
@@ -43,8 +46,15 @@ module.exports = function validatePsprdcom(data, type) {
     if (!Validator.isEmpty("" + data.pscomtyr) && isNaN(parseInt(data.pscomtyr)))
         errors.pscomtyr = "INVALIDDATAVALUE";
 
-    if (!Validator.isEmpty("" + data.pscomocr) && isNaN(parseInt(data.pscomocr)))
-        errors.pscomocr = "INVALIDDATAVALUE";
+    if (!Validator.isEmpty("" + data.pscomofy) && isNaN(parseInt(data.pscomofy)))
+        errors.pscomofy = "INVALIDDATAVALUE";
+
+    if (!Validator.isEmpty("" + data.pscomosy) && isNaN(parseInt(data.pscomosy)))
+        errors.pscomosy = "INVALIDDATAVALUE";
+
+    if (!Validator.isEmpty("" + data.pscomoty) && isNaN(parseInt(data.pscomoty)))
+        errors.pscomoty = "INVALIDDATAVALUE";
+
 
     if (Validator.isEmpty(data.pscomsts)) {
         errors.pscomsts = "FIELDISREQUIRED";
