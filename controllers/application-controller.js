@@ -1776,6 +1776,7 @@ const createAgentProfile = async (req, data) => {
       psmbrstd: data.psmbrstd || new Date(),
       psmbrdob: data.psmbrdob || "",
       psmbrtyp: data.psmbrtyp,
+      psaplref: data.psaplref,
       psmbrtad: data.psmbrtad || new Date(),
       crtuser: data.crtuser || "",
       mntuser: data.mntuser || "",
