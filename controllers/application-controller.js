@@ -1496,7 +1496,7 @@ function update_application_information(req, t, applicationId) {
       if (
         !checkAuthorityMapping(existingApplication.psaplsts, req.user.psusrtyp)
       )
-        return returnError(req, 500, "INVALIDAUTHORITY", res);
+        return reject("INVALIDAUTHORITY");
 
       // Update Application Information
       await psagtapl.update(
