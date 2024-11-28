@@ -1496,7 +1496,7 @@ function update_application_information(req, t, applicationId) {
       if (
         !checkAuthorityMapping(existingApplication.psaplsts, req.user.psusrtyp)
       )
-        return returnError(req, 500, "INVALIDAUTHORITY", res);
+        return reject("INVALIDAUTHORITY");
 
       // Update Application Information
       await psagtapl.update(
@@ -1776,6 +1776,7 @@ const createAgentProfile = async (req, data) => {
       psmbrstd: data.psmbrstd || new Date(),
       psmbrdob: data.psmbrdob || "",
       psmbrtyp: data.psmbrtyp,
+      psaplref: data.psaplref,
       psmbrtad: data.psmbrtad || new Date(),
       crtuser: data.crtuser || "",
       mntuser: data.mntuser || "",
