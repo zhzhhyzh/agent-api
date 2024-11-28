@@ -624,10 +624,22 @@ const pswdycde = "Working Day Code";
 const pswdydsc = "Description";
 const pswdylds = "Local Description";
 const pswdyind = "Work Day Indicator";
+//psrolpar
+const psrolcde = "Role Code";
+const psroldsc = "Role Code Description";
+const psrollds = "Role Code Local Description";
+const psrolibi = "Interbranch Data Inquiry";
+const psrolibm = "Interbranch Data Maintenance";
 module.exports = {
   //psholpar
   psholcde, psholdsc, pshollds, psholtyp, psholdat,
   psholdat, psholday, psholsts, psholstd,
+  //psrolpar
+  psrolcde,
+  psroldsc,
+  psrollds,
+  psrolibi,
+  psrolibm,
   //pswdypar
   pswdycde, pswdydsc, pswdylds, pswdyind,
   //common
@@ -662,6 +674,7 @@ module.exports = {
   prtfaact: prtfaact,
   prfstlgn: prfstlgn,
   pscomdsg: pscomdsg,
+  
   //prfuncde
   prfuncde: prfuncde,
   prfunnme: prfunnme,
