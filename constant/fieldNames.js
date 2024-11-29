@@ -513,6 +513,9 @@ const psprdotl = "Office Phone Number";
 const psprdoex = "Office Phone Extension";
 const psprdoem = "Office Email";
 const psprdows = "Website";
+const psprdsdd = "Submission Due Date";
+const psprddtp = "Closing Day Type";
+const psprddac = "Day Closing";
 //psprdcom
 const pscomstp = "Sales Type";
 const pscomfyr = "First Year Commission";
@@ -548,6 +551,24 @@ const psdsgupn = "No. of Promotion";
 const psdsgupr = "Promotion Designation";
 const psdsgupd = "Duration";
 const psdsgupt = "Duration Terms";
+const psdsgstd = "Status Date";
+const psdsgmgs = "Maintenance Group Sales";
+const psdsgmps = "Maintenance Personal Sales"
+const psdsgmmt = "Maintenance Sales Type";
+const psdsgmnt = "Maintenance Sales Type";
+const psdsgmsd = "Maintenance Duration";
+const psdsgmst = "Maintenance Duration Terms";
+const psdsgmnr = "Maintenance New recruits";
+const psdsgmss = "Maintenance Number of Sales";
+const psdsgmdr = "Maintenance Duration";
+const psdsgmdt = "Maintenance Duration Terms";
+const psdsgmpn = "Maintenance No. of Promotion";
+const psdsgmpr = "Maintenance Promotion Desgination";
+const psdsgmpd = "Maintenance Duration";
+const psdsgmpt = "Maintenance Duration Terms";
+
+
+
 const psaplref = "Application Reference";
 const psaplnme = "Applicant Name";
 const psaplidn = "Applicant ID Number";
@@ -560,6 +581,7 @@ const psdocdsc = "Document Description";
 const psdoctyp = "Document Type";
 const psdocsqn = "Document Sequence";
 const psdocsts = "Document Status";
+
 // const psmbruid = "Agent ID";
 const pscifuid = "Customer ID";
 const psadrtyp = "Address Type";
@@ -587,6 +609,7 @@ const psaplcop = "Current Occupation";
 const psaplicn = "Income Tax Number";
 const psapleml = "Applicant Email Address";
 const psaplphn = "Applicant Phone Number";
+
 //psholpar
 const psholcde = "Holiday ID";
 const psholdsc = "Holiday Description";
@@ -601,10 +624,22 @@ const pswdycde = "Working Day Code";
 const pswdydsc = "Description";
 const pswdylds = "Local Description";
 const pswdyind = "Work Day Indicator";
+//psrolpar
+const psrolcde = "Role Code";
+const psroldsc = "Role Code Description";
+const psrollds = "Role Code Local Description";
+const psrolibi = "Interbranch Data Inquiry";
+const psrolibm = "Interbranch Data Maintenance";
 module.exports = {
   //psholpar
   psholcde, psholdsc, pshollds, psholtyp, psholdat,
   psholdat, psholday, psholsts, psholstd,
+  //psrolpar
+  psrolcde,
+  psroldsc,
+  psrollds,
+  psrolibi,
+  psrolibm,
   //pswdypar
   pswdycde, pswdydsc, pswdylds, pswdyind,
   //common
@@ -639,6 +674,7 @@ module.exports = {
   prtfaact: prtfaact,
   prfstlgn: prfstlgn,
   pscomdsg: pscomdsg,
+  
   //prfuncde
   prfuncde: prfuncde,
   prfunnme: prfunnme,
@@ -1098,6 +1134,9 @@ module.exports = {
   psprdoex: psprdoex,
   psprdoem: psprdoem,
   psprdows: psprdows,
+  psprdsdd,
+  psprddtp,
+  psprddac,
   //psprdcom
   pscomstp: pscomstp,
   pscomfyr: pscomfyr,
@@ -1109,7 +1148,12 @@ module.exports = {
   pscomefd: pscomefd,
   pscomsts: pscomsts,
   pscomstd: pscomstd,
+
   //psdsgpar
+  psdsgstd, psdsgmgs, psdsgmps, psdsgmmt,
+  psdsgmnt, psdsgmsd, psdsgmnr, psdsgmst, psdsgmss, psdsgmdr, psdsgmdt,
+  psdsgmpn,
+  psdsgmpr, psdsgmpd, psdsgmpt,
   psdsgcde: psdsgcde,
   psdsgsqn: psdsgsqn,
   psdsgdsc: psdsgdsc,

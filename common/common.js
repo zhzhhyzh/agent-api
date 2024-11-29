@@ -28,6 +28,7 @@ const psotppar = db.psotppar;
 const routelog = db.routelog;
 const prpwdpol = db.prpwdpol;
 const pslogpar = db.pslogpar;
+const psrolpar = db.psrolpar;
 const psnotmda = db.psnotmda;
 const psnotimg = db.psnotimg;
 const psdocmas = db.psdocmas;
@@ -61,7 +62,28 @@ const general = require("../common/general");
 const connection = require("./db");
 const Op = db.Sequelize.Op;
 const fieldNames = require("../constant/fieldNames");
+async function checkRoleAccess(role) {
+  return new Promise(async (resolve, reject) => {
+    if (_.isEmpty(role)) return reject("Role is required");
 
+    await psrolpar.findOne({
+      where: {
+        psrolcde: role
+      }, raw: true, attributes: ['psroldsc', 'psrolibi', 'psrolibm']
+    }).then((rolpar) => {
+      if (rolpar) {
+        return resolve({
+          interBranchInquiry: rolpar.psrolibi,
+          interBranchMaintenance: rolpar.psrolibm
+        });
+      } else {
+        return reject("Role not found");
+      }
+    }).catch((err) => {
+      return reject(err);
+    });
+  });
+}
 async function retrieveGenCodes(req, gentype, direction) {
   return new Promise((resolve, reject) => {
     prgentyp
