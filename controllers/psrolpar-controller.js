@@ -115,7 +115,7 @@ exports.create = async (req, res) => {
             const new_found = {
                 psrolcde: req.body.psrolcde,
                 psroldsc: req.body.psroldsc,
-                pstbllds: req.body.pstbllds,
+                psrollds: req.body.psrollds,
                 psrolibm: req.body.psrolibm,
                 psrolibi: req.body.psrolibi,
                 crtuser: req.user.psusrunm,
@@ -164,7 +164,7 @@ exports.update = async (req, res) => {
 
             const new_found = {
                 psroldsc: req.body.psroldsc,
-                pstbllds: req.body.pstbllds,
+                psrollds: req.body.psrollds,
                 psrolibm: req.body.psrolibm,
                 psrolibi: req.body.psrolibi,
                 mntuser: req.user.psusrunm
