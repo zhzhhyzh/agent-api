@@ -217,7 +217,7 @@ exports.list = async (req, res) => {
     else
       return returnSuccess(
         200,
-        { total: 0, data: [], extra: { file: "psagtapl", key: ["psaplref"] } },
+        { total: 0, data: [], extra: { file: "psagtapl", key: ["psaplref"], count:countObj } },
         res
       );
   } catch (err) {
