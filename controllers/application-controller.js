@@ -204,8 +204,8 @@ exports.list = async (req, res) => {
         {
           total: count,
           data: newRows,
-          extra: { file: "psagtapl", key: ["psaplref"] },
-          count: countObj,
+          extra: { count: countObj,file: "psagtapl", key: ["psaplref"] },
+          
         },
         res
       );
