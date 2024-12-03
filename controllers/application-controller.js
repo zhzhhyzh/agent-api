@@ -175,29 +175,24 @@ exports.list = async (req, res) => {
       obj.psapldat = await common.formatDate(obj.psapldat, "-");
       newRows.push(obj);
     }
-
-    let countObj = {
-      all: await psagtapl.count({
-        where: {},
-        raw: true,
-      }),
-      new: await psagtapl.count({
-        where: {psaplsts:"NEW"},
-        raw: true,
-      }),
-      pending_review: await psagtapl.count({
-        where: {psaplsts:"PEN"},
-        raw: true,
-      }),
-      pending_approval: await psagtapl.count({
-        where: {psaplsts:"PAV"},
-        raw: true,
-      }),
-      rejected: await psagtapl.count({
-        where: {psaplsts:"REJ"},
-        raw: true,
-      }),
+    const isAgent = req.user.psusrtyp === "AGT";
+    const userCondition = isAgent ? { crtuser: req.user.psusrunm } : {};
+    const newCount = isAgent
+      ? await psagtapl.count({ where: { psaplsts: "NEW", ...userCondition }, raw: true })
+      : 0;
+    
+    const countObj = {
+      all: await psagtapl.count({ where: { ...userCondition }, raw: true }),
+      new: newCount,
+      pending_review: await psagtapl.count({ where: { psaplsts: "PEN", ...userCondition }, raw: true }),
+      pending_approval: await psagtapl.count({ where: { psaplsts: "PAV", ...userCondition }, raw: true }),
+      rejected: await psagtapl.count({ where: { psaplsts: "REJ", ...userCondition }, raw: true }),
     };
+    
+    if (!isAgent) {
+      countObj.all = await psagtapl.count({ where: { psaplsts: { [Op.ne]: "NEW" } }, raw: true });
+    }
+    
 
     // let add = await common.checkAction(req.user, 'prapl', 'add');
     // let edit = await common.checkAction(req.user, 'prapl', 'edit');
