@@ -6,6 +6,7 @@ const _ = require("lodash");
 const prfunacs = db.prfunacs;
 const prfuncde = db.prfuncde;
 const prusrrole = db.prusrrole;
+const psrolpar = db.psrolpar;
 
 // Common Function
 const Op = db.Sequelize.Op;
@@ -33,13 +34,19 @@ exports.list = async (req, res) => {
     let newRows = {};
     // Get All Role
     // let roles = await prusrrole.findAll({ raw: true });
-    let roles = await common.retrieveGenCodes(req, 'USRROLE');
+    // let roles = await common.retrieveGenCodes(req, 'USRROLE');
+    let roles = await psrolpar.findAll({
+        raw: true, attributes: ['psrolcde', 'psroldsc']
+    }).catch(err => {
+        console.log(err);
+        return returnError(req, 500, "UNEXPECTEDERROR", res)
+    });
     for (var j = 0; j < roles.length; j++) {
         let role = roles[j];
         // Get Role Access
         let role_access = await prfunacs.findAll({
             where: {
-                pracsrol: role.prgecode,//role.prrolecode,
+                pracsrol: role.psroldsc,//role.prrolecode,
                 pracssts: true
             }, raw: true
         });
@@ -92,8 +99,14 @@ exports.list_role = async (req, res) => {
             }
         });
 
-        // let roles = await prusrrole.findAll({ raw: true });
-        let roles = await common.retrieveGenCodes(req, 'USRROLE');
+       // let roles = await prusrrole.findAll({ raw: true });
+        // let roles = await common.retrieveGenCodes(req, 'USRROLE');
+        let roles = await psrolpar.findAll({
+            raw: true, attributes: ['psrolcde', 'psroldsc']
+        }).catch(err => {
+            console.log(err);
+            return returnError(req, 500, "UNEXPECTEDERROR", res)
+        });
         let newRows = [];
         for (var i = 0; i < rows.length; i++) {
             let access = [];
@@ -103,15 +116,15 @@ exports.list_role = async (req, res) => {
                 let role_access = await prfunacs.findAll({
                     where: {
                         pracsfun: obj.prfuncde,
-                        pracsrol: role.prgecode,//role.prrolecode,
+                        pracsrol: role.psrolcde,//role.prrolecode,
                         pracssts: true
                     }, raw: true
                 });
 
                 let result = await searchFunction(obj, role_access, rows.length);
                 access.push({
-                    pracsrol: role.prgecode,//role.prrolecode,
-                    pracsroldsc: role.prgedesc,//role.prroledesc,
+                    pracsrol: role.psrolcde,//role.prrolecode,
+                    pracsroldsc: role.psroldsc,//role.prroledesc,
                     prroleacs: result.checked ? 1 : 0,
                     prfunact: result.actions
                 });
@@ -142,14 +155,23 @@ exports.action = async (req, res) => {
     let data = req.body.data;
     let rolecode = req.body.prrolecode;
 
-    // Verify Role
+      // Verify Role
     // let role = await prusrrole.findOne({
     //     where: {
     //         prrolecode: rolecode
     //     }, raw: true
     // });
-    let role = await common.retrieveSpecificGenCodes(req, 'USRROLE', rolecode);
-    if (!role) return returnError(req, 400, { prrolecode: 'ROLENOTFOUND' }, res);
+    // let role = await common.retrieveSpecificGenCodes(req, 'USRROLE', rolecode);
+    let roles = await psrolpar.findOne({
+        where: {
+            psrolcde: rolecode
+        },
+        raw: true, attributes: ['psrolcde', 'psroldsc']
+    }).catch(err => {
+        console.log(err);
+        return returnError(req, 500, "UNEXPECTEDERROR", res)
+    });
+    if (!roles) return returnError(req, 400, { prrolecode: 'ROLENOTFOUND' }, res);
 
     // Loop Data
     for (var i = 0; i < data.length; i++) {
@@ -176,8 +198,6 @@ exports.action = async (req, res) => {
 
             let compare = await common.compareObject(tempObj, funacs);
             let options = {};
-
-            console.log("funacs >>>>> ", funacs);
             tempObj.pracsa01 = tempObj.prfunact.pracsa01 == null ? funacs.pracsa01 : tempObj.prfunact.pracsa01 ? 1 : 0;
             tempObj.pracsa02 = tempObj.prfunact.pracsa02 == null ? funacs.pracsa02 : tempObj.prfunact.pracsa02 ? 1 : 0;
             tempObj.pracsa03 = tempObj.prfunact.pracsa03 == null ? funacs.pracsa03 : tempObj.prfunact.pracsa03 ? 1 : 0;
@@ -215,11 +235,7 @@ exports.action = async (req, res) => {
                         id: funacs.id
                     }
                 }).then(async () => {
-                    console.log("funacs.id >>>> ", funacs.id)
-                    const updatedFunacs = await prfunacs.findByPk(funacs.id, { raw: true });
-                    console.log("updatedFunacs>>>> ", updatedFunacs)
-
-                    common.writeMntLog('prfunacs', funacs, updatedFunacs, funacs.pracsfun + '-' + funacs.pracsrol, 'C', req.user.psusrunm, "Access", funacs.pracsfun + '-' + funacs.pracsrol);
+                    common.writeMntLog('prfunacs', funacs, await prfunacs.findByPk(funacs.id, { raw: true }), funacs.pracsfun + '-' + funacs.pracsrol, 'C', req.user.psusrunm, "Access", funacs.pracsfun + '-' + funacs.pracsrol);
                 }).catch(async err => {
                     console.log(err);
                     await t.rollback();
@@ -249,7 +265,7 @@ exports.action = async (req, res) => {
                 transaction: t
             }).then(data => {
                 let created = data.get({ plain: true });
-                common.writeMntLog('prfunacs', null, null, created.pracsfun + '-' + created.pracsrol, 'A', req.user.psusrunm, "", created.pracsfun + '-' + created.pracsrol);
+                common.writeMntLog('prfunacs', null, null, created.pracsfun + '-' + created.pracsrol, 'A', req.user.psusrunm, "Access", created.pracsfun + '-' + created.pracsrol);
             }).catch(err => {
                 console.log(err);
                 t.rollback();

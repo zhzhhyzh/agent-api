@@ -14,6 +14,7 @@ const psrompar = db.psrompar;
 const pstblpar = db.pstblpar;
 const psnotmda = db.psnotmda;
 const psnotsgp = db.psnotsgp;
+const psrolpar = db.psrolpar;
 const igcifmas = db.igcifmas;
 const pschnpar = db.pschnpar;
 const psprdtyp = db.psprdtyp;
@@ -74,6 +75,32 @@ router.get("/prnotmda", async (req, res) => {
       console.log(err);
       return returnError(req, 400, "UNEXPECTEDERROR", res);
     });
+});
+
+// @route   POST api/ddl/psrolpar
+// @desc    Courier
+// @access  Private
+router.get("/psrolpar", authenticateRoute, async (req, res) => {
+  // let option = {};
+  // if (req.query.search && !_.isEmpty(req.query.search)) {
+  //     option = {
+  //         [Op.or]: [
+  //             { psrolcde: req.query.search },
+  //             { psrolcde: { [Op.like]: '%' + req.query.search + '%' } },
+
+  //         ]
+  //     }
+  // }
+  psrolpar.findAll({
+      // where: option,
+      raw: true, attributes: ['psrolcde', 'psroldsc']
+  }).then(mbr => {
+      if (mbr) return returnSuccess(200, { data: mbr }, res);
+      else return returnSuccess(200, { data: [] }, res);
+  }).catch(err => {
+      console.log(err);
+      return returnError(req, 400, "UNEXPECTEDERROR", res);
+  });
 });
 
 // @route   POST api/ddl/psmbrprf
