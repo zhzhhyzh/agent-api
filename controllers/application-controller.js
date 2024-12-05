@@ -175,6 +175,24 @@ exports.list = async (req, res) => {
       obj.psapldat = await common.formatDate(obj.psapldat, "-");
       newRows.push(obj);
     }
+    const isAgent = req.user.psusrtyp === "AGT";
+    const userCondition = isAgent ? { crtuser: req.user.psusrunm } : {};
+    const newCount = isAgent
+      ? await psagtapl.count({ where: { psaplsts: "NEW", ...userCondition }, raw: true })
+      : 0;
+    
+    const countObj = {
+      all: await psagtapl.count({ where: { ...userCondition }, raw: true }),
+      new: newCount,
+      pending_review: await psagtapl.count({ where: { psaplsts: "PEN", ...userCondition }, raw: true }),
+      pending_approval: await psagtapl.count({ where: { psaplsts: "PAV", ...userCondition }, raw: true }),
+      rejected: await psagtapl.count({ where: { psaplsts: "REJ", ...userCondition }, raw: true }),
+    };
+    
+    if (!isAgent) {
+      countObj.all = await psagtapl.count({ where: { psaplsts: { [Op.ne]: "NEW" } }, raw: true });
+    }
+    
 
     // let add = await common.checkAction(req.user, 'prapl', 'add');
     // let edit = await common.checkAction(req.user, 'prapl', 'edit');
@@ -186,14 +204,15 @@ exports.list = async (req, res) => {
         {
           total: count,
           data: newRows,
-          extra: { file: "psagtapl", key: ["psaplref"] },
+          extra: { count: countObj,file: "psagtapl", key: ["psaplref"] },
+          
         },
         res
       );
     else
       return returnSuccess(
         200,
-        { total: 0, data: [], extra: { file: "psagtapl", key: ["psaplref"] } },
+        { total: 0, data: [], extra: { file: "psagtapl", key: ["psaplref"], count:countObj } },
         res
       );
   } catch (err) {
@@ -311,13 +330,20 @@ exports.create = async (req, res) => {
   //Validation
   const { errors, isValid } = validateApplicationInput(req.body, "A");
   if (!isValid) return returnError(req, 400, errors, res);
- 
-  if(req.body.psaplidn){
-    let is_exist = await psagtapl.findOne({where:{psaplsts:"APV",psaplidn:req.body.psaplidn,psaplref:{[Op.ne]:req.body.id}},raw:true});
-    if(is_exist) return returnError(req, 400, {psaplidn:"RECORDEXISTS"}, res);
+
+  if (req.body.psaplidn) {
+    let is_exist = await psagtapl.findOne({
+      where: {
+        psaplsts: "APV",
+        psaplidn: req.body.psaplidn,
+        psaplref: { [Op.ne]: req.body.id },
+      },
+      raw: true,
+    });
+    if (is_exist)
+      return returnError(req, 400, { psaplidn: "RECORDEXISTS" }, res);
   }
   const t = await connection.sequelize.transaction();
-
 
   let application = await create_application_information(req, t).catch(
     (err) => {
@@ -449,9 +475,17 @@ exports.update = async (req, res) => {
   //Validation
   const { errors, isValid } = validateApplicationInput(req.body, "C");
   if (!isValid) return returnError(req, 400, errors, res);
-  if(req.body.psaplidn){
-    let is_exist = await psagtapl.findOne({where:{psaplsts:"APV",psaplidn:req.body.psaplidn,psaplref:{[Op.ne]:req.body.id}},raw:true});
-    if(is_exist) return returnError(req, 400, {psaplidn:"RECORDEXISTS"}, res);
+  if (req.body.psaplidn) {
+    let is_exist = await psagtapl.findOne({
+      where: {
+        psaplsts: "APV",
+        psaplidn: req.body.psaplidn,
+        psaplref: { [Op.ne]: req.body.id },
+      },
+      raw: true,
+    });
+    if (is_exist)
+      return returnError(req, 400, { psaplidn: "RECORDEXISTS" }, res);
   }
   const t = await connection.sequelize.transaction();
 
@@ -649,12 +683,18 @@ exports.approval = async (req, res) => {
         "S"
       );
       if (!isValid) return returnError(req, 400, errors, res);
-
-    
     }
-    if(req.body.psaplidn){
-      let is_exist = await psagtapl.findOne({where:{psaplsts:"APV",psaplidn:req.body.psaplidn,psaplref:{[Op.ne]:req.body.id}},raw:true});
-      if(is_exist) return returnError(req, 400, {psaplidn:"RECORDEXISTS"}, res);
+    if (req.body.psaplidn) {
+      let is_exist = await psagtapl.findOne({
+        where: {
+          psaplsts: "APV",
+          psaplidn: req.body.psaplidn,
+          psaplref: { [Op.ne]: req.body.id },
+        },
+        raw: true,
+      });
+      if (is_exist)
+        return returnError(req, 400, { psaplidn: "RECORDEXISTS" }, res);
     }
     if (!checkAuthorityMapping(existingApplication.psaplsts, req.user.psusrtyp))
       return returnError(req, 500, "INVALIDAUTHORITY", res);
@@ -693,22 +733,21 @@ exports.approval = async (req, res) => {
     );
 
     if (req.body.psaplsts === "REJ" || req.body.psaplsts === "APV") {
-      let notification = await psnotipf.findOne({where:{psnotcde:  req.body.psaplsts === "APV" ? "APLAPV" : "APLREJ",psnotchn:"EML",psnotist:"Y"},raw:true})
-      let template = await common.formatTemplate(
-        notification,
-        "1",
-        {
-          psaplsal: updatedApp.psaplsal,
-          psmbrnme: updatedApp.psaplnme,
-          psaplref: updatedApp.psaplref,
-          // psapltyp: application.application./psapltyp,
-          psapldat: await common.formatDateTime(
-            updatedApp.psapldat,
-            "12"
-          ),
-        }
-      );
-
+      let notification = await psnotipf.findOne({
+        where: {
+          psnotcde: req.body.psaplsts === "APV" ? "APLAPV" : "APLREJ",
+          psnotchn: "EML",
+          psnotist: "Y",
+        },
+        raw: true,
+      });
+      let template = await common.formatTemplate(notification, "1", {
+        psaplsal: updatedApp.psaplsal,
+        psmbrnme: updatedApp.psaplnme,
+        psaplref: updatedApp.psaplref,
+        // psapltyp: application.application./psapltyp,
+        psapldat: await common.formatDateTime(updatedApp.psapldat, "12"),
+      });
 
       if (template && !_.isEmpty(template.msg))
         general.sendEmail(
@@ -728,22 +767,22 @@ exports.approval = async (req, res) => {
     // Send Email & Push Notification
     if (req.body.psaplsts === "APV") {
       // Retrieve Application Prefix
-    let prefix = await common.retrieveSpecificGenCodes(req, "MBR", "PREFIX");
-    if (!prefix || _.isEmpty(prefix.prgedesc)) prefix = "";
-    else prefix = prefix.prgedesc;
+      let prefix = await common.retrieveSpecificGenCodes(req, "MBR", "PREFIX");
+      if (!prefix || _.isEmpty(prefix.prgedesc)) prefix = "";
+      else prefix = prefix.prgedesc;
 
-    let date = await common.formatDate(new Date(), "");
+      let date = await common.formatDate(new Date(), "");
 
-    // Retrieve Application Start Sequence
-    let sqn = await common.retrieveSpecificGenCodes(req, "MBR", "SEQN");
-    if (!sqn || _.isEmpty(sqn.prgedesc)) sqn = "800";
-    else sqn = sqn.prgedesc;
+      // Retrieve Application Start Sequence
+      let sqn = await common.retrieveSpecificGenCodes(req, "MBR", "SEQN");
+      if (!sqn || _.isEmpty(sqn.prgedesc)) sqn = "800";
+      else sqn = sqn.prgedesc;
 
-    // Generate Application ID
-    let next_sqn = await common.getNextRunning("MBR");
-    if (!next_sqn || _.isEmpty("" + next_sqn)) next_sqn = sqn;
-    else next_sqn = next_sqn;
-    const psmbruid = next_sqn;
+      // Generate Application ID
+      let next_sqn = await common.getNextRunning("MBR");
+      if (!next_sqn || _.isEmpty("" + next_sqn)) next_sqn = sqn;
+      else next_sqn = next_sqn;
+      const psmbruid = next_sqn;
       let newMember = {
         psmbruid,
         psmbrnme: updatedApp.psaplnme,
@@ -757,12 +796,12 @@ exports.approval = async (req, res) => {
         psmbrdob: updatedApp.psapldob,
         psmbrtyp: "WA",
         psmbrtad: new Date(),
-      psaplref: updatedApp.psaplref,
+        psaplref: updatedApp.psaplref,
         crtuser: req.user.psusrunm,
         mntuser: req.user.psusrunm,
       };
 
-      let agent = await createAgentProfile(req,newMember);
+      let agent = await createAgentProfile(req, newMember);
       let newUser = {
         psusrunm: updatedApp.psaplidn,
         psusrnam: updatedApp.psaplnme,
@@ -774,28 +813,28 @@ exports.approval = async (req, res) => {
         mntuser: req.user.psusrunm,
       };
 
-      let user = await createUserProfile(req,newUser);
-     // Update Address Information
-     await psmbradr.update(
-      {
-        psmbruid,
-        mntuser: req.user.psusrunm, // Maintained User
-      },
-      { where: { psaplref:updatedApp.psaplref }}
-    );
-     await psmbrbnk.update(
-      {
-        psmbruid,
-        mntuser: req.user.psusrunm, // Maintained User
-      },
-      { where: { psaplref:updatedApp.psaplref }}
-    );
+      let user = await createUserProfile(req, newUser);
+      // Update Address Information
+      await psmbradr.update(
+        {
+          psmbruid,
+          mntuser: req.user.psusrunm, // Maintained User
+        },
+        { where: { psaplref: updatedApp.psaplref } }
+      );
+      await psmbrbnk.update(
+        {
+          psmbruid,
+          mntuser: req.user.psusrunm, // Maintained User
+        },
+        { where: { psaplref: updatedApp.psaplref } }
+      );
       // Write Maintenance Log
       common.writeMntLog(
         "psmbradr",
-        { psmbruid: ""},
-        {psmbruid},
-        updatedApp.psaplref+"-REG",
+        { psmbruid: "" },
+        { psmbruid },
+        updatedApp.psaplref + "-REG",
         "C",
         req.user.psusrunm,
         "Member Address Information" // Actually Useless
@@ -803,9 +842,9 @@ exports.approval = async (req, res) => {
       // Write Maintenance Log
       common.writeMntLog(
         "psmbradr",
-        { psmbruid: ""},
-        {psmbruid},
-        updatedApp.psaplref+"-HOME",
+        { psmbruid: "" },
+        { psmbruid },
+        updatedApp.psaplref + "-HOME",
         "C",
         req.user.psusrunm,
         "Member Address Information" // Actually Useless
@@ -813,8 +852,8 @@ exports.approval = async (req, res) => {
       // Write Maintenance Log
       common.writeMntLog(
         "psmbrbnk",
-        { psmbruid: ""},
-        {psmbruid},
+        { psmbruid: "" },
+        { psmbruid },
         updatedApp.psaplref,
         "C",
         req.user.psusrunm,
@@ -1084,7 +1123,9 @@ exports.document_detail = async (req, res) => {
     })
     .then(async (data) => {
       if (data) {
-        data.original_filename = await common.retrieveOriginalFilename(data.psdocnme)
+        data.original_filename = await common.retrieveOriginalFilename(
+          data.psdocnme
+        );
         return returnSuccess(200, data, res);
       } else return returnError(req, 400, "NORECORDFOUND", res);
     })
@@ -1135,7 +1176,7 @@ exports.list_documents = async (req, res) => {
   for (var i = 0; i < rows.length; i++) {
     let obj = rows[i];
     obj.createdAt = await common.formatDate(obj.createdAt, "-");
-    obj.original_filename = await common.retrieveOriginalFilename(obj.psdocnme)
+    obj.original_filename = await common.retrieveOriginalFilename(obj.psdocnme);
     newRows.push(obj);
   }
 
@@ -1725,9 +1766,9 @@ const checkAuthorityMapping = (status, authority) =>
 
 function getActionsForStatus(status) {
   const actionsMap = {
-    NEW: ["NEW","PEN"],
-    PEN: ["PEN","REJ", "PAV"],
-    PAV: ["PAV","APV", "REJ"],
+    NEW: ["NEW", "PEN"],
+    PEN: ["PEN", "REJ", "PAV"],
+    PAV: ["PAV", "APV", "REJ"],
   };
 
   return actionsMap[status] || [];
@@ -1759,7 +1800,6 @@ async function createHistory(
 
 const createAgentProfile = async (req, data) => {
   try {
-    
     // Assuming 'psmbrprf' is the model name and it has already been imported
     // Define regex to capture country code and the rest of the phone number
     const result = parsePhoneNumber(data.psmbrphn);
@@ -1770,8 +1810,8 @@ const createAgentProfile = async (req, data) => {
       psmbrphn: data.psmbrphn,
       psmbreml: data.psmbreml,
       psmbrpnm: data.psmbrpnm || "",
-      psmbrraw: result? result.rawPhoneNumber:data.psmbrphn,
-      psmbrctc: result? result.countryCode:"",
+      psmbrraw: result ? result.rawPhoneNumber : data.psmbrphn,
+      psmbrctc: result ? result.countryCode : "",
       psmbrsts: data.psmbrsts || "",
       psmbrstd: data.psmbrstd || new Date(),
       psmbrdob: data.psmbrdob || "",
@@ -1803,7 +1843,7 @@ const createUserProfile = async (req, data) => {
       psusrtyp: "AGT",
       psusrphn: data.psusrphn,
       psusrrol: "AGT",
-      psfstlgn:true,
+      psfstlgn: true,
       crtuser: data.crtuser || "",
       mntuser: data.mntuser || "",
     });
