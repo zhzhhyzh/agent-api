@@ -111,16 +111,22 @@ module.exports = (sequelize, Sequelize) => {
         psprddac: {
             type: Sequelize.STRING(10),
             allowNull: false
-            //day closing
+            //day closing 2
+        },
+
+        psprdda2: {
+            type: Sequelize.STRING(10),
+            allowNull: false
+            //day closing 2
         }
         , psprddtp: {
             type: Sequelize.STRING(10),
             allowNull: false,
             //CLOSING DAY TYPE    
         },
-        psprdsdd:{
-            type:Sequelize.STRING(10),
-            allowNull:false,
+        psprdsdd: {
+            type: Sequelize.STRING(10),
+            allowNull: false,
             //Submission Due date
         },
         crtuser: {

@@ -117,6 +117,17 @@ exports.findOne = async (req, res) => {
                     obj.psprdocndsc = gencode.prgedesc ? gencode.prgedesc : '';
                 }
 
+
+                if (!_.isEmpty(obj.psprddac)) {
+                    let gencode = await common.retrieveSpecificGenCodes(req, 'DAYCLOSE', obj.psprddac);
+                    obj.psprddacdsc = gencode.prgedesc ? gencode.prgedesc : '';
+                }
+
+                if (!_.isEmpty(obj.psprdda2)) {
+                    let gencode = await common.retrieveSpecificGenCodes(req, 'DAYCLOSE', obj.psprdda2);
+                    obj.psprdda2dsc = gencode.prgedesc ? gencode.prgedesc : '';
+                }
+
                 return returnSuccess(200, obj, res);
             } else return returnError(req, 500, "NORECORDFOUND", res);
         }).catch(err => {
@@ -196,6 +207,19 @@ exports.create = async (req, res) => {
             }
         }
 
+        if (!_.isEmpty(req.body.psprdda2)) {
+
+            let description = await common.retrieveSpecificGenCodes(
+                req,
+                "DAYCLOSE",
+                req.body.psprdda2
+            );
+
+            if (!description || _.isEmpty(description.prgedesc)) {
+                return returnError(req, 400, { psprdda2: "INVALIDDATAVALUE" }, res);
+            }
+        }
+
         if (!_.isEmpty(req.body.psprddtp)) {
 
             let description = await common.retrieveSpecificGenCodes(
@@ -254,6 +278,7 @@ exports.create = async (req, res) => {
                 psprdows: req.body.psprdows,
                 psprdefd: new Date(),
                 psprddac: req.body.psprddac,
+                psprdda2: req.body.psprdda2,
                 psprdsdd: req.body.psprdsdd,
                 psprddtp: req.body.psprddtp,
                 crtuser: req.user.psusrunm,
@@ -342,6 +367,19 @@ exports.update = async (req, res) => {
             }
         }
 
+        if (!_.isEmpty(req.body.psprdda2)) {
+
+            let description = await common.retrieveSpecificGenCodes(
+                req,
+                "DAYCLOSE",
+                req.body.psprdda2
+            );
+
+            if (!description || _.isEmpty(description.prgedesc)) {
+                return returnError(req, 400, { psprdda2: "INVALIDDATAVALUE" }, res);
+            }
+        }
+
         if (!_.isEmpty(req.body.psprddtp)) {
 
             let description = await common.retrieveSpecificGenCodes(
@@ -400,6 +438,7 @@ exports.update = async (req, res) => {
                     psprdoem: req.body.psprdoem,
                     psprdows: req.body.psprdows,
                     psprddac: req.body.psprddac,
+                    psprdda2: req.body.psprdda2,
                     psprdsdd: req.body.psprdsdd,
                     psprddtp: req.body.psprddtp,
                     mntuser: req.user.psusrunm
