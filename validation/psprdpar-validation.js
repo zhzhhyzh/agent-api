@@ -191,11 +191,11 @@ module.exports = function validatePsprdpar(data, type) {
     }
 
 
-    if (Validator.isEmpty(data.psprdda2)) {
-        errors.psprdda2 = "FIELDISREQUIRED";
-    } else {
+    // if (Validator.isEmpty(data.psprdda2)) {
+    //     errors.psprdda2 = "FIELDISREQUIRED";
+    // } else {
         if (data.psprdda2.length > 10) errors.psprdda2 = "INVALIDVALUELENGTH&10";
-    }
+    // }
 
 
 

@@ -116,7 +116,7 @@ module.exports = (sequelize, Sequelize) => {
 
         psprdda2: {
             type: Sequelize.STRING(10),
-            allowNull: false
+            // allowNull: false
             //day closing 2
         }
         , psprddtp: {
