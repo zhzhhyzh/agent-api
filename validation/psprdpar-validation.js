@@ -27,6 +27,7 @@ module.exports = function validatePsprdpar(data, type) {
     data.psprdoem = !isEmpty(data.psprdoem) ? data.psprdoem : "";
     data.psprdows = !isEmpty(data.psprdows) ? data.psprdows : "";
     data.psprddac = !isEmpty(data.psprddac) ? data.psprddac : "";
+    data.psprdda2 = !isEmpty(data.psprdda2) ? data.psprdda2 : "";
     data.psprddtp = !isEmpty(data.psprddtp) ? data.psprddtp : "";
     data.psprdsdd = !isEmpty(data.psprdsdd) ? data.psprdsdd : "";
     // data.psprdefd = !isEmpty(data.psprdefd) ? data.psprdefd : new Date();
@@ -188,6 +189,13 @@ module.exports = function validatePsprdpar(data, type) {
     } else {
         if (data.psprddac.length > 10) errors.psprddac = "INVALIDVALUELENGTH&10";
     }
+
+
+    // if (Validator.isEmpty(data.psprdda2)) {
+    //     errors.psprdda2 = "FIELDISREQUIRED";
+    // } else {
+        if (data.psprdda2.length > 10) errors.psprdda2 = "INVALIDVALUELENGTH&10";
+    // }
 
 
 

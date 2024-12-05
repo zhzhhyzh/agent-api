@@ -515,7 +515,8 @@ const psprdoem = "Office Email";
 const psprdows = "Website";
 const psprdsdd = "Submission Due Date";
 const psprddtp = "Closing Day Type";
-const psprddac = "Day Closing";
+const psprddac = "Day Closing 1";
+const psprdda2 = "Day Closing 2";
 //psprdcom
 const pscomstp = "Sales Type";
 const pscomfyr = "First Year Commission";
@@ -1137,6 +1138,7 @@ module.exports = {
   psprdsdd,
   psprddtp,
   psprddac,
+  psprdda2,
   //psprdcom
   pscomstp: pscomstp,
   pscomfyr: pscomfyr,
