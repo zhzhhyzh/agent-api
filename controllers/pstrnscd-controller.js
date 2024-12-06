@@ -28,6 +28,14 @@ exports.list = async (req, res) => {
 
   req.query.pstrnscd = req.query.pstrnscd ? req.query.pstrnscd : "";
   req.query.pstrndsc = req.query.pstrndsc ? req.query.pstrndsc : "";
+
+  if(req.query.dbcr && !_.isEmpty(req.query.dbcr)){
+    option.pstrndcr = req.query.dbcr;
+  }
+
+  if(req.query.aff && !_.isEmpty(req.query.aff)){
+    option.pstrnaf1 = req.query.aff;
+  }
   // option = {
   //   [Op.and]: [
   //     {
@@ -54,6 +62,8 @@ exports.list = async (req, res) => {
       ],
     };
   }
+
+
   const { count, rows } = await pstrnscd.findAndCountAll({
     limit: parseInt(limit),
     offset: from,
