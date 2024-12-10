@@ -43,7 +43,7 @@ exports.list = async (req, res) => {
         where: option,
         order: [['id', 'ASC']],
         raw: true,
-        attributes: [['psdsgcde', 'id'], 'psdsgcde', 'psdsgdsc', 'psdsgsqn', 'psdsgsts', 'psdsgstd', 'psdsgvfq', 'psdsgvfv', 'psdsgagf']
+        attributes: [['psdsgcde', 'id'], 'psdsgcde', 'psdsgdsc', 'psdsgsqn', 'psdsgsts', 'psdsgstd','psdsgtue', 'psdsgvfq', 'psdsgvfv', 'psdsgagf']
     });
 
     let newRows = [];
@@ -58,6 +58,10 @@ exports.list = async (req, res) => {
         if (!_.isEmpty(obj.psdsgvfv)) {
             let gencode = await common.retrieveSpecificGenCodes(req, 'TERMS', obj.psdsgvfv);
             obj.psdsgvfvdsc = gencode.prgedesc ? gencode.prgedesc : '';
+        }
+        if (!_.isEmpty(obj.psdsgtue)) {
+            let gencode = await common.retrieveSpecificGenCodes(req, 'YESORNO', obj.psdsgtue);
+            obj.psdsgtuedsc = gencode.prgedesc ? gencode.prgedesc : '';
         }
 
 
@@ -135,6 +139,11 @@ exports.findOne = async (req, res) => {
                     obj.psdsgvfvdsc = gencode.prgedesc ? gencode.prgedesc : '';
                 }
 
+                if (!_.isEmpty(obj.psdsgtue)) {
+                    let gencode = await common.retrieveSpecificGenCodes(req, 'YESORNO', obj.psdsgtue);
+                    obj.psdsgtuedsc = gencode.prgedesc ? gencode.prgedesc : '';
+                }
+
                 if (!_.isEmpty(obj.psdsgupr)) {
 
                     let gencode = await psdsgpar.findOne({
@@ -202,6 +211,18 @@ exports.create = async (req, res) => {
 
             if (!description || _.isEmpty(description.prgedesc)) {
                 return returnError(req, 400, { psdsgvfv: "INVALIDDATAVALUE" }, res);
+            }
+        }
+
+        if (!_.isEmpty(req.body.psdsgtue)) {
+            let description = await common.retrieveSpecificGenCodes(
+                req,
+                "YESORNO",
+                req.body.psdsgtue
+            );
+
+            if (!description || _.isEmpty(description.prgedesc)) {
+                return returnError(req, 400, { psdsgtue: "INVALIDDATAVALUE" }, res);
             }
         }
 
@@ -366,6 +387,7 @@ exports.create = async (req, res) => {
                 psdsgstd: new Date(),
                 psdsgvfq: req.body.psdsgvfq,
                 psdsgvfv: req.body.psdsgvfv,
+                psdsgtue: req.body.psdsgtue,
                 psdsglds: req.body.psdsglds,
                 psdsgagf: req.body.psdsgagf,
                 psdsgaft: req.body.psdsgaft,
@@ -452,6 +474,17 @@ exports.update = async (req, res) => {
 
             if (!description || _.isEmpty(description.prgedesc)) {
                 return returnError(req, 400, { psdsgsts: "INVALIDDATAVALUE" }, res);
+            }
+        }
+        if (!_.isEmpty(req.body.psdsgtue)) {
+            let description = await common.retrieveSpecificGenCodes(
+                req,
+                "YESORNO",
+                req.body.psdsgtue
+            );
+
+            if (!description || _.isEmpty(description.prgedesc)) {
+                return returnError(req, 400, { psdsgtue: "INVALIDDATAVALUE" }, res);
             }
         }
 
@@ -609,7 +642,7 @@ exports.update = async (req, res) => {
                     psdsgagf: req.body.psdsgagf,
                     psdsgaft: req.body.psdsgaft,
                     psdsgmts: req.body.psdsgmts,
-
+psdsgtue: req.body.psdsgtue,
                     //Uplevels
                     psdsgugs: req.body.psdsgugs,
                     psdsgups: req.body.psdsgups,

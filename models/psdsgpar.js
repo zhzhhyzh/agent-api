@@ -63,12 +63,12 @@ module.exports = (sequelize, Sequelize) => {
             type: Sequelize.DECIMAL(15, 2),
             //Personal Sales
         },
-        psdsgsst:{
-            type:Sequelize.STRING(10),
+        psdsgsst: {
+            type: Sequelize.STRING(10),
             //Sales Type **
         },
-        psdsgnst:{
-            type:Sequelize.STRING(10),
+        psdsgnst: {
+            type: Sequelize.STRING(10),
             //Sales Type **
         },
         psdsgusd: {
@@ -123,12 +123,12 @@ module.exports = (sequelize, Sequelize) => {
             type: Sequelize.DECIMAL(15, 2),
             //Personal Sales
         },
-        psdsgmmt:{
-            type:Sequelize.STRING(10),
+        psdsgmmt: {
+            type: Sequelize.STRING(10),
             //Sales Type **
         },
-        psdsgmnt:{
-            type:Sequelize.STRING(10),
+        psdsgmnt: {
+            type: Sequelize.STRING(10),
             //Sales Type **
         },
         psdsgmsd: {
@@ -174,7 +174,13 @@ module.exports = (sequelize, Sequelize) => {
             //Duration Terms , TERMS
         },
 
-        
+        psdsgtue: {
+            type: Sequelize.STRING(10),
+            allowNull: false,
+            default: 'Y'
+            //Agent Tier Up Eligibility
+        }
+        ,
 
 
         crtuser: {

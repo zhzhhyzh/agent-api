@@ -9,6 +9,7 @@ module.exports = function validatePsdsgpar(data, type) {
     data.psdsgdsc = !isEmpty(data.psdsgdsc) ? data.psdsgdsc : "";
     data.psdsglds = !isEmpty(data.psdsglds) ? data.psdsglds : "";
     data.psdsgsts = !isEmpty(data.psdsgsts) ? data.psdsgsts : "Y";
+    data.psdsgtue = !isEmpty(data.psdsgtue) ? data.psdsgtue : "Y";
     // data.psdsgstd = !isEmpty(data.psdsgstd) ? data.psdsgstd : new Date();
     data.psdsgvfq = !isEmpty(data.psdsgvfq) ? data.psdsgvfq : "";
     data.psdsgvfv = !isEmpty(data.psdsgvfv) ? data.psdsgvfv : "";
@@ -73,6 +74,12 @@ module.exports = function validatePsdsgpar(data, type) {
         errors.psdsgsts = "FIELDISREQUIRED";
     } else {
         if (data.psdsgsts.length > 10) errors.psdsgsts = "INVALIDVALUELENGTH&10";
+    }
+
+    if (Validator.isEmpty(data.psdsgtue)) {
+        errors.psdsgtue = "FIELDISREQUIRED";
+    } else {
+        if (data.psdsgtue.length > 10) errors.psdsgtue = "INVALIDVALUELENGTH&10";
     }
 
     // if (!Validator.isEmpty('' + data.psdsgstd)) {
