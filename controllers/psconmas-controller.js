@@ -279,7 +279,12 @@ exports.create = async (req, res) => {
         crtuser: req.user.psusrunm,
       };
 
-      customerObj = await pscifmas.create(newCustomer, { transaction: t });
+      let customerObj = await createCustomer(newCustomer, t)
+      if(!customerObj){ 
+          await t.rollback()
+        return returnError(req,500,"UNEXPECTEDERROR",res)
+
+      }
     }
     const psprdparRecord = await psprdpar.findOne({
       where: { psprdcde: req.body.psprdcde },
@@ -290,7 +295,7 @@ exports.create = async (req, res) => {
         req,
         400,
         {
-          psconamt: `Contract amount must be greater than ${common.formatDecimal(parseFloat(psprdparRecord.psprdmin))}`,
+          psconamt: `Contract amount must be greater than ${await common.formatDecimal(parseFloat(psprdparRecord.psprdmin))}`,
         },
         res
       );
@@ -302,6 +307,7 @@ exports.create = async (req, res) => {
     console.log(yearsToAdd, "years");
     // Create `psconmas` contract record
     const newContract = {
+      psmbruid: req.body.psmbruid,
       psconuid: uuid,
       psconsts: "P",
       pscomstp: req.body.pscomstp,
@@ -313,6 +319,10 @@ exports.create = async (req, res) => {
       psconamt: req.body.psconamt,
       psprdcde: req.body.psprdcde,
       psconsbd: new Date(),
+      pscomtna: req.bodyl.pscomtna,
+      pscomtrc: req.body.pscomtrc,
+      pscomtrn: req.body.pscomtrn,
+
       crtuser: req.user.psusrunm,
       mntuser: req.user.psusrunm,
     };
@@ -454,8 +464,12 @@ exports.update = async (req, res) => {
         psciftyp: req.body.psciftyp,
         crtuser: req.user.psusrunm,
       };
+      let customerObj = await createCustomer(newCustomer, t)
+      if(!customerObj){ 
+          await t.rollback()
+        return returnError(req,500,"UNEXPECTEDERROR",res)
 
-      customerObj = await pscifmas.create(newCustomer, { transaction: t });
+      }
     }
     const psprdparRecord = await psprdpar.findOne({
       where: { psprdcde: req.body.psprdcde },
@@ -466,7 +480,7 @@ exports.update = async (req, res) => {
         req,
         400,
         {
-          psconamt: `Contract amount must be greater than ${psprdparRecord.psprdmin}`,
+          psconamt: `Contract amount must be greater than ${await common.formatDecimal(parseFloat(psprdparRecord.psprdmin))}`,
         },
         res
       );
@@ -479,7 +493,9 @@ exports.update = async (req, res) => {
     // Update `psconmas` contract record
     const updatedContract = {
       psconexd: generateMaturityDate(req.body.psconesd, yearsToAdd),
-
+      pscomtna: req.bodyl.pscomtna,
+      pscomtrc: req.body.pscomtrc,
+      pscomtrn: req.body.pscomtrn,
       psconsbd: req.body.psconsbd,
       psconesd: req.body.psconesd,
       psconsts: req.body.psconsts,
@@ -644,3 +660,14 @@ function getActionsForStatus(status) {
 
 const checkAuthorityMapping = (status, authority) =>
   (status === "P" && authority === "ADM")
+
+async function createCustomer(customerObj, transaction){
+  try{
+    const customer = await pscifmas.create(customerObj,{transaction})
+    return customer 
+  }catch(err){
+    await transaction.rollback()
+    console.log("CREATE CUSTOMER ERROR: ",err)
+    return false
+  }
+}
