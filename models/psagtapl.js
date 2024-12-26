@@ -85,6 +85,10 @@ module.exports = (sequelize, Sequelize) => {
         // allowNull: false,
         // Applicant Phone Number
       },
+      psaplapd: {
+        type: Sequelize.DATE,
+        // Approved Date
+      },
       crtuser: {
         type: Sequelize.STRING(255),
         // Created User

@@ -7,15 +7,15 @@ module.exports = (sequelize, Sequelize) => {
         allowNull: false,
         // Agent UID (Link to Agent)
       },
-      psconuid: {
-        type: Sequelize.STRING(255),
-        allowNull: false,
-        // Contract UUID (Link to Contract)
-      },
       pstrxamt: {
         type: Sequelize.DECIMAL(15, 2),
         allowNull: false,
         // Commission Amount
+      },
+      pstrxcbl: {
+        type: Sequelize.DECIMAL(15, 2),
+        defaultValue: ""
+        // Current Balance
       },
       pstrxcde: {
         type: Sequelize.STRING(10),
@@ -27,18 +27,23 @@ module.exports = (sequelize, Sequelize) => {
         allowNull: true,
         // Affected Agent UID (Link to psmbrprf)
       },
-      pscomref: {
+      psextref: {
         type: Sequelize.STRING(255),
-        allowNull: true,
-        // Commission Reference (Link to psconcom)
+        allowNull: false,
+        // External Reference Number -- Link to Contract / Link to Commission Reference or other sources
       },
+      pstrxdat: {
+        type: Sequelize.DATE,
+        defaultValue: new Date()
+        // Transaction Date
+      }
     },
     {
       freezeTableName: true,  // Table name is not pluralized
       indexes: [
         {
           unique: false,
-          fields: [ "psconuid"],  // Composite index on Agent UID and Contract UUID
+          fields: ["psconuid"],  // Composite index on Agent UID and Contract UUID
         },
       ],
     }

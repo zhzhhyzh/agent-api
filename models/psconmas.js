@@ -8,6 +8,11 @@ module.exports = (sequelize, Sequelize) => {
         unique: true,
         defaultValue: Sequelize.UUIDV4,  // Contract UUID
       },
+      psmbruid: {
+        type: Sequelize.STRING(255),
+        allowNull: false
+        // Agent UID
+      },
       psconsts: {
         type: Sequelize.STRING(10),
         allowNull: false,
@@ -21,7 +26,7 @@ module.exports = (sequelize, Sequelize) => {
       psconesd: {
         type: Sequelize.DATE,
         allowNull: false,
-        defaultValue: Sequelize.NOW,  // Established Date (Default to current date/time)
+        defaultValue: Sequelize.NOW,  // Established Date (Default to current date/time) AKA Closing Date / Deal Date
       },
       psconexd: {
         type: Sequelize.DATE,
@@ -33,7 +38,7 @@ module.exports = (sequelize, Sequelize) => {
         allowNull: true,
         // Terminate Date (Optional)
       },
-    
+
       pscifuid: {
         type: Sequelize.STRING(255),
         allowNull: false,
@@ -64,6 +69,22 @@ module.exports = (sequelize, Sequelize) => {
         allowNull: false,
         // Sales Type
       },
+      pscomtna: {
+        type: Sequelize.STRING(255),
+        defaultValue: ""
+        // Trustdeed Agreement Number
+      },
+      pscomtrc: {
+        type: Sequelize.DATE,
+        // allowNull: false,
+        // Trustdeed Receive Date
+      },
+      pscomtrn: {
+        type: Sequelize.DATE,
+        // allowNull: false,
+        // Trustdeed Returned Date
+      },
+
       // psconrmk: {
       //   type: Sequelize.TEXT,
       //   // Remarks

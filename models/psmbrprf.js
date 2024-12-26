@@ -66,6 +66,10 @@ module.exports = (sequelize, Sequelize) => {
         type: Sequelize.STRING(255),
         allowNull: false, // Application Reference Number
       },
+      psaplrcb: {
+        type: Sequelize.STRING(255),
+        allowNull: false // Recruited By
+      },
       crtuser: {
         type: Sequelize.STRING(255),
         defaultValue: "",
