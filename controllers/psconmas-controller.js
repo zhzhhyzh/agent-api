@@ -290,7 +290,7 @@ exports.create = async (req, res) => {
         req,
         400,
         {
-          psconamt: `Contract amount must be greater than ${psprdparRecord.psprdmin}`,
+          psconamt: `Contract amount must be greater than ${common.formatDecimal(parseFloat(psprdparRecord.psprdmin))}`,
         },
         res
       );

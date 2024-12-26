@@ -38,6 +38,7 @@ const notification_common = require("../common/notification_common");
 const validateApplicationInput = require("../validation/application-validation");
 const { errors } = require("puppeteer");
 const { query } = require("express");
+const { adjust_member_tier } = require("../common/member_common");
 
 exports.list = async (req, res) => {
   let limit = 10;
@@ -802,6 +803,8 @@ exports.approval = async (req, res) => {
       };
 
       let agent = await createAgentProfile(req, newMember);
+      adjust_member_tier(psmbruid,"WA")
+
       let newUser = {
         psusrunm: updatedApp.psaplidn,
         psusrnam: updatedApp.psaplnme,
@@ -1830,15 +1833,16 @@ const createAgentProfile = async (req, data) => {
 };
 const createUserProfile = async (req, data) => {
   try {
-    let gencode = await common.retrieveSpecificGenCodes(req, "AGT", "PWD");
-    let description = gencode.prgedesc ? gencode.prgedesc : "ABC123";
+    // let gencode = await common.retrieveSpecificGenCodes(req, "AGT", "PWD");
+    // let description = gencode.prgedesc ? gencode.prgedesc : "ABC123";
+
 
     // Assuming 'psmbrprf' is the model name and it has already been imported
     const newRecord = await psusrprf.create({
       psusrunm: data.psusrunm,
       psusrnam: data.psusrnam,
       psusreml: data.psmbreml,
-      psusrpwd: await hashPassword(description),
+      psusrpwd: await hashPassword(data.psusrunm),
       psusrsts: "A",
       psusrtyp: "AGT",
       psusrphn: data.psusrphn,
