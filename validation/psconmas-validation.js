@@ -17,6 +17,9 @@ module.exports = function validatePsconmasInput(data, type) {
   data.psconsbd = !isEmpty(data.psconsbd) ? data.psconsbd : '';
   data.psconlcd = !isEmpty(data.psconlcd) ? data.psconlcd : '';
   data.pscomstp = !isEmpty(data.pscomstp) ? data.pscomstp : '';
+  data.pscomtna = !isEmpty(data.pscomtna) ? data.pscomtna : '';
+  data.pscomtrc = !isEmpty(data.pscomtrc) ? data.pscomtrc : null;
+  data.pscomtrn= !isEmpty(data.pscomtrn) ? data.pscomtrn : null;
 
   // // Validate psconuid
   // if (Validator.isEmpty(data.psconuid)) {
@@ -24,6 +27,21 @@ module.exports = function validatePsconmasInput(data, type) {
   // } else if (data.psconuid.length > 255) {
   //   errors.psconuid = 'INVALIDVALUELENGTH&255';
   // }
+
+  if (Validator.isEmpty(data.pscomtna)) {
+    errors.pscomtna = "FIELDISREQUIRED";
+  } else if (data.pscomtna.length > 255) {
+    errors.pscomtna = 'INVALIDVALUELENGTH&255';
+  }
+
+  if (data.pscomtrc&&!Validator.isISO8601(data.pscomtrc)) {
+    errors.pscomtrc = "INVALIDDATAVALUE";
+  } 
+  if (data.pscomtrn&&!Validator.isISO8601(data.pscomtrn)) {
+    errors.pscomtrn = "INVALIDDATAVALUE";
+  } 
+
+ 
 
   // Validate psconsts
   if (Validator.isEmpty(data.psconsts)) {
