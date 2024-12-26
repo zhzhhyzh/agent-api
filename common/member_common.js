@@ -282,6 +282,7 @@ function generate_member_id(plan, category) {
 }
 
 async function getAllSuccessors(memberId, option, includeSelf) {
+
   // Fetch all members and applications in a single query for each.
   let members = await psmbrprf.findAll({ raw: true });
   let applications = await psagtapl.findAll({ raw: true });
@@ -324,7 +325,7 @@ async function getAllSuccessors(memberId, option, includeSelf) {
   const currentAplObj = appDict[currentMbrObj?.psaplref];
 
   // Stack-based DFS to find all successors.
-  const stack = [{ id: currentAplObj?.psaplidn }];
+  const stack = [{ id: currentAplObj?.psaplidn, ...currentAplObj, ...currentMbrObj }];
   while (stack.length > 0) {
     const currentItem = stack.pop();
     if (!currentItem || visited.has(currentItem.id)) continue;
@@ -344,7 +345,7 @@ async function getAllSuccessors(memberId, option, includeSelf) {
       }
     });
   }
-
+  
   // Filter results based on `option` and member IDs.
   const resultIds = result.map(item => item.psmbruid);
   const filteredMembers = await psmbrprf.findAll({

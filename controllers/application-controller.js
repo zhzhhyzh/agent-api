@@ -797,6 +797,7 @@ exports.approval = async (req, res) => {
         psmbrdob: updatedApp.psapldob,
         psmbrtyp: "WA",
         psmbrtad: new Date(),
+        psaplrcb: updatedApp.psaplrcb,
         psaplref: updatedApp.psaplref,
         crtuser: req.user.psusrunm,
         mntuser: req.user.psusrunm,
@@ -1821,6 +1822,7 @@ const createAgentProfile = async (req, data) => {
       psmbrtyp: data.psmbrtyp,
       psaplref: data.psaplref,
       psmbrtad: data.psmbrtad || new Date(),
+      psaplrcb: data.psaplrcb,
       crtuser: data.crtuser || "",
       mntuser: data.mntuser || "",
     });
