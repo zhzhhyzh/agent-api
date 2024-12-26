@@ -14,6 +14,8 @@ const psmbrrmd = db.psmbrrmd;
 const psusrprf = db.psusrprf;
 const psuidrsv = db.psuidrsv;
 const psagtapl = db.psagtapl;
+const psconmas = db.psconmas;
+const psdsgpar = db.psdsgpar;
 
 // Constant
 
@@ -162,14 +164,14 @@ function setup_reminder(member_id, type, key, date) {
   });
 }
 
-function adjust_member_tier(member_id, tier) {
+function adjust_member_tier(member_id, designation) {
   return new Promise(async (resolve, reject) => {
     let current_tier = await psmbrths.findAll({
       where: {
         psmbruid: member_id,
       },
       raw: true,
-      attributes: ["psmbrtie"],
+      attributes: ["psmbrtyp"],
       limit: 1,
       order: [["createdAt", "desc"]],
     });
@@ -177,9 +179,9 @@ function adjust_member_tier(member_id, tier) {
     else current_tier = "";
 
     // Find Current Tier
-    let tier_obj = await pstiepar.findOne({
+    let tier_obj = await psdsgpar.findOne({
       where: {
-        pstiecde: tier,
+        psdsgcde: designation,
       },
       raw: true,
     });
@@ -189,7 +191,7 @@ function adjust_member_tier(member_id, tier) {
     }
 
     let create_option = {
-      psmbrtie: tier,
+      psmbrtie: designation,
       psmbrind: "U",
       pstieacm: 0,
       psmbruid: member_id,
@@ -230,8 +232,8 @@ function get_display_name(id) {
       name = member.psmbrfnm
         ? member.psmbrfnm
         : member.psmbrpnm
-        ? member.psmbrpnm
-        : member.psmbrnme;
+          ? member.psmbrpnm
+          : member.psmbrnme;
     else {
       let user = await psusrprf.findOne({ where: { psusrunm: id }, raw: true });
       if (user) name = user.psusrnam;
@@ -283,7 +285,7 @@ async function getAllSuccessors(memberId, option, includeSelf) {
   // Fetch all members and applications in a single query for each.
   let members = await psmbrprf.findAll({ raw: true });
   let applications = await psagtapl.findAll({ raw: true });
-  
+
   // Create dictionaries for quick lookup.
   const memberDict = members.reduce((acc, member) => {
     acc[member.psmbruid] = member;
@@ -295,7 +297,7 @@ async function getAllSuccessors(memberId, option, includeSelf) {
     return acc;
   }, {});
 
-  const appDict2= applications.reduce((acc, app) => {
+  const appDict2 = applications.reduce((acc, app) => {
     acc[app.psaplidn] = app;
     return acc;
   }, {});
@@ -326,12 +328,12 @@ async function getAllSuccessors(memberId, option, includeSelf) {
   while (stack.length > 0) {
     const currentItem = stack.pop();
     if (!currentItem || visited.has(currentItem.id)) continue;
-    
+
     visited.add(currentItem.id);
-    if(includeSelf){
+    if (includeSelf) {
       result.push(currentItem);
-    }else{
-      if (currentItem.id !== currentAplObj?.psaplidn) 
+    } else {
+      if (currentItem.id !== currentAplObj?.psaplidn)
         result.push(currentItem);
 
     }
@@ -353,6 +355,166 @@ async function getAllSuccessors(memberId, option, includeSelf) {
   return filteredMembers;
 }
 
+async function check_promotion_eligibility(member) {
+  return new Promise(async (resolve, reject) => {
+    // Check Current Tier
+    let designation = await psdsgpar.findOne({
+      where: {
+        psdsgcde: member.psmbrtyp
+      }, raw: true
+    });
+
+    if (designation.psdsgtue == 'Y') {
+      // Check Promotion Rules
+      let last_tier_date = new Date(member.psmbrtad);
+      last_tier_date.setHours(0, 0, 0, 0);
+      let today_date = new Date();
+      today_date.setHours(23, 59, 59, 999);
+
+      let next_promotion_date = new Date(last_tier_date);
+      next_promotion_date.setHours(23, 59, 59, 999);
+      if (designation.psdsgust == 'MTH') {
+        next_promotion_date.setMonth(next_promotion_date.getMonth() + parseInt(designation.psdsgusd));
+      } else if (designation.psdsgust == 'YRS') {
+        next_promotion_date.setFullYear(next_promotion_date.getFullYear() + parseInt(designation.psdsgusd))
+      } else {
+        next_promotion_date.setDate(next_promotion_date.getDate() + parseInt(designation.psdsgusd))
+      }
+
+      // 1. Check Sales -- Group
+      let group_sales = await get_group_sales(member.psmbruid, last_tier_date, next_promotion_date, designation.psdsgsst);
+      if (parseFloat(group_sales) < parseFloat(designation.psdsgugs)) return resolve(false) // Not Eligible
+
+      // 2. Check Sales -- Personal
+      let personal_sales = await get_personal_sales(member.psmbruid, last_tier_date, next_promotion_date, designation.psdsgsst);
+      if (parseFloat(personal_sales) < parseFloat(designation.psdsgugs)) return resolve(false) // Not Eligible
+
+      // 3. Check Number of Promotion to x Rank
+      let new_recruit_count = await get_new_recruit_count(member.psmbruid, last_tier_date, next_promotion_date, designation.psdsguss, designation.psdsgsst);
+      if (parseInt(new_recruit_count) < parseInt(designation.psdsgunr)) return resolve(false) // Not Eligible
+
+      // 4. Check Number of Promotion 
+
+      // 5. Write to Promotion Record
+
+    }
+  })
+}
+
+function get_personal_sales(member_id, from_date, to_date, sales_type) {
+  return new Promise(async (resolve, reject) => {
+    let sales = await psconmas.sum('psconamt', {
+      where: {
+        psmbruid: member_id,
+        pscomstp: sales_type,
+        psconesd:
+        {
+          [Op.and]: [
+            { [Op.gte]: from_date },
+            { [Op.lte]: to_date }
+          ]
+        }
+      }
+    }).catch(err => {
+      console.log("Error Calculating Sales", err);
+      return resolve(0);
+    })
+
+    return resolve(parseFloat(sales))
+  })
+}
+
+function get_group_sales(member_id, from_date, to_date, sales_type) {
+  return new Promise(async (resolve, reject) => {
+    let direct_agents = await psmbrprf.findAll({
+      where: {
+        psaplrcb: member_id
+      }, raw: true, attributes: ['psmbruid']
+    });
+
+    let total_sales = 0;
+    for (var i = 0; i < direct_agents.length; i++) {
+      let agt = direct_agents[i];
+
+      let sales = await get_personal_sales(agt.psmbruid, from_date, to_date, sales_type).catch(err => {
+        console.log("Failed to get Sales for Download: " + agt.psmbruid);
+        return 0;
+      });
+      total_sales = total_sales + parseFloat(sales);
+    }
+
+    let personal_sales = await get_personal_sales(member_id, from_date, to_date, sales_type).catch(err => {
+      console.log("Failed to get Personal Sales");
+      return 0;
+    });
+
+    total_sales = total_sales + parseFloat(personal_sales);
+
+    return resolve(total_sales);
+  })
+}
+
+function get_new_recruit_count(member_id, from_date, to_date, sales_requirement, sales_type) {
+  return new Promise(async (resolve, reject) => {
+    let new_recruits = await psagtapl.findAll({
+      where: {
+        psaplrcb: member_id,
+        psaplsts: "APV",
+        psaplapd: {
+          [Op.and]: [
+            { [Op.gte]: from_date },
+            { [Op.lte]: to_date }
+          ]
+        }
+      }, raw: true, attributes: ['psaplref']
+    }).catch(err => {
+      console.log("Count new Recruits Error", err);
+      return resolve(0);
+    });
+
+    let sales = [];
+    if (sales_requirement && !_.isEmpty('' + sales_requirement)) {
+      for (var i = 0; i < new_recruits.length; i++) {
+        let obj = new_recruits[i];
+
+        // Find Member
+        let member = await psmbrprf.findOne({
+          where: {
+            psaplref: obj.psaplref
+          }, raw: true, attributes: ['psmbruid']
+        });
+
+        if (member) {
+          let sales_count = await psconmas.count({
+            where: {
+              psmbruid: member_id,
+              pscomstp: sales_type,
+              psconesd:
+              {
+                [Op.and]: [
+                  { [Op.gte]: from_date },
+                  { [Op.lte]: to_date }
+                ]
+              }
+            }
+          });
+
+          if (parseInt(sales_count) >= parseInt(sales_count)) {
+            sales.push(obj)
+          }
+        }
+      }
+    } else sales = new_recruits;
+    return resolve(sales.length);
+  })
+}
+
+function get_downline_promotion_count(member_id, from_date, to_date) {
+  return new Promise(async (resolve, reject) => {
+    // Ask if its count by people or by number of times promoted
+    // Meaning that same person promote 2 times its counted as 1 or 2 ?
+  })
+}
 
 module.exports = {
   member_current_tier,
@@ -362,4 +524,5 @@ module.exports = {
   adjust_member_tier,
   get_display_name,
   getAllSuccessors,
+
 };
