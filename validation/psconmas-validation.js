@@ -29,7 +29,7 @@ module.exports = function validatePsconmasInput(data, type) {
   // }
 
   if (Validator.isEmpty(data.pscomtna)) {
-    errors.pscomtna = "FIELDISREQUIRED";
+    // errors.pscomtna = "FIELDISREQUIRED";
   } else if (data.pscomtna.length > 255) {
     errors.pscomtna = 'INVALIDVALUELENGTH&255';
   }
