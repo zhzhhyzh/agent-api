@@ -319,7 +319,7 @@ exports.create = async (req, res) => {
       psconamt: req.body.psconamt,
       psprdcde: req.body.psprdcde,
       psconsbd: new Date(),
-      pscomtna: req.bodyl.pscomtna,
+      pscomtna: req.body.pscomtna,
       pscomtrc: req.body.pscomtrc,
       pscomtrn: req.body.pscomtrn,
 
@@ -493,7 +493,7 @@ exports.update = async (req, res) => {
     // Update `psconmas` contract record
     const updatedContract = {
       psconexd: generateMaturityDate(req.body.psconesd, yearsToAdd),
-      pscomtna: req.bodyl.pscomtna,
+      pscomtna: req.body.pscomtna,
       pscomtrc: req.body.pscomtrc,
       pscomtrn: req.body.pscomtrn,
       psconsbd: req.body.psconsbd,
