@@ -332,7 +332,7 @@ exports.create = async (req, res) => {
     // Create `psconpsn` person record
     const newPerson = {
       psconuid: contractData.psconuid,
-      pspsnuid: req.body.pscifuid, // Assuming this is passed in the request body
+      pspsnuid: req.body.newCifInd ? next_sqn : req.body.pscifuid,
       pspsntyp: "CUS", // Default to "CUS" if not provided
       // pspsndsg: req.body.pspsndsg, // Person's designation
     };
@@ -470,6 +470,17 @@ exports.update = async (req, res) => {
         return returnError(req,500,"UNEXPECTEDERROR",res)
 
       }
+        // Create `psconpsn` person record
+    const newPerson = {
+      psconuid: req.body.psconuid,
+      pspsnuid: req.body.newCifInd ? next_sqn : req.body.pscifuid,
+      pspsntyp: "CUS", // Default to "CUS" if not provided
+      // pspsndsg: req.body.pspsndsg, // Person's designation
+    };
+
+    await psconpsn.create(newPerson, { transaction: t });
+    // Create `psconpsn` person record
+
     }
     const psprdparRecord = await psprdpar.findOne({
       where: { psprdcde: req.body.psprdcde },
