@@ -16,6 +16,7 @@ const psuidrsv = db.psuidrsv;
 const psagtapl = db.psagtapl;
 const psconmas = db.psconmas;
 const psdsgpar = db.psdsgpar;
+const psmbrprm = db.psmbrprm;
 
 // Constant
 
@@ -355,6 +356,26 @@ async function getAllSuccessors(memberId, option, includeSelf) {
   return filteredMembers;
 }
 
+async function get_member_details(member_id) {
+  return new Promise(async (resolve, reject) => {
+    let member = await psmbrprf.findOne({
+      where: {
+        psmbruid: member_id
+      }, raw: true
+    });
+    if (!member) return reject("NORECORDFOUND");
+
+    member.application = await psagtapl.findOne({
+      where: {
+        psaplref: member.psaplref
+      }, raw: true
+    });
+    if (!member.application) return reject("NORECORDFOUND");
+
+    return resolve(member);
+  })
+}
+
 async function check_promotion_eligibility(member) {
   return new Promise(async (resolve, reject) => {
     // Check Current Tier
@@ -394,9 +415,20 @@ async function check_promotion_eligibility(member) {
       if (parseInt(new_recruit_count) < parseInt(designation.psdsgunr)) return resolve(false) // Not Eligible
 
       // 4. Check Number of Promotion 
+      let downline_promotion_count = await get_downline_promotion_count(member.psmbruid, last_tier_date, next_promotion_date, designation.psdsgupr)
+      if (parseInt(downline_promotion_count) < parseInt(designation.psdsgupn)) return resolve(false) // Not Eligible
 
       // 5. Write to Promotion Record
+      await psmbrprm.create({
+        psprmref: uuidv4(),
+        psmbruid: member.psmbruid,
+        psprmcur: member.psmbrrol,
+        psprmnxt: designation.psdsgcde,
+        psprmind: "U",
+        psprmpsd: new Date(),
+      });
 
+      return resolve(true);
     }
   })
 }
@@ -454,7 +486,7 @@ function get_group_sales(member_id, from_date, to_date, sales_type) {
   })
 }
 
-function get_new_recruit_count(member_id, from_date, to_date, sales_requirement, sales_type) {
+function get_new_recruit_count(member_id, from_date, to_date, sales_requirement, sales_type, obj_indicator) {
   return new Promise(async (resolve, reject) => {
     let new_recruits = await psagtapl.findAll({
       where: {
@@ -472,22 +504,26 @@ function get_new_recruit_count(member_id, from_date, to_date, sales_requirement,
       return resolve(0);
     });
 
+    for (var i = 0; i < new_recruits.length; i++) {
+      let obj = new_recruits[i];
+      let member = await psmbrprf.findOne({
+        where: {
+          psaplref: obj.psaplref
+        }, raw: true, attributes: ['psmbruid']
+      });
+      if (member) obj.member_id = member.psmbruid
+      else obj.member_id = "";
+    }
+
     let sales = [];
     if (sales_requirement && !_.isEmpty('' + sales_requirement)) {
       for (var i = 0; i < new_recruits.length; i++) {
         let obj = new_recruits[i];
 
-        // Find Member
-        let member = await psmbrprf.findOne({
-          where: {
-            psaplref: obj.psaplref
-          }, raw: true, attributes: ['psmbruid']
-        });
-
-        if (member) {
+        if (obj.member_id && !_.isEmpty(obj.member_id)) {
           let sales_count = await psconmas.count({
             where: {
-              psmbruid: member_id,
+              psmbruid: obj.member_id,
               pscomstp: sales_type,
               psconesd:
               {
@@ -499,23 +535,73 @@ function get_new_recruit_count(member_id, from_date, to_date, sales_requirement,
             }
           });
 
-          if (parseInt(sales_count) >= parseInt(sales_count)) {
+          if (parseInt(sales_count) >= parseInt(sales_requirement)) {
+            obj.sales_count = sales_count;
             sales.push(obj)
           }
         }
       }
     } else sales = new_recruits;
-    return resolve(sales.length);
+
+    if (obj_indicator) return resolve(sales);
+    else return resolve(sales.length);
   })
 }
 
-function get_downline_promotion_count(member_id, from_date, to_date) {
+function get_downline_promotion_count(member_id, from_date, to_date, promote_to, obj_indicator) {
   return new Promise(async (resolve, reject) => {
-    // Ask if its count by people or by number of times promoted
-    // Meaning that same person promote 2 times its counted as 1 or 2 ?
+    // Get Downline Members
+    let downlines = await psmbrprf.findAll({
+      where: {
+        psaplrcb: member_id
+      }, raw: true, attributes: ['psmbruid']
+    });
+
+    let downline_uid = [];
+    for (var i = 0; i < downlines.length; i++) {
+      let obj = downlines[i];
+      downline_uid.push(obj.psmbruid)
+    }
+
+    // Check Recent Promotions
+    let promoted_member = await psmbrths.findAll({
+      where: {
+        psmbruid: downline_uid,
+        psmbrind: "U",
+        psmbrtie: promote_to,
+        createdAt: {
+          [Op.and]: [
+            { [Op.gte]: from_date },
+            { [Op.lte]: to_date },
+          ]
+        }
+      }, raw: true
+    });
+
+    if (obj_indicator) return resolve(promoted_member)
+    else return resolve(promoted_member.length);
   })
 }
 
+function get_member_contract_count(member_id, from_date, to_date, sales_type) {
+  return new Promise(async (resolve, reject) => {
+    let sales_count = await psconmas.count({
+      where: {
+        psmbruid: member_id,
+        pscomstp: sales_type,
+        psconesd:
+        {
+          [Op.and]: [
+            { [Op.gte]: from_date },
+            { [Op.lte]: to_date }
+          ]
+        }
+      }
+    });
+
+    return resolve(sales_count ? parseInt(sales_count) : 0)
+  })
+}
 module.exports = {
   member_current_tier,
   member_appointment,
@@ -524,5 +610,11 @@ module.exports = {
   adjust_member_tier,
   get_display_name,
   getAllSuccessors,
-
+  check_promotion_eligibility,
+  get_personal_sales,
+  get_group_sales,
+  get_new_recruit_count,
+  get_downline_promotion_count,
+  get_member_details,
+  get_member_contract_count
 };
