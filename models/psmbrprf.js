@@ -39,8 +39,8 @@ module.exports = (sequelize, Sequelize) => {
       },
       psmbrsts: {
         type: Sequelize.STRING(10),
-        defaultValue: "",
-        // Agent Status
+        defaultValue: "A",
+        // Agent Status (A - Active, D - Dormant)
       },
       psmbrstd: {
         type: Sequelize.DATE,
@@ -86,7 +86,7 @@ module.exports = (sequelize, Sequelize) => {
       indexes: [
         {
           unique: true,
-          fields: ["psmbruid"],
+          fields: ["psmbruid", 'psmbreml', 'psaplrcb'],
         },
       ],
     }
