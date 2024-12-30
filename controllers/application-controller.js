@@ -776,7 +776,7 @@ exports.approval = async (req, res) => {
 
       // Retrieve Application Start Sequence
       let sqn = await common.retrieveSpecificGenCodes(req, "MBR", "SEQN");
-      if (!sqn || _.isEmpty(sqn.prgedesc)) sqn = "800";
+      if (!sqn || _.isEmpty(sqn.prgedesc)) sqn = "1000";
       else sqn = sqn.prgedesc;
 
       // Generate Application ID
