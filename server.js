@@ -43,6 +43,7 @@ const prawrkgrp = require("./routes/prawrkgrp");
 const prrpttmp = require("./routes/prrpttmp");
 const psconmas = require("./routes/psconmas");
 const pscifmas = require("./routes/pscifmas");
+const psmbrprm = require("./routes/psmbrprm");
 
 // MISC Routes
 const document = require('./routes/document');
@@ -117,6 +118,7 @@ app.use('/api/prawrkgrp', prawrkgrp);
 app.use('/api/prrpttmp', prrpttmp);
 app.use('/api/psconmas', psconmas);
 app.use('/api/pscifmas', pscifmas);
+app.use('/api/psmbrprm', psmbrprm);
 
 // MISC Routes
 app.use('/api/document', document);
