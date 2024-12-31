@@ -208,7 +208,7 @@ function adjust_member_tier(member_id, designation) {
 
     await psmbrprf.update(
       {
-        psmbrtyp: tier,
+        psmbrtyp: designation,
       },
       {
         where: {
