@@ -70,6 +70,11 @@ module.exports = (sequelize, Sequelize) => {
         type: Sequelize.STRING(255),
         allowNull: false // Recruited By
       },
+      psmbrpln: {
+        type: Sequelize.STRING(10),
+        defaultValue: "1"
+        // Member Preferred Language (LANG: 1 - English, 2 - Chinese, 3 - Malay)
+      },
       crtuser: {
         type: Sequelize.STRING(255),
         defaultValue: "",
