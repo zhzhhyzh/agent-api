@@ -1655,7 +1655,7 @@ module.exports = {
   // sendEmail: sendEmail,
   push: push,
   webPush: webPush,
-  sendEmail: tcSendEmail,
+  sendEmail: aliSendEmail,
   sgSendEmail: sgSendEmail,
   bulkPush: bulkPush,
   chatPush: chatPush,
