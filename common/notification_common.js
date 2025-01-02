@@ -1236,7 +1236,7 @@ function sendPushNotification(expoPushTokens, body, title, type, pushNotkeyBody,
   })
 }
 
-function sendEmail(email_address, template_code, payload, cc) {
+function triggerSendEmail(email_address, template_code, payload, cc) {
   return new Promise(async (resolve, reject) => {
     let notipf = await getTemplateInformation(
       template_code,
@@ -1286,5 +1286,6 @@ module.exports = {
   formatOtherContent,
   getTemplateInformation,
   filterByNotificationPermission,
-  expoSendPush
+  expoSendPush,
+  triggerSendEmail
 };
