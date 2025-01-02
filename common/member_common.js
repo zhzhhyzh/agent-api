@@ -172,7 +172,7 @@ function adjust_member_tier(member_id, designation) {
         psmbruid: member_id,
       },
       raw: true,
-      attributes: ["psmbrtyp"],
+      attributes: ["psmbrtie"],
       limit: 1,
       order: [["createdAt", "desc"]],
     });
@@ -208,7 +208,7 @@ function adjust_member_tier(member_id, designation) {
 
     await psmbrprf.update(
       {
-        psmbrtyp: tier,
+        psmbrtyp: designation,
       },
       {
         where: {

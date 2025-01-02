@@ -431,7 +431,7 @@ exports.list_recruitments = async (req, res) => {
         let promotion_details = await psmbrprm.findOne({
             where: {
                 psprmref: req.query.psprmref
-            }, raw: true, attributes: ['psmbruid']
+            }, raw: true, attributes: ['psmbruid', 'psprmcur']
         });
 
         if (!promotion_details) return returnError(req, 500, "NORECORDFOUND", res);
@@ -457,11 +457,13 @@ exports.list_recruitments = async (req, res) => {
                 next_promotion_date.setDate(next_promotion_date.getDate() + parseInt(designation.psdsgusd))
             }
 
-            const { count, rows } = await psmbrprf.findAll({
+            const { count, rows } = await psmbrprf.findAndCountAll({
+                limit: parseInt(limit),
+                offset: from,
                 where: {
                     psaplrcb: member.psmbruid,
                     psmbrsts: 'A'
-                }, raw: true, attributes: ['psmbruid', 'psmbrnme', 'createdAt'], limit: parseInt(limit), offset: from
+                }, raw: true, attributes: ['psmbruid', 'psmbrnme', 'createdAt']
             });
 
             let formatted = [];
