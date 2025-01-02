@@ -751,18 +751,17 @@ exports.approval = async (req, res) => {
       });
 
       if (template && !_.isEmpty(template.msg))
-        general.aliSendEmail(
-          req,
+         notification_common.triggerSendEmail(
           updatedApp.psapleml,
-          template.title,
-          template.msg,
-          "AGT",
-          true,
-          updatedApp.psaplref,
-          "",
-          "",
+          req.body.psaplsts === "APV" ? "APLAPV" : "APLREJ",
+          {
+            psaplsal: updatedApp.psaplsal,
+            psmbrnme: updatedApp.psaplnme,
+            psaplref: updatedApp.psaplref,
+            // psapltyp: application.application./psapltyp,
+            psapldat: await common.formatDateTime(updatedApp.psapldat, "12"),
+          },
           [],
-          req.body.psaplsts === "APV" ? "APLAPV" : "APLREJ"
         );
     }
     // Send Email & Push Notification
