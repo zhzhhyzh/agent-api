@@ -10,7 +10,7 @@ const fs = require("fs");
 const { v4: uuidv4 } = require("uuid");
 
 const generalConfig = require("../constant/generalConfig");
-elize = require("sequelize");
+const sequelize = require("sequelize");
 
 // Model
 
@@ -639,9 +639,20 @@ async function formatReceiver(email, channel) {
             attributes: ["psmbreml", "psmbrpln", "psmbruid"],
           });
           if (member) {
-            members.push(member.psmbreml);
+            let app_token = "";
+            if (channel == "PSH") {
+              let user = await psusrprf.findOne({
+                where: {
+                  psusrunm: member.psmbreml
+                }, raw: true, attributes: ['psapptkn']
+              })
+
+              members.push(user.psapptkn);
+              app_token = user.psapptkn;
+            } else members.push(member.psmbreml);
+
             member_pref_lang.push({
-              to: member.psmbreml,
+              to: channel == 'PSH' ? app_token : member.psmbreml,
               pref_lang: member.psmbrpln,
               uid: member.psmbruid,
             });
@@ -722,6 +733,7 @@ function getTemplateInformation(template_code, channel) {
     let template = await psnotipf.findOne({
       where: {
         psnotcde: template_code,
+        psnotchn: channel,
         psnotist: 'Y'
       }, raw: true
     });
@@ -1221,6 +1233,41 @@ function sendPushNotification(expoPushTokens, body, title, type, pushNotkeyBody,
       }
       return resolve(true);
     } else return resolve(false);
+  })
+}
+
+function sendEmail(email_address, template_code, payload, cc) {
+  return new Promise(async (resolve, reject) => {
+    let notipf = await getTemplateInformation(
+      template_code,
+      "EML"
+    );
+
+    if (!notipf) return resolve(false);
+
+    let receivers = await formatReceiver(email_address, "EML");
+    let members_with_lang =
+      receivers &&
+        receivers.members_lang &&
+        receivers.members_lang.length > 0
+        ? receivers.members_lang
+        : receivers.not_found;
+
+    if (members_with_lang.length > 0) {
+      let toSend = await formatEmailRecvContent(
+        members_with_lang,
+        notipf,
+        payload,
+        cc
+      );
+
+      await bulkSendEmail(toSend, "ADH", "SYS", "ALI", notipf.psnotcde)
+        .catch((err) => {
+          console.log("Send Email Error", err);
+        });
+
+      return resolve(true);
+    }
   })
 }
 
