@@ -44,6 +44,7 @@ const prrpttmp = require("./routes/prrpttmp");
 const psconmas = require("./routes/psconmas");
 const pscifmas = require("./routes/pscifmas");
 const psmbrprm = require("./routes/psmbrprm");
+const psddtpar = require("./routes/psddtpar");
 
 // MISC Routes
 const document = require('./routes/document');
@@ -58,7 +59,13 @@ const test = require('./routes/test');
 const otp = require('./routes/otp');
 const pssyspar = require('./routes/pssyspar');
 
+// Misc Middleware
+const logger = require('./common/logger');
+
 const app = express();
+
+// Apply Logger
+app.use(logger);
 
 const allowedURL = process.env.CORS_URL.split(',');
 app.use(cors({
@@ -119,6 +126,7 @@ app.use('/api/prrpttmp', prrpttmp);
 app.use('/api/psconmas', psconmas);
 app.use('/api/pscifmas', pscifmas);
 app.use('/api/psmbrprm', psmbrprm);
+app.use('/api/psddtpar', psddtpar);
 
 // MISC Routes
 app.use('/api/document', document);
