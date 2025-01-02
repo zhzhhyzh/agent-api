@@ -751,7 +751,7 @@ exports.approval = async (req, res) => {
       });
 
       if (template && !_.isEmpty(template.msg))
-        general.sendEmail(
+        general.aliSendEmail(
           req,
           updatedApp.psapleml,
           template.title,
