@@ -293,27 +293,31 @@ async function getAllSuccessors(memberId, option, includeSelf) {
     acc[member.psmbruid] = member;
     return acc;
   }, {});
+  // const memberDict2 = members.reduce((acc, member) => {
+  //   acc[member.psaplrcb] = member;
+  //   return acc;
+  // }, {});
 
-  const appDict = applications.reduce((acc, app) => {
-    acc[app.psaplref] = app;
-    return acc;
-  }, {});
+  // const appDict = applications.reduce((acc, app) => {
+  //   acc[app.psaplref] = app;
+  //   return acc;
+  // }, {});
 
-  const appDict2 = applications.reduce((acc, app) => {
-    acc[app.psaplidn] = app;
-    return acc;
-  }, {});
+  // const appDict2 = applications.reduce((acc, app) => {
+  //   acc[app.psaplidn] = app;
+  //   return acc;
+  // }, {});
 
   // Add id and prev fields for each member in one go.
   const items = members.map(member => {
-    const app = appDict[member.psaplref];
-    if (app) {
-      member.id = app.psaplidn;
-      member.prev = appDict2[app.psaplrcb]?.psaplidn || "";
-    } else {
-      member.id = null;
-      member.prev = "";
-    }
+    // const app = appDict[member.psaplref];
+    // if (app) {
+      member.id = member.psmbruid;
+      member.prev = memberDict[member.psaplrcb]?.psmbruid || "";
+    // } else {
+    //   member.id = null;
+    //   member.prev = "";
+    // }
     return member;
   });
 
@@ -323,10 +327,10 @@ async function getAllSuccessors(memberId, option, includeSelf) {
 
   // Find the initial application object for the given memberId.
   const currentMbrObj = memberDict[memberId];
-  const currentAplObj = appDict[currentMbrObj?.psaplref];
+  // const currentAplObj = appDict[currentMbrObj?.psaplref];
 
   // Stack-based DFS to find all successors.
-  const stack = [{ id: currentAplObj?.psaplidn, ...currentAplObj, ...currentMbrObj }];
+  const stack = [{ id: currentMbrObj?.psmbruid, ...currentMbrObj }];
   while (stack.length > 0) {
     const currentItem = stack.pop();
     if (!currentItem || visited.has(currentItem.id)) continue;
@@ -335,7 +339,7 @@ async function getAllSuccessors(memberId, option, includeSelf) {
     if (includeSelf) {
       result.push(currentItem);
     } else {
-      if (currentItem.id !== currentAplObj?.psaplidn)
+      if (currentItem.id !== currentMbrObj?.psmbruid)
         result.push(currentItem);
 
     }
