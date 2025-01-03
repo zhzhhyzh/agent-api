@@ -248,7 +248,7 @@ exports.list_sales = async (req, res) => {
             }
             related_member_ids.push(member.psmbruid);
 
-            const { count, rows } = await psconmas.findAll({
+            const { count, rows } = await psconmas.findAndCountAll({
                 where: {
                     psmbruid: related_member_ids,
                     pscomstp: designation.psdsgsst,
@@ -366,7 +366,7 @@ exports.list_promotions = async (req, res) => {
                 related_member_ids.push(related_group_members[i].psmbruid);
             }
 
-            const { count, rows } = await psmbrths.findAll({
+            const { count, rows } = await psmbrths.findAndCountAll({
                 where: {
                     psmbruid: related_member_ids,
                     psmbrpte: { [Op.ne]: "" },
