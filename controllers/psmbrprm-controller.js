@@ -8,6 +8,7 @@ const psmbrprm = db.psmbrprm;
 const psdsgpar = db.psdsgpar;
 const psconmas = db.psconmas;
 const psmbrths = db.psmbrths;
+const psprdpar = db.psprdpar;
 
 // Common Function
 const Op = db.Sequelize.Op;
@@ -129,7 +130,7 @@ exports.findOne = async (req, res) => {
             where: {
                 psprmref: req.query.psprmref
             }, raw: true, attributes: {
-                exclude: ['createdAt', 'updatedAt']
+                exclude: ['updatedAt']
             }
         });
 
@@ -153,6 +154,8 @@ exports.findOne = async (req, res) => {
             promotion_details.eligibility_start = previous_dsg_date;
             promotion_details.eligibility_end = new Date();
 
+            promotion_details.editable = checkAuthorityMapping(obj.psaplsts, req.user.psusrtyp);
+            promotion_details.actions = getActionsForStatus(obj.psaplsts);
             return returnSuccess(200, promotion_details, res);
 
             let next_promotion_date = new Date(last_tier_date);
@@ -557,3 +560,20 @@ function get_designation(dsg_code, locale) {
         else return resolve(dsg_code)
     })
 }
+
+const checkAuthorityMapping = (status, authority) =>
+    (status === "NEW" && authority === "AGT") ||
+    (status !== "NEW" &&
+      status !== "REJ" &&
+      status !== "APV" &&
+      authority === "ADM");
+  
+  function getActionsForStatus(status) {
+    const actionsMap = {
+      NEW: ["NEW", "PEN"],
+      PEN: ["PEN", "REJ", "PAV"],
+      PAV: ["PAV", "APV", "REJ"],
+    };
+  
+    return actionsMap[status] || [];
+  }
