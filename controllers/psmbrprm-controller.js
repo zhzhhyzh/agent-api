@@ -508,7 +508,7 @@ exports.update = async (req, res) => {
 
     let promotion_details = await psmbrprm.findOne({
         where: {
-            psprmref: req.query.psprmref
+            psprmref: req.body.psprmref
         }, raw: true, attributes: {
             exclude: ['createdAt', 'updatedAt']
         }
