@@ -154,8 +154,8 @@ exports.findOne = async (req, res) => {
             promotion_details.eligibility_start = previous_dsg_date;
             promotion_details.eligibility_end = new Date();
 
-            promotion_details.editable = checkAuthorityMapping(obj.psaplsts, req.user.psusrtyp);
-            promotion_details.actions = getActionsForStatus(obj.psaplsts);
+            promotion_details.editable = checkAuthorityMapping(promotion_details.psprmsts, req.user.psusrtyp);
+            promotion_details.actions = getActionsForStatus(promotion_details.psprmsts);
             return returnSuccess(200, promotion_details, res);
 
             let next_promotion_date = new Date(last_tier_date);
