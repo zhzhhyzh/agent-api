@@ -208,7 +208,7 @@ exports.list_sales = async (req, res) => {
         let promotion_details = await psmbrprm.findOne({
             where: {
                 psprmref: req.query.psprmref
-            }, raw: true, attributes: ['psmbruid']
+            }, raw: true, attributes: ['psmbruid','psprmcur']
         });
 
         if (!promotion_details) return returnError(req, 500, "NORECORDFOUND", res);
@@ -329,7 +329,7 @@ exports.list_promotions = async (req, res) => {
         let promotion_details = await psmbrprm.findOne({
             where: {
                 psprmref: req.query.psprmref
-            }, raw: true, attributes: ['psmbruid']
+            }, raw: true, attributes: ['psmbruid','psprmcur']
         });
 
         if (!promotion_details) return returnError(req, 500, "NORECORDFOUND", res);
