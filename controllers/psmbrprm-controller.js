@@ -533,7 +533,7 @@ exports.update = async (req, res) => {
     await psmbrprm.update({
         psprmsts: status,
         psprmstd: new Date(),
-        psprmapd: new Date(),
+        psprmapd: status == 'APV'?new Date():promotion_details?.psprmapd,
         psprmrmk: req.body.psprmrmk,
         psprmapv: req.user.psusrunm
     }, {
