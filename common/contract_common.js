@@ -16,6 +16,7 @@ const psmbrtrx = db.psmbrtrx;
 const pstrnscd = db.pstrnscd;
 const pswdypar = db.pswdypar;
 const psholpar = db.psholpar;
+const psddtpar = db.psddtpar;
 
 // Constant
 
@@ -369,32 +370,86 @@ function calculate_closing_date(submission_date, product) {
     submission_date = new Date(submission_date);
     submission_date.setHours(0, 0, 0, 0);
 
-    // Get Next Closing Date
-    let closing_date = new Date(submission_date);
-    let _date = parseInt(closing_date.getDate());
-    if (_date >= parseInt(product.psprddac)) closing_date.setDate(parseInt(product.psprdda2))
-    else closing_date.setDate(parseInt(product.psprddac))
+    // Check Monthly Closing Date Parameter
+    let submission_month = submission_date.getMonth() + 1;
+    let submission_year = submission_date.getFullYear();
+    let closing_date_par = await psddtpar.findOne({
+      where: {
+        psddtmnt: submission_month,
+        psddtyer: submission_year
+      }, raw: true
+    });
 
-    let roll_date = false;
-    // Check Working Day
-    let working_day_flag = await check_working_day(closing_date);
-    if (!working_day_flag) {
-      roll_date = true;
+    let closing_date = new Date(submission_date);
+    if (closing_date_par) {
+      let deal_date1 = new Date(closing_date_par.psddtvl1);
+      deal_date1.setHours(0, 0, 0, 0);
+      let deal_date2 = new Date(closing_date_par.psddtvl2);
+      deal_date2.setHours(0, 0, 0, 0);
+
+      if (submission_date.getTime() >= deal_date1.getTime()) closing_date = deal_date2
+      else closing_date = deal_date1
     } else {
-      // Check Holiday
-      let holiday_flag = await check_holiday(closing_date);
-      if (holiday_flag) roll_date = true;
+      // Get Next Closing Date
+      let _date = parseInt(closing_date.getDate());
+      if (_date >= parseInt(product.psprddac)) closing_date.setDate(parseInt(product.psprdda2))
+      else closing_date.setDate(parseInt(product.psprddac))
+
+      // let roll_date = false;
+      // // Check Working Day
+      // let working_day_flag = await check_working_day(closing_date);
+      // if (!working_day_flag) {
+      //   roll_date = true;
+      // } else {
+      //   // Check Holiday
+      //   let holiday_flag = await check_holiday(closing_date);
+      //   if (holiday_flag) roll_date = true;
+      // }
+
+      // if (roll_date) {
+      //   let next_date = submission_date;
+      //   if (product.psprddtp != 'N')
+      //     next_date = await move_date(submission_date, product.psprddtp);
+
+      //   return resolve(next_date);
+      // } else return resolve(submission_date);
     }
 
-    if (roll_date) {
-      let next_date = submission_date;
-      if (product.psprddtp != 'N')
-        next_date = await move_date(submission_date, product.psprddtp);
-
-      return resolve(next_date);
-    } else return resolve(submission_date);
+    return resolve(closing_date);
   })
 }
+
+// function calculate_closing_date(submission_date, product) {
+//   return new Promise(async (resolve, reject) => {
+//     submission_date = new Date(submission_date);
+//     submission_date.setHours(0, 0, 0, 0);
+
+//     // Get Next Closing Date
+//     let closing_date = new Date(submission_date);
+//     let _date = parseInt(closing_date.getDate());
+//     if (_date >= parseInt(product.psprddac)) closing_date.setDate(parseInt(product.psprdda2))
+//     else closing_date.setDate(parseInt(product.psprddac))
+
+//     let roll_date = false;
+//     // Check Working Day
+//     let working_day_flag = await check_working_day(closing_date);
+//     if (!working_day_flag) {
+//       roll_date = true;
+//     } else {
+//       // Check Holiday
+//       let holiday_flag = await check_holiday(closing_date);
+//       if (holiday_flag) roll_date = true;
+//     }
+
+//     if (roll_date) {
+//       let next_date = submission_date;
+//       if (product.psprddtp != 'N')
+//         next_date = await move_date(submission_date, product.psprddtp);
+
+//       return resolve(next_date);
+//     } else return resolve(submission_date);
+//   })
+// }
 
 function day_mapping(day_index) {
   return new Promise((resolve, reject) => {
