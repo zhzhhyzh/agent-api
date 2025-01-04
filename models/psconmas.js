@@ -84,7 +84,16 @@ module.exports = (sequelize, Sequelize) => {
         // allowNull: false,
         // Trustdeed Returned Date
       },
-
+      psconfcd: {
+        type: Sequelize.DATE,
+        // allowNull: false,
+        // First Commission Issue Date
+      },
+      psconncd: {
+        type: Sequelize.DATE,
+        // allowNull: false,
+        // Next Commission Issue Date
+      },
       // psconrmk: {
       //   type: Sequelize.TEXT,
       //   // Remarks
