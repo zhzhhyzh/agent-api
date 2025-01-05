@@ -309,7 +309,7 @@ exports.create = async (req, res) => {
         ? parseInt(psprdparRecord.psprdten)
         : 0;
 
-        let closing_date = await calculate_closing_date(req.body.psconsbd)
+        let closing_date = await calculate_closing_date(req.body.psconsbd,psprdparRecord)
     // console.log(yearsToAdd, "years");
     // Create `psconmas` contract record
     const newContract = {
