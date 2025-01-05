@@ -57,7 +57,7 @@ module.exports = function validatePsconmasInput(data, type) {
 
   // Validate psconesd
   if (Validator.isEmpty(data.psconesd)) {
-    errors.psconesd = "FIELDISREQUIRED";
+    // errors.psconesd = "FIELDISREQUIRED";
   } else if (!Validator.isISO8601(data.psconesd)) {
     errors.psconesd = "INVALIDDATAVALUE";
   }

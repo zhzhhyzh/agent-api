@@ -22,6 +22,7 @@ const member_common = require("../common/member_common");
 // Input Validation
 const validatePsconmasInput = require("../validation/psconmas-validation");
 const validateCifmasInput = require("../validation/pscifmas-validation");
+const { calculate_closing_date } = require("../common/contract_common");
 
 exports.list = async (req, res) => {
   let limit = 10;
@@ -307,6 +308,8 @@ exports.create = async (req, res) => {
       psprdparRecord && psprdparRecord.psprdten
         ? parseInt(psprdparRecord.psprdten)
         : 0;
+
+        let closing_date = await calculate_closing_date(req.body.psconsbd)
     // console.log(yearsToAdd, "years");
     // Create `psconmas` contract record
     const newContract = {
@@ -316,12 +319,12 @@ exports.create = async (req, res) => {
       pscomstp: req.body.pscomstp,
       psconrmk: req.body.psconrmk,
       pscontyp: "N",
-      psconexd: generateMaturityDate(req.body.psconesd, yearsToAdd),
-      psconesd: new Date(),
+      psconexd: generateMaturityDate(closing_date, yearsToAdd),
+      psconesd: closing_date,
       pscifuid: req.body.newCifInd ? next_sqn : req.body.pscifuid,
       psconamt: req.body.psconamt,
       psprdcde: req.body.psprdcde,
-      psconsbd: new Date(),
+      psconsbd: req.body.psconsbd,
       pscomtna: req.body.pscomtna,
       pscomtrc: req.body.pscomtrc,
       pscomtrn: req.body.pscomtrn,
