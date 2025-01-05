@@ -451,6 +451,7 @@ exports.update = async (req, res) => {
     // Validation
     if (req.body.newCifInd) {
       const { errors, isValid } = validateCifmasInput(req.body, "A");
+      if(!req.body.psconesd) errors.psconesd = "FIELDISREQUIRED"
       if (!isValid) return returnError(req, 400, errors, res);
       // Retrieve Application Start Sequence
       let sqn = await common.retrieveSpecificGenCodes(req, "CIF", "SEQN");
@@ -508,7 +509,7 @@ exports.update = async (req, res) => {
       psprdparRecord && psprdparRecord.psprdten
         ? parseInt(psprdparRecord.psprdten)
         : 0;
-    console.log(yearsToAdd, "years");
+    // console.log(yearsToAdd, "years");
     // Update `psconmas` contract record
     const updatedContract = {
       psconexd: generateMaturityDate(req.body.psconesd, yearsToAdd),
