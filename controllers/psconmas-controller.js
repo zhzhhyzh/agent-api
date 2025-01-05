@@ -307,7 +307,7 @@ exports.create = async (req, res) => {
       psprdparRecord && psprdparRecord.psprdten
         ? parseInt(psprdparRecord.psprdten)
         : 0;
-    console.log(yearsToAdd, "years");
+    // console.log(yearsToAdd, "years");
     // Create `psconmas` contract record
     const newContract = {
       psmbruid: req.body.psmbruid,
@@ -325,6 +325,8 @@ exports.create = async (req, res) => {
       pscomtna: req.body.pscomtna,
       pscomtrc: req.body.pscomtrc,
       pscomtrn: req.body.pscomtrn,
+      pscomfcd: req.body.pscomfcd,
+      pscomncd: req.body.pscomncd,
 
       crtuser: req.user.psusrunm,
       mntuser: req.user.psusrunm,
@@ -520,6 +522,9 @@ exports.update = async (req, res) => {
       pscifuid: req.body.pscifuid,
       psconamt: req.body.psconamt,
       psprdcde: req.body.psprdcde,
+      pscomfcd: req.body.pscomfcd,
+      pscomncd: req.body.pscomncd,
+
       mntuser: req.user.psusrunm,
     };
 
