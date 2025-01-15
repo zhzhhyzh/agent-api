@@ -28,6 +28,7 @@ const common = require('../common/common');
 const connection = require("../common/db");
 const general = require('../common/general');
 const rc = require('../common/redis');
+const notification_common = require("../common/notification_common");
 
 // Input Validation
 const userCreationValidation = require('../validation/user-creation');
@@ -1756,12 +1757,12 @@ exports.admin_reset = async (req, res) => {
                         let members_with_lang = receivers.members_lang;
                         if (members_with_lang.length > 0) {
                             let toSend = await common.formatEmailRecvContent(members_with_lang, notipf, { psusrnam: user.psusrnam, psusrpwd: newPwd });
-                            await common.bulkSendEmail(toSend, "ADH", "SYS", channel, notipf.psnotcde).catch(err => {
+                            await notification_common.bulkSendEmail(toSend, "ADH", "SYS", channel, notipf.psnotcde).catch(err => {
                                 console.log("Send Email Error", err);
                             });
                         } else if (receivers.not_found.length > 0) {
                             let toSend = await common.formatEmailRecvContent(receivers.not_found, notipf, { psusrpwd: newPwd, psusrnam: user.psusrunm, weburl: process.env.LIMAU_URL });
-                            await common.bulkSendEmail(toSend, "ADH", "SYS", channel, notipf.psnotcde).catch(err => {
+                            await notification_common.bulkSendEmail(toSend, "ADH", "SYS", channel, notipf.psnotcde).catch(err => {
                                 console.log("Send Email Error", err);
                             });
                         }
