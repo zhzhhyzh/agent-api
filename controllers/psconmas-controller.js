@@ -621,19 +621,19 @@ exports.update = async (req, res) => {
 };
 
 exports.delete = (req, res) => {
-  if (!req.body.psconuid)
+  if (!req.body.id)
     return returnError(req, 500, "RECORDIDISREQUIRED", res);
 
   psconmas
     .findOne({
-      where: { psconuid: req.body.psconuid },
+      where: { psconuid: req.body.id },
       raw: true,
     })
     .then((contract) => {
       if (contract) {
         psconmas
           .destroy({
-            where: { psconuid: contract.psconuid },
+            where: { id: contract.id },
           })
           .then(() => {
             common.writeMntLog(
