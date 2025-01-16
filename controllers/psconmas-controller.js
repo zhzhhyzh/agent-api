@@ -294,16 +294,16 @@ exports.create = async (req, res) => {
       where: { psprdcde: req.body.psprdcde },
       raw: true,
     });
-    if (req.body.psconamt < psprdparRecord.psprdmin) {
-      return returnError(
-        req,
-        400,
-        {
-          psconamt: `Contract amount must be greater than ${await common.formatDecimal(parseFloat(psprdparRecord.psprdmin))}`,
-        },
-        res
-      );
-    }
+    // if (req.body.psconamt < psprdparRecord.psprdmin) {
+    //   return returnError(
+    //     req,
+    //     400,
+    //     {
+    //       psconamt: `Contract amount must be greater than ${await common.formatDecimal(parseFloat(psprdparRecord.psprdmin))}`,
+    //     },
+    //     res
+    //   );
+    // }
     const yearsToAdd =
       psprdparRecord && psprdparRecord.psprdten
         ? parseInt(psprdparRecord.psprdten)
