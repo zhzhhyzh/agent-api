@@ -294,16 +294,16 @@ exports.create = async (req, res) => {
       where: { psprdcde: req.body.psprdcde },
       raw: true,
     });
-    if (req.body.psconamt < psprdparRecord.psprdmin) {
-      return returnError(
-        req,
-        400,
-        {
-          psconamt: `Contract amount must be greater than ${await common.formatDecimal(parseFloat(psprdparRecord.psprdmin))}`,
-        },
-        res
-      );
-    }
+    // if (req.body.psconamt < psprdparRecord.psprdmin) {
+    //   return returnError(
+    //     req,
+    //     400,
+    //     {
+    //       psconamt: `Contract amount must be greater than ${await common.formatDecimal(parseFloat(psprdparRecord.psprdmin))}`,
+    //     },
+    //     res
+    //   );
+    // }
     const yearsToAdd =
       psprdparRecord && psprdparRecord.psprdten
         ? parseInt(psprdparRecord.psprdten)
@@ -621,19 +621,19 @@ exports.update = async (req, res) => {
 };
 
 exports.delete = (req, res) => {
-  if (!req.body.psconuid)
+  if (!req.body.id)
     return returnError(req, 500, "RECORDIDISREQUIRED", res);
 
   psconmas
     .findOne({
-      where: { psconuid: req.body.psconuid },
+      where: { psconuid: req.body.id },
       raw: true,
     })
     .then((contract) => {
       if (contract) {
         psconmas
           .destroy({
-            where: { psconuid: contract.psconuid },
+            where: { id: contract.id },
           })
           .then(() => {
             common.writeMntLog(

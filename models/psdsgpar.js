@@ -150,7 +150,7 @@ module.exports = (sequelize, Sequelize) => {
         psdsgtue: {
             type: Sequelize.STRING(10),
             allowNull: false,
-            default: 'Y'
+            defaultValue: 'Y'
             //Agent Tier Up Eligibility
         },
 

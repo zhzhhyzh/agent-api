@@ -34,31 +34,38 @@ module.exports = (passport) => {
 
             if (user.psusrtyp == "AGT") {
 
-              let mbr = await psmbrprf.findOne({
-                where: { psmbreml: user.psusrunm },
-                raw: true,
-                // attributes: ["psmbruid", "psmbrtad", "psmbrpln"],
-              });
-              if (mbr) {
-                user.psmbruid = mbr.psmbruid;
-                user.psmbrtad = mbr.psmbrtad;
-              } else {
-                user.psmbruid = "";
-                user.psmbrtad = "";
-              }
-
-              // let apl = await psagtapl.findOne({
-              //   where: { psaplidn: user.psusrunm },
+              // let mbr = await psmbrprf.findOne({
+              //   where: { psmbreml: user.psusrunm },
               //   raw: true,
               //   // attributes: ["psmbruid", "psmbrtad", "psmbrpln"],
               // });
-              // if (apl) {
-
+              // if (mbr) {
+              //   user.psmbruid = mbr.psmbruid;
+              //   user.psmbrtad = mbr.psmbrtad;
               // } else {
               //   user.psmbruid = "";
               //   user.psmbrtad = "";
-
               // }
+
+              let apl = await psagtapl.findOne({
+                where: { psaplidn: user.psusrunm },
+                raw: true,
+                // attributes: ["psmbruid", "psmbrtad", "psmbrpln"],
+              });
+              if (apl) {
+                let member = await psmbrprf.findOne({where:{psaplref: apl.psaplref},raw:true})
+                if(member) {
+                  user.psmbruid = member.psmbruid
+                  user.psmbrtad = member.psmbrtad
+                }else{
+                  user.psmbruid = "";
+                  user.psmbrtad = "";
+                }
+              } else {
+                user.psmbruid = "";
+                user.psmbrtad = "";
+
+              }
 
             }
 
