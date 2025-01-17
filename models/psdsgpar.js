@@ -177,12 +177,14 @@ module.exports = (sequelize, Sequelize) => {
         psdsgtue: {
             type: Sequelize.STRING(10),
             allowNull: false,
-            default: 'Y'
+            defaultValue: 'Y'
             //Agent Tier Up Eligibility
-        }
-        ,
-
-
+        },
+        psdsgmid: {
+            type: Sequelize.STRING(1),
+            defaultValue: 'Y'
+            //Agent Tier Down?
+        },
         crtuser: {
             type: Sequelize.STRING(25),
             allowNull: false
