@@ -210,6 +210,8 @@ exports.generate = async (req, res) => {
                             ...psmbrbnkobj,
                             ...psmbradrobj,
                         }
+
+                        obj.psmbrtad = await common.formatDate(obj.psmbrtad,"-")
                 // returnSuccess(
                 //     200,
                 //     {
@@ -238,11 +240,14 @@ exports.generate = async (req, res) => {
 
     if (rpt_type == "AGT" ) {
         header = [
+            { id: 'psmbruid', title: 'Agent ID' },
+            { id: 'psmbrtypdsc', title: 'Designation' },
+            { id: 'psmbrtad', title: 'Agent Start Date' },
+            { id: 'psaplrcb', title: 'Recruited By' },
             { id: 'psaplnme', title: 'Full Name' },
             { id: 'psaplnnm', title: 'Nick Name' },
             { id: 'psaplidt', title: 'ID Type' },
             { id: 'psaplidn', title: 'ID Number' },
-            { id: 'psaplrcb', title: 'Recruited By' },
             { id: 'psapltypdsc', title: 'Agent Class' },
             { id: 'psapldob', title: 'DOB / Incorporation' },
             { id: 'psaplacddsc', title: 'Academic Qualification' },
