@@ -75,10 +75,6 @@ module.exports = (sequelize, Sequelize) => {
             type: Sequelize.INTEGER,
             // Duration
         },
-        psdsgust: {
-            type: Sequelize.STRING(10),
-            //Duration Terms , TERMS
-        },
 
         psdsgunr: {
             type: Sequelize.INTEGER,
@@ -88,14 +84,7 @@ module.exports = (sequelize, Sequelize) => {
             type: Sequelize.INTEGER,
             //Number of Sales
         },
-        psdsgudr: {
-            type: Sequelize.INTEGER,
-            // Duration
-        },
-        psdsgudt: {
-            type: Sequelize.STRING(10),
-            //Duration Terms , TERMS
-        },
+
 
         psdsgupn: {
             type: Sequelize.INTEGER,
@@ -105,14 +94,8 @@ module.exports = (sequelize, Sequelize) => {
             type: Sequelize.STRING(10),
             //Promotion Designation
         },
-        psdsgupd: {
-            type: Sequelize.INTEGER,
-            // Duration
-        },
-        psdsgupt: {
-            type: Sequelize.STRING(10),
-            //Duration Terms , TERMS
-        },
+
+
 
 
         psdsgmgs: {
@@ -135,10 +118,7 @@ module.exports = (sequelize, Sequelize) => {
             type: Sequelize.INTEGER,
             // Duration
         },
-        psdsgmst: {
-            type: Sequelize.STRING(10),
-            //Duration Terms , TERMS
-        },
+
 
         psdsgmnr: {
             type: Sequelize.INTEGER,
@@ -152,10 +132,7 @@ module.exports = (sequelize, Sequelize) => {
             type: Sequelize.INTEGER,
             // Duration
         },
-        psdsgmdt: {
-            type: Sequelize.STRING(10),
-            //Duration Terms , TERMS
-        },
+
 
         psdsgmpn: {
             type: Sequelize.INTEGER,
@@ -169,20 +146,20 @@ module.exports = (sequelize, Sequelize) => {
             type: Sequelize.INTEGER,
             // Duration
         },
-        psdsgmpt: {
-            type: Sequelize.STRING(10),
-            //Duration Terms , TERMS
-        },
 
         psdsgtue: {
             type: Sequelize.STRING(10),
             allowNull: false,
-            default: 'Y'
+            defaultValue: 'Y'
             //Agent Tier Up Eligibility
-        }
-        ,
+        },
 
-
+        psdsgmid: {
+            type: Sequelize.STRING(10),
+            allowNull: false,
+            default: 'Y'
+            //Maintaining Level Eligibility Rules
+        },
         crtuser: {
             type: Sequelize.STRING(25),
             allowNull: false
