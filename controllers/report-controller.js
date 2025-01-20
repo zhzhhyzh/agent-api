@@ -200,7 +200,15 @@ exports.generate = async (req, res) => {
                     });
                     mbr.psmbrtypdsc = mbrtyp ? mbrtyp.psdsgdsc : mbr.psmbrtyp;
                 }
-    
+                
+                obj =  {
+                            recruited_by,
+                            ...mbr,
+                            ...obj,
+                            ...application,
+                            ...psmbrbnkobj,
+                            ...psmbradrobj,
+                        }
                 // returnSuccess(
                 //     200,
                 //     {
@@ -215,7 +223,7 @@ exports.generate = async (req, res) => {
                 // );
             } catch (err) {
                 console.error(err);
-                returnError(req, 500, "UNEXPECTEDERROR", res);
+                return returnError(req, 500, "UNEXPECTEDERROR", res);
             }
         }
     
