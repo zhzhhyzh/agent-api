@@ -11,6 +11,7 @@ const _ = require('lodash');
 const fs = require('fs');
 const db_query = require('../common/db').sequelize;
 const sequelize = require("sequelize");
+const { getAllSuccessors } = require("../common/member_common");
 
 // Model
 const psmbrprf = db.psmbrprf;
@@ -20,6 +21,8 @@ const psusrprf = db.psusrprf;
 const pstrnscd = db.pstrnscd;
 const pstiepar = db.pstiepar;
 const psmbrodr = db.psmbrodr;
+const psmbrbnk = db.psmbrbnk;
+const psmbradr = db.psmbradr;
 
 // Path Variable
 const RPTPath = config.reportPath;
@@ -87,232 +90,165 @@ exports.generate = async (req, res) => {
         end_date.setHours(23, 59, 59, 999);
     }
 
-    if (rpt_type == "ERN" || rpt_type == "RDP") {
-        let option = {
-            pstrxsts: "C"
-        };
-        if (rpt_type == "ERN") option.pstrxcde = ['20'] // Earning Transaction Code
-        else option.pstrxcde = ['50'] // Redemption Transaction Code
-
-        if (start_date && !_.isNaN(start_date.getTime())) {
-            if (end_date && !_.isNaN(end_date.getTime())) {
-                option.pstrxdat = {
-                    [Op.and]: [
-                        { [Op.gte]: start_date },
-                        { [Op.lte]: end_date }
-                    ]
-                }
-            } else {
-                option.pstrxdat = { [Op.gte]: start_date }
-            }
-        } else {
-            if (end_date && !_.isNaN(end_date.getTime())) {
-                option.pstrxdat = {
-                    [Op.lte]: end_date
-                }
-            } else {
-                let today = new Date();
-                today.setHours(23, 59, 59, 999);
-                option.pstrxdat = {
-                    [Op.lte]: today
-                }
-                // return returnError(req, 500, "DATERANGEISREQUIRED", res);
-            }
-        }
-
-        rows = await psmbrtrx.findAll({
-            where: option, raw: true, order: [['createdAt', 'asc']]
-        });
-    } else if (rpt_type == "ODR") {
-        let option = {
-            // psodrsts: "C"
-        };
-
-        if (start_date && !_.isNaN(start_date.getTime())) {
-            if (end_date && !_.isNaN(end_date.getTime())) {
-                option.createdAt = {
-                    [Op.and]: [
-                        { [Op.gte]: start_date },
-                        { [Op.lte]: end_date }
-                    ]
-                }
-            } else {
-                option.createdAt = { [Op.gte]: start_date }
-            }
-        } else {
-            if (end_date && !_.isNaN(end_date.getTime())) {
-                option.createdAt = {
-                    [Op.lte]: end_date
-                }
-            } else {
-                let today = new Date();
-                today.setHours(23, 59, 59, 999);
-                option.createdAt = {
-                    [Op.lte]: today
-                }
-            }
-        }
-
-        rows = await psmbrodr.findAll({
-            where: option, raw: true, order: [['createdAt', 'asc']]
-        });
-    }
-    else {
-        let option = {};
-        if (start_date && !_.isNaN(start_date.getTime())) {
-            if (end_date && !_.isNaN(end_date.getTime())) {
-                option.createdAt = {
-                    [Op.and]: [
-                        { [Op.gte]: start_date },
-                        { [Op.lte]: end_date }
-                    ]
-                }
-            } else {
-                option.createdAt = { [Op.gte]: start_date }
-            }
-        } else {
-            if (end_date && !_.isNaN(end_date.getTime())) {
-                option.createdAt = {
-                    [Op.lte]: end_date
-                }
-            } else {
-                let today = new Date();
-                today.setHours(23, 59, 59, 999);
-                option.pstrxdat = {
-                    [Op.lte]: today
-                }
-                // return returnError(req, 500, "DATERANGEISREQUIRED", res);
-            }
-        }
-
-        rows = await psmbrprf.findAll({
-            where: option, raw: true, order: [['createdAt', 'asc']]
-        });
+    if (rpt_type == "AGT" ) {
+        rows = await getAllSuccessors(req.user.psmbruid,{},true,req.user.psusrtyp==="ADM")
     }
 
     let newRows = [];
     for (var i = 0; i < rows.length; i++) {
         let obj = rows[i];
-
-        if (rpt_type == "ERN" || rpt_type == "RDP") {
-            // Get Transaction Code
-            let trxcode = await pstrnscd.findOne({
-                where: {
-                    pstrnscd: obj.pstrxcde
-                }, raw: true
-            });
-            if (trxcode) {
-                obj.pstrxcdedsc = req.headers && req.headers['locale'] && !_.isEmpty(req.headers['locale']) && req.headers['locale'].toLowerCase() == 'zh' ? trxcode.pstrnlds : trxcode.pstrndsc;
-            } else obj.pstrxcdedsc = obj.pstrxcde;
-
-            // Get Member Name
-            let member = await psmbrprf.findOne({
-                where: {
-                    psmbruid: obj.psmbruid
-                }, raw: true
-            });
-            if (member) obj.psmbruiddsc = member.psmbrnam;
-            else obj.psmbruiddsc = obj.psmbruid;
-
-            // Get Member Tier
-            let tier = await pstiepar.findOne({
-                where: {
-                    pstiecde: obj.pstrxter
-                }, raw: true
-            });
-            if (tier) obj.pstrxterdsc = req.headers && req.headers['locale'] && !_.isEmpty(req.headers['locale']) && req.headers['locale'].toLowerCase() == 'zh' ? tier.pstields : tier.pstiedsc;
-            else obj.pstrxterdsc = obj.pstrxter
-
-            // Format Date
-            obj.pstrxdat = await common.formatDateTime(obj.pstrxdat, "12");
-        } else if (rpt_type == "ODR") {
-            // Get Member Name
-            let member = await psmbrprf.findOne({
-                where: {
-                    psmbruid: obj.psmbruid
-                }, raw: true, attributes: ['psmbrnam']
-            });
-            obj.psmbruiddsc = member && member.psmbrnam ? member.psmbrnam : "";
-
-            // Get Tier Description
-            let tier = await pstiepar.findOne({
-                where: {
-                    pstiecde: obj.psodrtie
-                }, raw: true, attributes: ['pstiedsc']
-            });
-            obj.pstrxterdsc = tier && tier.pstiedsc ? tier.pstiedsc : "";
-
-            // Get Order Status
-            let status = await common.retrieveSpecificGenCodes(null, "ODRSTS", obj.psodrsts);
-            if (status && !_.isEmpty(status.prgedesc)) obj.psodrstsdsc = status.prgedesc;
-
-            obj.psodramt = await common.format_number(obj.psodramt);
-            obj.psodroa1 = await common.format_number(obj.psodroa1);
-            obj.psodroa2 = await common.format_number(obj.psodroa2);
-            obj.psodroa3 = await common.format_number(obj.psodroa3);
-            obj.psodrds1 = await common.format_number(obj.psodrds1);
-            obj.createdAt = await common.formatDateTime(obj.createdAt, "12");
-            obj.createdAt = "'" + obj.createdAt;
-        } else {
-            let tier = await pstiepar.findOne({
-                where: {
-                    pstiecde: obj.psmbrtyp
-                }, raw: true
-            });
-            if (tier) obj.psmbrtypdsc = req.headers && req.headers['locale'] && !_.isEmpty(req.headers['locale']) && req.headers['locale'].toLowerCase() == 'zh' ? tier.pstields : tier.pstiedsc;
-            else obj.psmbrtypdsc = obj.pstrxter
-            obj.psmbrphn = "" + obj.psmbrphn;
-
-            obj.psmbracs = await common.format_number(obj.psmbracs);
-            obj.psmbrpts = parseInt(obj.psmbrpts);
-            obj.createdAt = await common.formatDateTime(obj.createdAt, "12");
-            obj.createdAt = "'" + obj.createdAt;
+        if (rpt_type === "AGT") {
+            let option = {};
+            if (req.body.psapltyp) option.psapltyp = req.body.psapltyp;
+            if (req.body.psaplrcb) option.psaplrcb = req.body.psaplrcb;
+            option["Op.and"] = [];
+            if (start_date) option["Op.and"].push({ psapldat: { [Op.gte]: start_date } });
+            if (end_date) option["Op.and"].push({ psapldat: { [Op.lte]: end_date } });
+    
+            try {
+                const mbr = await psmbrprf.findOne({
+                    where: { psmbruid: obj.psmbruid },
+                    raw: true,
+                });
+    
+                if (!mbr) {
+                    console.log(`No member found for UID: ${obj.psmbruid}`);
+                    continue; // Safe to use here since it's still in the same loop scope
+                }
+    
+                mbr.id = mbr.psmbruid;
+                let id = mbr.psaplref;
+    
+                const application = await psagtapl.findOne({
+                    where: { psaplref: id, ...option },
+                    raw: true,
+                });
+    
+                if (!application) {
+                    console.log(`No application found for REF: ${id}`);
+                    continue; // Safe here as well
+                }
+    
+                const psmbrbnkobj = await psmbrbnk.findOne({
+                    where: { psaplref: id },
+                    raw: true,
+                });
+    
+                const psmbradrobj = await psmbradr.findOne({
+                    where: { psaplref: id, psadrtyp: "REG" },
+                    raw: true,
+                });
+    
+                const psmbradrh = await psmbradr.findOne({
+                    where: { psaplref: id, psadrtyp: "HOME" },
+                    raw: true,
+                });
+    
+                let obj = {};
+    
+                // Assign values or empty strings for the "HOME" address fields
+                if (psmbradrh) {
+                    obj.psadrad1h = psmbradrh.psadrad1 || "";
+                    obj.psadrad2h = psmbradrh.psadrad2 || "";
+                    obj.psadrad3h = psmbradrh.psadrad3 || "";
+                    obj.psadrad4h = psmbradrh.psadrad4 || "";
+                    obj.psadradph = psmbradrh.psadradp || "";
+                    obj.psadradch = psmbradrh.psadradc || "";
+                    obj.psadradsh = psmbradrh.psadrads || "";
+                } else {
+                    obj.psadrad1h = "";
+                    obj.psadrad2h = "";
+                    obj.psadrad3h = "";
+                    obj.psadrad4h = "";
+                    obj.psadradph = "";
+                    obj.psadradch = "";
+                    obj.psadradsh = "";
+                }
+    
+                // Format dates
+                mbr.psmbrtad = await common.formatDate(mbr.psmbrtad, "-");
+                application.psaplstd = await common.formatDate(application.psaplstd, "-");
+    
+                let recruited_by = application.psaplrcb;
+                const recruited_by_application = await psagtapl.findOne({
+                    where: { psaplidn: application.psaplrcb },
+                    raw: true,
+                });
+    
+                if (recruited_by_application) {
+                    const member = await psmbrprf.findOne({
+                        where: { psaplref: recruited_by_application.psaplref },
+                        raw: true,
+                    });
+    
+                    if (member) {
+                        let dsg = await psdsgpar.findOne({
+                            where: { psdsgcde: member.psmbrtyp },
+                            raw: true,
+                        });
+    
+                        recruited_by = `${member.psmbruid} (${member.psmbrnme}) ${dsg ? dsg.psdsgdsc : member.psmbrtyp}`;
+                    }
+                }
+    
+                // Additional user status logic
+                if (mbr.psmbrtyp) {
+                    const mbrtyp = await psdsgpar.findOne({
+                        where: { psdsgcde: mbr.psmbrtyp },
+                        raw: true,
+                    });
+                    mbr.psmbrtypdsc = mbrtyp ? mbrtyp.psdsgdsc : mbr.psmbrtyp;
+                }
+    
+                returnSuccess(
+                    200,
+                    {
+                        recruited_by,
+                        ...mbr,
+                        ...obj,
+                        ...application,
+                        ...psmbrbnkobj,
+                        ...psmbradrobj,
+                    },
+                    res
+                );
+            } catch (err) {
+                console.error(err);
+                returnError(req, 500, "UNEXPECTEDERROR", res);
+            }
         }
-
+    
         newRows.push(obj);
     }
+    
 
     // Write to Excel
     let header = [
     ];
 
-    if (rpt_type == "ERN" || rpt_type == "RDP") {
+    if (rpt_type == "AGT" ) {
         header = [
-            { id: 'psmbruid', title: 'Card Number' },
-            { id: 'psmbruiddsc', title: 'Member Name' },
-            { id: 'pstrxterdsc', title: 'Member Tier' },
-            { id: 'psordref', title: 'Order Reference Number' },
-            { id: 'pstrxdat', title: 'Transaction Date' },
-            { id: 'pstrxcdedsc', title: 'Transaction Type' },
-            { id: 'pstrxamt', title: 'Transaction Amount' }
-        ]
-    } else if (rpt_type == "ODR") {
-        header = [
-            { id: 'psmbruid', title: 'Card Number' },
-            { id: 'psmbruiddsc', title: 'Member Name' },
-            { id: 'pstrxterdsc', title: 'Member Tier' },
-            { id: 'psextref', title: 'Receipt Number' },
-            { id: 'psodramt', title: 'Gross Amount' },
-            { id: 'psodroa1', title: 'Net Amount' },
-            { id: 'psodroa2', title: 'Tax Amount' },
-            { id: 'psodroa3', title: 'Rounding Amount' },
-            { id: 'psodrds1', title: 'Voucher Amount' },
-            { id: 'psodrstsdsc', title: 'Order Status' },
-            { id: 'createdAt', title: 'Order Date' },
-        ]
-    } else {
-        header = [
-            { id: 'psmbruid', title: 'Card Number' },
-            { id: 'psmbrnam', title: 'Member Name' },
-            { id: 'psmbrtypdsc', title: 'Member Tier' },
-            { id: 'psmbrphn', title: 'Member Phone Number' },
-            { id: 'psmbreml', title: 'Member Email Address' },
-            { id: 'psmbracs', title: 'Member Accumulated Spending (RM)' },
-            { id: 'psmbrpts', title: 'Member Points' },
-            { id: 'createdAt', title: 'Date Joined' }
+            { id: 'psaplnme', title: 'Full Name' },
+            { id: 'psaplnnm', title: 'Nick Name' },
+            { id: 'psaplidt', title: 'ID Type' },
+            { id: 'psaplidn', title: 'ID Number' },
+            { id: 'psaplrcb', title: 'Recruited By' },
+            { id: 'psapltypdsc', title: 'Agent Class' },
+            { id: 'psapldob', title: 'DOB / Incorporation' },
+            { id: 'psaplacddsc', title: 'Academic Qualification' },
+            { id: 'psaplcop', title: 'Current Occupation' },
+            { id: 'psaplicn', title: 'Income Tax Number' },
+            { id: 'psadrad1', title: 'Registered Address Line 1' },
+            { id: 'psadrad2', title: 'Registered Address Line 2' },
+            { id: 'psadradp', title: 'Postcode' },
+            { id: 'psadradc', title: 'City' },
+            { id: 'psadradsdsc', title: 'State' },
+            { id: 'psaplphn', title: 'Handphone No' },
+            { id: 'psbnknmedsc', title: 'Bank Name' },
+            { id: 'psbnkacn', title: 'Bank Account No.' },
+            { id: 'psbnkhol', title: 'Bank Account Name' },
         ]
     }
-
     // let report_type = await common.retrieveSpecificGenCodes(req, "RPTTYPE", rpt_type);
     let report_type = await common.retrieveSpecificGenCodes(null, 'RPTTYPE', rpt_type);
 
