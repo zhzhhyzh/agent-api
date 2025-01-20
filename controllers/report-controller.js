@@ -99,15 +99,16 @@ exports.generate = async (req, res) => {
         let obj = rows[i];
         if (rpt_type === "AGT") {
             let option = {};
-            if (req.body.psapltyp) option.psapltyp = req.body.psapltyp;
+            let mbrOption = {}
+            if (req.body.psmbrtyp) mbrOption.psmbrtyp = req.body.psmbrtyp;
             if (req.body.psaplrcb) option.psaplrcb = req.body.psaplrcb;
-            option["Op.and"] = [];
-            if (start_date) option["Op.and"].push({ psapldat: { [Op.gte]: start_date } });
-            if (end_date) option["Op.and"].push({ psapldat: { [Op.lte]: end_date } });
+            mbrOption["Op.and"] = [];
+            if (start_date) mbrOption["Op.and"].push({ psmbrtad: { [Op.gte]: start_date } });
+            if (end_date) mbrOption["Op.and"].push({ psmbrtad: { [Op.lte]: end_date } });
     
             try {
                 const mbr = await psmbrprf.findOne({
-                    where: { psmbruid: obj.psmbruid },
+                    where: { psmbruid: obj.psmbruid , ...mbrOption},
                     raw: true,
                 });
     
