@@ -145,7 +145,6 @@ exports.generate = async (req, res) => {
                     raw: true,
                 });
     
-                let obj = {};
     
                 // Assign values or empty strings for the "HOME" address fields
                 if (psmbradrh) {
