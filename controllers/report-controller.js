@@ -24,6 +24,7 @@ const psmbrodr = db.psmbrodr;
 const psmbrbnk = db.psmbrbnk;
 const psmbradr = db.psmbradr;
 const psagtapl = db.psagtapl
+const psdsgpar = db.psdsgpar
 
 // Path Variable
 const RPTPath = config.reportPath;
