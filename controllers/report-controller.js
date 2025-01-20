@@ -81,7 +81,7 @@ exports.generate = async (req, res) => {
                 end_date = new Date(to);
                 end_date.setHours(23, 59, 59, 999);
             } else {
-                return returnError(req, 500, "DATERANGEISREQUIRED", res);
+                // return returnError(req, 500, "DATERANGEISREQUIRED", res);
             }
         }
     } else if (type == "L") {
@@ -201,18 +201,18 @@ exports.generate = async (req, res) => {
                     mbr.psmbrtypdsc = mbrtyp ? mbrtyp.psdsgdsc : mbr.psmbrtyp;
                 }
     
-                returnSuccess(
-                    200,
-                    {
-                        recruited_by,
-                        ...mbr,
-                        ...obj,
-                        ...application,
-                        ...psmbrbnkobj,
-                        ...psmbradrobj,
-                    },
-                    res
-                );
+                // returnSuccess(
+                //     200,
+                //     {
+                //         recruited_by,
+                //         ...mbr,
+                //         ...obj,
+                //         ...application,
+                //         ...psmbrbnkobj,
+                //         ...psmbradrobj,
+                //     },
+                //     res
+                // );
             } catch (err) {
                 console.error(err);
                 returnError(req, 500, "UNEXPECTEDERROR", res);
