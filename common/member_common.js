@@ -209,6 +209,7 @@ function adjust_member_tier(member_id, designation) {
     await psmbrprf.update(
       {
         psmbrtyp: designation,
+        psmbrtad: new Date()
       },
       {
         where: {
@@ -430,6 +431,58 @@ async function check_promotion_eligibility(member) {
 
       return resolve(true);
     }
+  })
+}
+
+async function check_demotion(member, today) {
+  return new Promise(async (resolve, reject) => {
+    let member_last_tierup = new Date(member.psmbrtad);
+    let validate_date = new Date(member.psmbrtad);
+
+    let tier = await psdsgpar.findOne({
+      where: {
+        psdsgcde: member.psmbrtyp
+      }, raw: true
+    });
+    if (!tier) return reject("001"); // Tier not found
+    if (tier.psdsgmid != 'Y') return resolve(false);
+
+    let maintain = true;
+    // Check Group Sales & Personal Sales within x Month
+    validate_date.setMonth(validate_date.getMonth() + parseInt(tier.psdsgmsd));
+    let personal_sales = await get_personal_sales(member.psmbruid, member_last_tierup, validate_date, tier.psdsgmmt);
+    let group_sales = await get_group_sales(member.psmbruid, member_last_tierup, validate_date, tier.psdsgmmt);
+    if (perseFloat(personal_sales) < parseFloat(tier.psdsgmps)) maintain = false;
+    if (maintain && (perseFloat(group_sales) < parseFloat(tier.psdsgmgs))) maintain = false;
+
+    // Check Active New Recruits within x Month
+    let new_recruits = await get_new_recruit_count(member.psmbruid, member_last_tierup, validate_date, tier.psdsgmss, tier.psdsgmnt);
+    if (maintain && (parseInt(new_recruits) < parseInt(tier.psdsgmnr))) maintain = false;
+
+    // Check Downline Promotion within x Month
+    let downline_promotion = await get_downline_promotion_count(member.psmbruid, member_last_tierup, validate_date, tier.psdsgmpr);
+    if (maintain && (parseInt(downline_promotion) < parseInt(tier.psdsgmpn))) maintain = false;
+
+    if (!maintain) {
+      // Find Previous Tier
+      let previous_tier = await pstiepar.findOne({
+        where: {
+          psdsgsqn: parseInt(tier.psdsgsqn) + 1
+        }, raw: true, attributes: ['psdsgcde']
+      });
+      if (previous_tier) {
+        // Write Approval Request
+        await psmbrprm.create({
+          psprmref: uuidv4(),
+          psmbruid: member.psmbruid,
+          psprmcur: member.psmbrrol,
+          psprmnxt: previous_tier.psdsgcde,
+          psprmind: "D",
+          psprmpsd: new Date(),
+        });
+        return resolve(true);
+      } else return resolve(false)
+    } else return resolve(false);
   })
 }
 
