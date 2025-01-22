@@ -11,7 +11,7 @@ const _ = require('lodash');
 const fs = require('fs');
 const db_query = require('../common/db').sequelize;
 const sequelize = require("sequelize");
-const { getAllSuccessors } = require("../common/member_common");
+const { getAllSuccessors, get_group_sales, get_personal_sales } = require("../common/member_common");
 
 // Model
 const psmbrprf = db.psmbrprf;
@@ -25,6 +25,9 @@ const psmbrbnk = db.psmbrbnk;
 const psmbradr = db.psmbradr;
 const psagtapl = db.psagtapl
 const psdsgpar = db.psdsgpar
+const psprdpar = db.psprdpar
+const pscommas = db.pscommas
+const psconpsn = db.psconpsn
 
 // Path Variable
 const RPTPath = config.reportPath;
@@ -52,7 +55,7 @@ exports.generate = async (req, res) => {
         start_date.setHours(0, 0, 0, 0);
         start_date.setMonth(month - 1);
         start_date.setFullYear(year);
-        
+
         end_date.setFullYear(year);
         end_date.setMonth(month);
         end_date.setDate(0);
@@ -92,8 +95,23 @@ exports.generate = async (req, res) => {
         end_date.setHours(23, 59, 59, 999);
     }
 
-    if (rpt_type == "AGT" ) {
-        rows = await getAllSuccessors(req.user.psmbruid,{},true,req.user.psusrtyp==="ADM")
+    if (rpt_type == "AGT") {
+        rows = await getAllSuccessors(req.user.psmbruid, {}, true, req.user.psusrtyp === "ADM")
+    } else if (rpt_type == "COM") {
+        let members = await getAllSuccessors(req.user.psmbruid, {}, true, req.user.psusrtyp === "ADM")
+        for (var i = 0; i < members.length; i++) {
+            let member = members[i]
+            member.submission = req.body.sales_type === "G" ? await get_group_sales(member.psmbruid, start_date, end_date,"B"  ): await get_personal_sales(member.psmbruid, start_date. end_date, "B") 
+            let products = await psprdpar.findAll({raw:true})
+            for( var j =0;j<products.length;j++){
+                member[products[j].psprdcde] = await pscommas.count({where:{psprdcde: products[i].psprdcde},raw:true})
+            }
+            member.no = i+1
+            rows.push(member)
+        }   
+    }else if(rpt_type=="SUB"){
+        let members = await getAllSuccessors(req.user.psmbruid, {}, true, req.user.psusrtyp === "ADM")
+        rows  = await pscommas.findAll({where:{psmbruid:members.map(mbr=>mbr.psmbruid)},raw:true})
     }
 
     let newRows = [];
@@ -107,47 +125,47 @@ exports.generate = async (req, res) => {
             mbrOption[Op.and] = [];
             if (start_date) mbrOption[Op.and].push({ psmbrtad: { [Op.gte]: start_date } });
             if (end_date) mbrOption[Op.and].push({ psmbrtad: { [Op.lte]: end_date } });
-    
+
             try {
                 const mbr = await psmbrprf.findOne({
-                    where: { psmbruid: obj.psmbruid , ...mbrOption},
+                    where: { psmbruid: obj.psmbruid, ...mbrOption },
                     raw: true,
                 });
-    
+
                 if (!mbr) {
                     console.log(`No member found for UID: ${obj.psmbruid}`);
                     continue; // Safe to use here since it's still in the same loop scope
                 }
-    
+
                 mbr.id = mbr.psmbruid;
                 let id = mbr.psaplref;
-    
+
                 const application = await psagtapl.findOne({
                     where: { psaplref: id, ...option },
                     raw: true,
                 });
-    
+
                 if (!application) {
                     console.log(`No application found for REF: ${id}`);
                     continue; // Safe here as well
                 }
-    
+
                 const psmbrbnkobj = await psmbrbnk.findOne({
                     where: { psaplref: id },
                     raw: true,
                 });
-    
+
                 const psmbradrobj = await psmbradr.findOne({
                     where: { psaplref: id, psadrtyp: "REG" },
                     raw: true,
                 });
-    
+
                 const psmbradrh = await psmbradr.findOne({
                     where: { psaplref: id, psadrtyp: "HOME" },
                     raw: true,
                 });
-    
-    
+
+
                 // Assign values or empty strings for the "HOME" address fields
                 if (psmbradrh) {
                     obj.psadrad1h = psmbradrh.psadrad1 || "";
@@ -166,33 +184,33 @@ exports.generate = async (req, res) => {
                     obj.psadradch = "";
                     obj.psadradsh = "";
                 }
-    
+
                 // Format dates
                 mbr.psmbrtad = await common.formatDate(mbr.psmbrtad, "-");
                 application.psaplstd = await common.formatDate(application.psaplstd, "-");
-    
+
                 let recruited_by = application.psaplrcb;
                 const recruited_by_application = await psagtapl.findOne({
                     where: { psaplidn: application.psaplrcb },
                     raw: true,
                 });
-    
+
                 if (recruited_by_application) {
                     const member = await psmbrprf.findOne({
                         where: { psaplref: recruited_by_application.psaplref },
                         raw: true,
                     });
-    
+
                     if (member) {
                         let dsg = await psdsgpar.findOne({
                             where: { psdsgcde: member.psmbrtyp },
                             raw: true,
                         });
-    
+
                         recruited_by = `${member.psmbruid} (${member.psmbrnme}) ${dsg ? dsg.psdsgdsc : member.psmbrtyp}`;
                     }
                 }
-    
+
                 // Additional user status logic
                 if (mbr.psmbrtyp) {
                     const mbrtyp = await psdsgpar.findOne({
@@ -201,17 +219,17 @@ exports.generate = async (req, res) => {
                     });
                     mbr.psmbrtypdsc = mbrtyp ? mbrtyp.psdsgdsc : mbr.psmbrtyp;
                 }
-                
-                obj =  {
-                            recruited_by,
-                            ...mbr,
-                            ...obj,
-                            ...application,
-                            ...psmbrbnkobj,
-                            ...psmbradrobj,
-                        }
 
-                        obj.psmbrtad = await common.formatDate(obj.psmbrtad,"-")
+                obj = {
+                    recruited_by,
+                    ...mbr,
+                    ...obj,
+                    ...application,
+                    ...psmbrbnkobj,
+                    ...psmbradrobj,
+                }
+
+                obj.psmbrtad = await common.formatDate(obj.psmbrtad, "-")
                 // returnSuccess(
                 //     200,
                 //     {
@@ -228,17 +246,22 @@ exports.generate = async (req, res) => {
                 console.error(err);
                 return returnError(req, 500, "UNEXPECTEDERROR", res);
             }
-        }
-    
+        }else if(rpt_type==="SUB"){
+            obj.no = i+1
+             obj.agent = await psconpsn.findOne({where:{psconuid:obj.psconuid,pspsntyp:"AGT"},raw:true})
+             obj.client = await psconpsn.findOne({where:{psconuid:obj.psconuid,pspsntyp:"CUS"},raw:true})
+             obj.pscomtrc = await common.formatDate(obj.pscomtrc, "-")
+             obj.pscomtrn = await common.formatDate(obj.pscomtrn, "-")
+           }
         newRows.push(obj);
     }
-    
+
 
     // Write to Excel
     let header = [
     ];
 
-    if (rpt_type == "AGT" ) {
+    if (rpt_type == "AGT") {
         header = [
             { id: 'psmbruid', title: 'Agent ID' },
             { id: 'psmbrtypdsc', title: 'Designation' },
@@ -262,6 +285,25 @@ exports.generate = async (req, res) => {
             { id: 'psbnknmedsc', title: 'Bank Name' },
             { id: 'psbnkacn', title: 'Bank Account No.' },
             { id: 'psbnkhol', title: 'Bank Account Name' },
+        ]
+    }else if(rpt_type==="COM"){
+        let products = await psprdpar.findAll({raw:true})
+        header = [
+            { id: 'no', title: 'No.' },
+            { id: 'psmbrnme', title: 'Name' },
+            { id: 'submission', title: 'Submission' },
+           ...(products.map((product)=>{return {id:product.psprdcde, title:product.psprdcde+ " Case(s)"}})),
+        ]
+    }else if(rpt_type==="SUB"){
+        header = [
+            { id: 'no', title: 'No.' },
+            { id: 'psconsbd', title: 'Submission Date' },
+            { id: 'psconesd', title: 'Deal Date' },
+            { id: 'agent', title: 'Agent' },
+            { id: 'psconesd', title: 'Clients / Settlor' },
+            { id: 'psconamt', title: 'Sales Amount' },        
+            { id: 'pscomtrc', title: 'Trust Deed (Courier) Received' },      
+            { id: 'pscomtrn', title: 'Trust Deed (Courier) Returned' },      
         ]
     }
     // let report_type = await common.retrieveSpecificGenCodes(req, "RPTTYPE", rpt_type);
