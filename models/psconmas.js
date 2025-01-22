@@ -16,12 +16,12 @@ module.exports = (sequelize, Sequelize) => {
       psconsts: {
         type: Sequelize.STRING(10),
         allowNull: false,
-        defaultValue: 'N',  // Default Contract Status N
+        defaultValue: 'N',  // Default Contract Status N (CTXSTS)
       },
       pscontyp: {
         type: Sequelize.STRING(10),
         allowNull: true,
-        defaultValue: 'N',  // Default Contract Type N
+        defaultValue: 'N',  // Default Contract Type N (CONSTS)
       },
       psconesd: {
         type: Sequelize.DATE,

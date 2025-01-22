@@ -111,7 +111,42 @@ exports.generate = async (req, res) => {
         }   
     }else if(rpt_type=="SUB"){
         let members = await getAllSuccessors(req.user.psmbruid, {}, true, req.user.psusrtyp === "ADM")
-        rows  = await pscommas.findAll({where:{psmbruid:members.map(mbr=>mbr.psmbruid)},raw:true})
+        let option = {}
+        option[Op.and] = [];
+        if (start_date) option[Op.and].push({ psconsbd: { [Op.gte]: start_date } });
+        if (end_date) option[Op.and].push({ psconsbd: { [Op.lte]: end_date } });
+
+
+        // DEAL DATE FILTER
+        let from2 = req.body.from2;
+        let to2 = req.body.to2;
+        let start_date2 = new Date();
+        let end_date2 = new Date();
+        if (from2 && !_.isEmpty('' + from2)) {
+            start_date2 = new Date(from2);
+            start_date2.setHours(0, 0, 0, 0);
+
+            if (to2 && !_.isEmpty('' + to2)) {
+                let end_date2 = new Date(to2);
+                end_date2.setHours(23, 59, 59, 999);
+            } else end_date2 = false;
+        } else {
+            if (to2 && !_.isEmpty('' + to2)) {
+                start_date2 = false;
+                end_date2 = new Date(to2);
+                end_date2.setHours(23, 59, 59, 999);
+            } else {
+                // return returnError(req, 500, "DATERANGEISREQUIRED", res);
+            }
+        }
+
+        if (start_date2) option[Op.and].push({ psconesd: { [Op.gte]: start_date2 } });
+        if (end_date2) option[Op.and].push({ psconesd: { [Op.lte]: end_date2 } });
+        if(req.body.psmbruid) option.psmbruid = req.body.psmbruid
+        if(req.body.psprdcde) option.psprdcde = req.body.psprdcde
+       
+
+        rows  = await pscommas.findAll({where:{psmbruid:members.map(mbr=>mbr.psmbruid), ...option},order:[['psprdcde','ASC'],['psconesd','ASC'],['psconsbd','ASC'],['psmbruid','ASC']],raw:true})
     }
 
     let newRows = [];
@@ -248,7 +283,7 @@ exports.generate = async (req, res) => {
             }
         }else if(rpt_type==="SUB"){
             obj.no = i+1
-             obj.agent = await psconpsn.findOne({where:{psconuid:obj.psconuid,pspsntyp:"AGT"},raw:true})
+             obj.agent = (await psmbrprf.findOne({where:{psmbruid:obj.psmbruid},raw:true}))?.psmbrnme
              obj.client = await psconpsn.findOne({where:{psconuid:obj.psconuid,pspsntyp:"CUS"},raw:true})
              obj.pscomtrc = await common.formatDate(obj.pscomtrc, "-")
              obj.pscomtrn = await common.formatDate(obj.pscomtrn, "-")
