@@ -22,6 +22,7 @@ const member_common = require("../common/member_common");
 // Input Validation
 const validatePsconmasInput = require("../validation/psconmas-validation");
 const validateCifmasInput = require("../validation/pscifmas-validation");
+const { calculate_closing_date } = require("../common/contract_common");
 
 exports.list = async (req, res) => {
   let limit = 10;
@@ -66,12 +67,15 @@ exports.list = async (req, res) => {
 
   if (req.user.psusrtyp === "AGT") {
     let members = await member_common.getAllSuccessors(req.user.psmbruid, {}, true);
+    console.log(members,"MEMBERS")
     let agents = await psconpsn.findAll({
       where: {
         pspsnuid: members.map((mbr) => mbr.psmbruid),
       },
       raw: true,
     });
+    console.log(agents,"AGENTS")
+
     option.psconuid = agents.map((agent) => agent.psconuid);
   }
   const { count, rows } = await psconmas.findAndCountAll({
@@ -279,40 +283,54 @@ exports.create = async (req, res) => {
         crtuser: req.user.psusrunm,
       };
 
-      customerObj = await pscifmas.create(newCustomer, { transaction: t });
+      let customerObj = await createCustomer(newCustomer, t)
+      if(!customerObj){ 
+          await t.rollback()
+        return returnError(req,500,"UNEXPECTEDERROR",res)
+
+      }
     }
     const psprdparRecord = await psprdpar.findOne({
       where: { psprdcde: req.body.psprdcde },
       raw: true,
     });
-    if (req.body.psconamt < psprdparRecord.psprdmin) {
-      return returnError(
-        req,
-        400,
-        {
-          psconamt: `Contract amount must be greater than ${common.formatDecimal(parseFloat(psprdparRecord.psprdmin))}`,
-        },
-        res
-      );
-    }
+    // if (req.body.psconamt < psprdparRecord.psprdmin) {
+    //   return returnError(
+    //     req,
+    //     400,
+    //     {
+    //       psconamt: `Contract amount must be greater than ${await common.formatDecimal(parseFloat(psprdparRecord.psprdmin))}`,
+    //     },
+    //     res
+    //   );
+    // }
     const yearsToAdd =
       psprdparRecord && psprdparRecord.psprdten
         ? parseInt(psprdparRecord.psprdten)
         : 0;
-    console.log(yearsToAdd, "years");
+
+        let closing_date = await calculate_closing_date(req.body.psconsbd,psprdparRecord)
+    // console.log(yearsToAdd, "years");
     // Create `psconmas` contract record
     const newContract = {
+      psmbruid: req.body.psmbruid,
       psconuid: uuid,
       psconsts: "P",
       pscomstp: req.body.pscomstp,
       psconrmk: req.body.psconrmk,
       pscontyp: "N",
-      psconexd: generateMaturityDate(req.body.psconesd, yearsToAdd),
-      psconesd: new Date(),
+      psconexd: generateMaturityDate(closing_date, yearsToAdd),
+      psconesd: closing_date,
       pscifuid: req.body.newCifInd ? next_sqn : req.body.pscifuid,
       psconamt: req.body.psconamt,
       psprdcde: req.body.psprdcde,
-      psconsbd: new Date(),
+      psconsbd: req.body.psconsbd,
+      pscomtna: req.body.pscomtna,
+      pscomtrc: req.body.pscomtrc,
+      pscomtrn: req.body.pscomtrn,
+      pscomfcd: req.body.pscomfcd,
+      pscomncd: req.body.pscomncd,
+
       crtuser: req.user.psusrunm,
       mntuser: req.user.psusrunm,
     };
@@ -322,7 +340,7 @@ exports.create = async (req, res) => {
     // Create `psconpsn` person record
     const newPerson = {
       psconuid: contractData.psconuid,
-      pspsnuid: req.body.pscifuid, // Assuming this is passed in the request body
+      pspsnuid: req.body.newCifInd ? next_sqn : req.body.pscifuid,
       pspsntyp: "CUS", // Default to "CUS" if not provided
       // pspsndsg: req.body.pspsndsg, // Person's designation
     };
@@ -433,6 +451,7 @@ exports.update = async (req, res) => {
     // Validation
     if (req.body.newCifInd) {
       const { errors, isValid } = validateCifmasInput(req.body, "A");
+      if(!req.body.psconesd) errors.psconesd = "FIELDISREQUIRED"
       if (!isValid) return returnError(req, 400, errors, res);
       // Retrieve Application Start Sequence
       let sqn = await common.retrieveSpecificGenCodes(req, "CIF", "SEQN");
@@ -454,32 +473,49 @@ exports.update = async (req, res) => {
         psciftyp: req.body.psciftyp,
         crtuser: req.user.psusrunm,
       };
+      let customerObj = await createCustomer(newCustomer, t)
+      if(!customerObj){ 
+          await t.rollback()
+        return returnError(req,500,"UNEXPECTEDERROR",res)
 
-      customerObj = await pscifmas.create(newCustomer, { transaction: t });
+      }
+        // Create `psconpsn` person record
+    const newPerson = {
+      psconuid: req.body.psconuid,
+      pspsnuid: req.body.newCifInd ? next_sqn : req.body.pscifuid,
+      pspsntyp: "CUS", // Default to "CUS" if not provided
+      // pspsndsg: req.body.pspsndsg, // Person's designation
+    };
+
+    await psconpsn.create(newPerson, { transaction: t });
+    // Create `psconpsn` person record
+
     }
     const psprdparRecord = await psprdpar.findOne({
       where: { psprdcde: req.body.psprdcde },
       raw: true,
     });
-    if (req.body.psconamt < psprdparRecord.psprdmin) {
-      return returnError(
-        req,
-        400,
-        {
-          psconamt: `Contract amount must be greater than ${psprdparRecord.psprdmin}`,
-        },
-        res
-      );
-    }
+    // if (req.body.psconamt < psprdparRecord.psprdmin) {
+    //   return returnError(
+    //     req,
+    //     400,
+    //     {
+    //       psconamt: `Contract amount must be greater than ${await common.formatDecimal(parseFloat(psprdparRecord.psprdmin))}`,
+    //     },
+    //     res
+    //   );
+    // }
     const yearsToAdd =
       psprdparRecord && psprdparRecord.psprdten
         ? parseInt(psprdparRecord.psprdten)
         : 0;
-    console.log(yearsToAdd, "years");
+    // console.log(yearsToAdd, "years");
     // Update `psconmas` contract record
     const updatedContract = {
       psconexd: generateMaturityDate(req.body.psconesd, yearsToAdd),
-
+      pscomtna: req.body.pscomtna,
+      pscomtrc: req.body.pscomtrc,
+      pscomtrn: req.body.pscomtrn,
       psconsbd: req.body.psconsbd,
       psconesd: req.body.psconesd,
       psconsts: req.body.psconsts,
@@ -490,6 +526,9 @@ exports.update = async (req, res) => {
       pscifuid: req.body.pscifuid,
       psconamt: req.body.psconamt,
       psprdcde: req.body.psprdcde,
+      pscomfcd: req.body.pscomfcd,
+      pscomncd: req.body.pscomncd,
+
       mntuser: req.user.psusrunm,
     };
 
@@ -582,19 +621,19 @@ exports.update = async (req, res) => {
 };
 
 exports.delete = (req, res) => {
-  if (!req.body.psconuid)
+  if (!req.body.id)
     return returnError(req, 500, "RECORDIDISREQUIRED", res);
 
   psconmas
     .findOne({
-      where: { psconuid: req.body.psconuid },
+      where: { psconuid: req.body.id },
       raw: true,
     })
     .then((contract) => {
       if (contract) {
         psconmas
           .destroy({
-            where: { psconuid: contract.psconuid },
+            where: { id: contract.id },
           })
           .then(() => {
             common.writeMntLog(
@@ -644,3 +683,14 @@ function getActionsForStatus(status) {
 
 const checkAuthorityMapping = (status, authority) =>
   (status === "P" && authority === "ADM")
+
+async function createCustomer(customerObj, transaction){
+  try{
+    const customer = await pscifmas.create(customerObj,{transaction})
+    return customer 
+  }catch(err){
+    await transaction.rollback()
+    console.log("CREATE CUSTOMER ERROR: ",err)
+    return false
+  }
+}

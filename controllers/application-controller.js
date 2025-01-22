@@ -751,18 +751,17 @@ exports.approval = async (req, res) => {
       });
 
       if (template && !_.isEmpty(template.msg))
-        general.sendEmail(
-          req,
+         notification_common.triggerSendEmail(
           updatedApp.psapleml,
-          template.title,
-          template.msg,
-          "AGT",
-          true,
-          updatedApp.psaplref,
-          "",
-          "",
+          req.body.psaplsts === "APV" ? "APLAPV" : "APLREJ",
+          {
+            psaplsal: updatedApp.psaplsal,
+            psmbrnme: updatedApp.psaplnme,
+            psaplref: updatedApp.psaplref,
+            // psapltyp: application.application./psapltyp,
+            psapldat: await common.formatDateTime(updatedApp.psapldat, "12"),
+          },
           [],
-          req.body.psaplsts === "APV" ? "APLAPV" : "APLREJ"
         );
     }
     // Send Email & Push Notification
@@ -776,7 +775,7 @@ exports.approval = async (req, res) => {
 
       // Retrieve Application Start Sequence
       let sqn = await common.retrieveSpecificGenCodes(req, "MBR", "SEQN");
-      if (!sqn || _.isEmpty(sqn.prgedesc)) sqn = "800";
+      if (!sqn || _.isEmpty(sqn.prgedesc)) sqn = "1000";
       else sqn = sqn.prgedesc;
 
       // Generate Application ID
@@ -797,6 +796,7 @@ exports.approval = async (req, res) => {
         psmbrdob: updatedApp.psapldob,
         psmbrtyp: "WA",
         psmbrtad: new Date(),
+        psaplrcb: updatedApp.psaplrcb,
         psaplref: updatedApp.psaplref,
         crtuser: req.user.psusrunm,
         mntuser: req.user.psusrunm,
@@ -1821,6 +1821,7 @@ const createAgentProfile = async (req, data) => {
       psmbrtyp: data.psmbrtyp,
       psaplref: data.psaplref,
       psmbrtad: data.psmbrtad || new Date(),
+      psaplrcb: data.psaplrcb,
       crtuser: data.crtuser || "",
       mntuser: data.mntuser || "",
     });

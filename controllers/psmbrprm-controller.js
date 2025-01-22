@@ -8,6 +8,7 @@ const psmbrprm = db.psmbrprm;
 const psdsgpar = db.psdsgpar;
 const psconmas = db.psconmas;
 const psmbrths = db.psmbrths;
+const psprdpar = db.psprdpar;
 
 // Common Function
 const Op = db.Sequelize.Op;
@@ -129,7 +130,7 @@ exports.findOne = async (req, res) => {
             where: {
                 psprmref: req.query.psprmref
             }, raw: true, attributes: {
-                exclude: ['createdAt', 'updatedAt']
+                exclude: ['updatedAt']
             }
         });
 
@@ -153,6 +154,8 @@ exports.findOne = async (req, res) => {
             promotion_details.eligibility_start = previous_dsg_date;
             promotion_details.eligibility_end = new Date();
 
+            promotion_details.editable = checkAuthorityMapping(promotion_details.psprmsts, req.user.psusrtyp);
+            promotion_details.actions = getActionsForStatus(promotion_details.psprmsts);
             return returnSuccess(200, promotion_details, res);
 
             let next_promotion_date = new Date(last_tier_date);
@@ -208,7 +211,7 @@ exports.list_sales = async (req, res) => {
         let promotion_details = await psmbrprm.findOne({
             where: {
                 psprmref: req.query.psprmref
-            }, raw: true, attributes: ['psmbruid']
+            }, raw: true, attributes: ['psmbruid','psprmcur']
         });
 
         if (!promotion_details) return returnError(req, 500, "NORECORDFOUND", res);
@@ -248,7 +251,7 @@ exports.list_sales = async (req, res) => {
             }
             related_member_ids.push(member.psmbruid);
 
-            const { count, rows } = await psconmas.findAll({
+            const { count, rows } = await psconmas.findAndCountAll({
                 where: {
                     psmbruid: related_member_ids,
                     pscomstp: designation.psdsgsst,
@@ -329,7 +332,7 @@ exports.list_promotions = async (req, res) => {
         let promotion_details = await psmbrprm.findOne({
             where: {
                 psprmref: req.query.psprmref
-            }, raw: true, attributes: ['psmbruid']
+            }, raw: true, attributes: ['psmbruid','psprmcur']
         });
 
         if (!promotion_details) return returnError(req, 500, "NORECORDFOUND", res);
@@ -366,7 +369,7 @@ exports.list_promotions = async (req, res) => {
                 related_member_ids.push(related_group_members[i].psmbruid);
             }
 
-            const { count, rows } = await psmbrths.findAll({
+            const { count, rows } = await psmbrths.findAndCountAll({
                 where: {
                     psmbruid: related_member_ids,
                     psmbrpte: { [Op.ne]: "" },
@@ -505,7 +508,7 @@ exports.update = async (req, res) => {
 
     let promotion_details = await psmbrprm.findOne({
         where: {
-            psprmref: req.query.psprmref
+            psprmref: req.body.psprmref
         }, raw: true, attributes: {
             exclude: ['createdAt', 'updatedAt']
         }
@@ -530,7 +533,7 @@ exports.update = async (req, res) => {
     await psmbrprm.update({
         psprmsts: status,
         psprmstd: new Date(),
-        psprmapd: new Date(),
+        psprmapd: status == 'APV'?new Date():promotion_details?.psprmapd,
         psprmrmk: req.body.psprmrmk,
         psprmapv: req.user.psusrunm
     }, {
@@ -559,3 +562,20 @@ function get_designation(dsg_code, locale) {
         else return resolve(dsg_code)
     })
 }
+
+const checkAuthorityMapping = (status, authority) =>
+    (status === "NEW" && authority === "AGT") ||
+    (status !== "NEW" &&
+      status !== "REJ" &&
+      status !== "APV" &&
+      authority === "ADM");
+  
+  function getActionsForStatus(status) {
+    const actionsMap = {
+      NEW: ["NEW", "PEN"],
+      PEN: ["PEN", "REJ", "PAV"],
+      PAV: ["PAV", "APV", "REJ"],
+    };
+  
+    return actionsMap[status] || [];
+  }

@@ -6,13 +6,11 @@ module.exports = (sequelize, Sequelize) => {
           type: Sequelize.STRING(255),
           allowNull: false,
           // Contract UUID (Links to psconmas table)
-          unique: true,
         },
         pspsnuid: {
           type: Sequelize.STRING(255),
           allowNull: false,
-          unique: true,
-
+ 
           // Person UID (Links to psmbrmas or pscifmas)
         },
         pspsntyp: {

@@ -698,6 +698,7 @@ async function formatReceiver(email, channel) {
         });
       }
     } catch (error) {
+      console.log(error)
       return resolve({});
     }
   });
@@ -1260,7 +1261,6 @@ function triggerSendEmail(email_address, template_code, payload, cc) {
         payload,
         cc
       );
-
       await bulkSendEmail(toSend, "ADH", "SYS", "ALI", notipf.psnotcde)
         .catch((err) => {
           console.log("Send Email Error", err);

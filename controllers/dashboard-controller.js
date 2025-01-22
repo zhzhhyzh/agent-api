@@ -392,15 +392,15 @@ async function getTotalCommissionPaidByMonthInPast12Months(req, groupInd) {
     }
     const result = await psconcom.findAll({
       where: {
-        pscomlpy: { [Op.gte]: pastYearStart, [Op.lt]: todayEnd },
+        createdAt: { [Op.gte]: pastYearStart, [Op.lt]: todayEnd },
         ...option,
       },
       attributes: [
-        [fn("DATE_FORMAT", col("pscomlpy"), "%b"), "month"], // Abbreviated month name
+        [fn("DATE_FORMAT", col("createdAt"), "%b"), "month"], // Abbreviated month name
         [fn("SUM", col("pscomamt")), "totalCommission"],
       ],
-      group: [literal("MONTH(pscomlpy)"),'month'],
-      order: [[literal("MONTH(pscomlpy)"), "ASC"]],
+      group: [literal("MONTH(createdAt)"),'month'],
+      order: [[literal("MONTH(createdAt)"), "ASC"]],
       raw: true,
     });
 

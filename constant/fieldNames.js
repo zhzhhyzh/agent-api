@@ -568,6 +568,7 @@ const psdsgmpn = "Maintenance No. of Promotion";
 const psdsgmpr = "Maintenance Promotion Desgination";
 const psdsgmpd = "Maintenance Duration";
 const psdsgmpt = "Maintenance Duration Terms";
+const psdsgmid = "Maintenance Tier Up Eligibility"
 
 
 
@@ -1156,7 +1157,7 @@ module.exports = {
   psdsgstd, psdsgmgs, psdsgmps, psdsgmmt,psdsgtue,
   psdsgmnt, psdsgmsd, psdsgmnr, psdsgmst, psdsgmss, psdsgmdr, psdsgmdt,
   psdsgmpn,
-  psdsgmpr, psdsgmpd, psdsgmpt,
+  psdsgmpr, psdsgmpd, psdsgmpt,psdsgmid,
   psdsgcde: psdsgcde,
   psdsgsqn: psdsgsqn,
   psdsgdsc: psdsgdsc,
