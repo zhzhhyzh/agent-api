@@ -11,7 +11,7 @@ const axios = require("axios");
 const puppeteer = require("puppeteer");
 const { degrees, PDFDocument, rgb, StandardFonts } = require("pdf-lib");
 const fsP = require("fs/promises");
-const path = require("path");
+const path = require("path");f
 
 const generalConfig = require("../constant/generalConfig");
 const sequelize = require("sequelize");
