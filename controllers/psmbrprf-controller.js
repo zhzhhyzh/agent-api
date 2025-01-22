@@ -272,6 +272,8 @@ async function summarizeSalesData(req, rows) {
       raw: true,
     });
 
+    row.psconamt = await common.formatDecimal( parseFloat(row.psconamt));
+
     const newObj = {
       trans_date: await common.formatDate(row?.psconsbd,"-"),
       sales_type: row.pssaltyp,
