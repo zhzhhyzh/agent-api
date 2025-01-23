@@ -633,7 +633,17 @@ const psroldsc = "Role Code Description";
 const psrollds = "Role Code Local Description";
 const psrolibi = "Interbranch Data Inquiry";
 const psrolibm = "Interbranch Data Maintenance";
+
+//psagtinc
+const psincref = "Incentive Reference";
+const psinctyp = "Incentive Type";
+const psincsts = "Incentive Status";
+const psincamt = "Incentive Amount";
+const psincdat = "Incentive Date";
+const psincrmk = "Incentive Remarks";
 module.exports = {
+  //psagtinc
+  psincref, psinctyp, psincsts, psincamt, psincdat, psincrmk,
   //psholpar
   psholcde, psholdsc, pshollds, psholtyp, psholdat,
   psholdat, psholday, psholsts, psholstd,
@@ -677,7 +687,7 @@ module.exports = {
   prtfaact: prtfaact,
   prfstlgn: prfstlgn,
   pscomdsg: pscomdsg,
-  
+
   //prfuncde
   prfuncde: prfuncde,
   prfunnme: prfunnme,
@@ -1154,10 +1164,10 @@ module.exports = {
   pscomstd: pscomstd,
 
   //psdsgpar
-  psdsgstd, psdsgmgs, psdsgmps, psdsgmmt,psdsgtue,
+  psdsgstd, psdsgmgs, psdsgmps, psdsgmmt, psdsgtue,
   psdsgmnt, psdsgmsd, psdsgmnr, psdsgmst, psdsgmss, psdsgmdr, psdsgmdt,
   psdsgmpn,
-  psdsgmpr, psdsgmpd, psdsgmpt,psdsgmid,
+  psdsgmpr, psdsgmpd, psdsgmpt, psdsgmid,
   psdsgcde: psdsgcde,
   psdsgsqn: psdsgsqn,
   psdsgdsc: psdsgdsc,
