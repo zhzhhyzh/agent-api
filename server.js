@@ -45,6 +45,7 @@ const psconmas = require("./routes/psconmas");
 const pscifmas = require("./routes/pscifmas");
 const psmbrprm = require("./routes/psmbrprm");
 const psddtpar = require("./routes/psddtpar");
+const psagtinc = require("./routes/psagtinc");
 
 // MISC Routes
 const document = require('./routes/document');
@@ -96,6 +97,7 @@ require('./config/passport')(passport);
 app.use('/api/prgencde', prgencde);
 app.use('/api/prgentyp', prgentyp);
 app.use('/api/prfuncde', prfuncde);
+app.use('/api/psagtinc', psagtinc);
 app.use('/api/prfunacs', prfunacs);
 app.use('/api/pssysann', pssysann);
 app.use('/api/psusrprf', psusrprf);
