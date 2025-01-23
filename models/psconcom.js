@@ -33,7 +33,12 @@ module.exports = (sequelize, Sequelize) => {
         type: Sequelize.DECIMAL(10, 5),
         allowNull: false,
         // Commission %
-      }
+      },
+      pscomtyp: {
+        type: Sequelize.STRING(1),
+        allowNull: false,
+        // Commission type: O - Override, P - Personal 
+      } 
     },
     {
       freezeTableName: true,  // Table name is not pluralized
