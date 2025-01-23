@@ -2,7 +2,7 @@
 const db = require("../models");
 const _ = require("lodash");
 const { v4: uuidv4 } = require('uuid');
-
+const dayjs = require('dayjs')
 
 // Table File
 const psagtinc = db.psagtinc;
@@ -253,10 +253,10 @@ exports.create = async (req, res) => {
                 "psagtinc",
                 null,
                 null,
-                created.psmbruid + '-' + created.psinctyp + "-" + created.psincdat,
+                created.psmbruid + '-' + created.psinctyp + "-" + dayjs(created.psincdat).format('YYYY/MM/DD HH:mm:ss'),
                 "A",
                 req.user.psusrunm,
-                "", created.psmbruid + '-' + created.psinctyp + "-" + created.psincdats);
+                "", created.psmbruid + '-' + created.psinctyp + "-" + dayjs(created.psincdat).format('YYYY/MM/DD HH:mm:ss'));
               return returnSuccessMessage(req, 200, "RECORDCREATED", res);
             })
             .catch((err) => {
@@ -340,7 +340,7 @@ exports.update = async (req, res) => {
               "psagtinc",
               data,
               await psagtinc.findByPk(data.id, { raw: true }),
-              data.psmbruid + '-' + data.psinctyp + "-" + data.psincdat,
+              data.psmbruid + '-' + data.psinctyp + "-" + dayjs(data.psincdat).format('YYYY/MM/DD HH:mm:ss'),
               "C",
               req.user.psusrunm
             );
@@ -375,11 +375,11 @@ exports.delete = async (req, res) => {
               "psagtinc",
               null,
               null,
-              trnscd.psmbruid + '-' + trnscd.psinctyp + "-" + trnscd.psincdat,
+              trnscd.psmbruid + '-' + trnscd.psinctyp + "-" + dayjs(trnscd.psincdat).format('YYYY/MM/DD HH:mm:ss'),
               "D",
               req.user.psusrunm,
               "",
-              trnscd.psmbruid + '-' + trnscd.psinctyp + "-" + trnscd.psincdat
+              trnscd.psmbruid + '-' + trnscd.psinctyp + "-" + dayjs(trnscd.psincdat).format('YYYY/MM/DD HH:mm:ss')
             );
             return returnSuccessMessage(req, 200, "RECORDDELETED", res);
           })
