@@ -140,7 +140,7 @@ exports.list_personal_com = async (req, res) => {
             }
         });
     });
-    console.log("NEWROWSSSSSSS2",newRows)
+    console.log("NEWROWSSSSSSS2",count)
 
     if (count > 0) return returnSuccess(200, { total: count, data: newRows, extra: { file: 'pscncpar', key: ['pscnccde'] } }, res);
     else return returnSuccess(200, { total: 0, data: [] }, res);
