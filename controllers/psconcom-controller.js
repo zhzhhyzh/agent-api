@@ -145,7 +145,6 @@ exports.list_personal_com = async (req, res) => {
         }
     }
 
-    console.log("NEWROWSSSSSSS2", newRows)
 
     if (newRows.length > 0) return returnSuccess(200, { total: newRows.length, data: newRows, extra: { file: 'pscncpar', key: ['pscnccde'] } }, res);
     else return returnSuccess(200, { total: 0, data: [] }, res);
