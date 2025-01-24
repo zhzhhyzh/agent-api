@@ -441,10 +441,14 @@ async function check_promotion_eligibility(member) {
 
 function get_personal_sales(member_id, from_date, to_date, sales_type) {
   return new Promise(async (resolve, reject) => {
+    let option = {}
+    if(sales_type){
+      option.pscomstp = sales_type
+    }
     let sales = await psconmas.sum('psconamt', {
       where: {
+        ...option,
         psmbruid: member_id,
-        pscomstp: sales_type,
         psconesd:
         {
           [Op.and]: [

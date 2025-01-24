@@ -23,7 +23,7 @@ const prgentyp = db.prgentyp;
 const prgencde = db.prgencde;
 const mntlogpf = db.mntlogpf;
 const syrnsqpf = db.syrnsqpf;
-const prrpthis = db.prrpthis;
+const prrpthis = db.prrpthis; 
 const psotppar = db.psotppar;
 const routelog = db.routelog;
 const prpwdpol = db.prpwdpol;
@@ -3292,6 +3292,15 @@ async function getSysPar() {
     else return resolve(syspar);
   });
 }
+function getMonthShortForm(monthNumber) {
+  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  
+  if (monthNumber < 1 || monthNumber > 12) {
+    return "Invalid month number";
+  }
+
+  return months[monthNumber - 1];
+}
 
 module.exports = {
   retrieveGenCodes,
@@ -3353,4 +3362,5 @@ module.exports = {
   writeResponseLog,
   getSysPar,
   retrieveOriginalFilename,
+  getMonthShortForm,
 };
