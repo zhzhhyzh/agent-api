@@ -67,7 +67,8 @@ exports.list_personal_com = async (req, res) => {
             [Sequelize.fn("SUM", Sequelize.col("pscomamt")), "totalCommission"],
             "psmbruid",
         ],
-        group: [Sequelize.fn("YEAR", Sequelize.col("createdAt")), Sequelize.fn("MONTH", Sequelize.col("createdAt"))],
+        group: [Sequelize.fn("YEAR", Sequelize.col("createdAt")), Sequelize.fn("MONTH", Sequelize.col("createdAt")),            "psmbruid",
+        ],
         order: [
             [Sequelize.fn("YEAR", Sequelize.col("createdAt")), "ASC"],
             [Sequelize.fn("MONTH", Sequelize.col("createdAt")), "ASC"],
