@@ -272,12 +272,13 @@ async function summarizeSalesData(req, rows) {
       raw: true,
     });
 
+
     const newObj = {
       trans_date: await common.formatDate(row?.psconsbd,"-"),
       sales_type: row.pssaltyp,
       product_code: row.psprdcde,
       product_desc: product?.psprddsc || "",
-      trans_amount:row.psconamt ,
+      trans_amount:await common.formatDecimal( parseFloat(row.psconamt)) ,
     };
 
     let agent = await psconpsn.findOne({where:{psconuid:row.psconuid,pspsntyp:"AGT"},raw:true})

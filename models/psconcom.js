@@ -37,7 +37,7 @@ module.exports = (sequelize, Sequelize) => {
       pscomtyp: {
         type: Sequelize.STRING(10),
         allowNull: false
-        // Commission Type
+        // Commission type: O - Override, P - Personal 
       },
       pscomern: {
         type: Sequelize.STRING(255),
