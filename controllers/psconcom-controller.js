@@ -85,7 +85,7 @@ exports.list_personal_com = async (req, res) => {
         let appl = await psagtapl.findOne({ where: { psaplref: member.psaplref }, raw: true })
         obj.psaplidn = appl.psaplidn
         let designation = await psdsgpar.findOne({ where: { psdsgcde: member.psmbrtyp }, raw: true })
-        const sum = await get_personal_sales(obj.psmbruid, new Date(obj.year, obj.month - 1, 1), new Date(obj.year, obj.month, 0), designation.psdsgsst)
+        const sum = await get_personal_sales(obj.psmbruid, new Date(obj.year, obj.month - 1, 1), new Date(obj.year, obj.month, 0),null)
         obj.submission_personal = sum
 
         obj.personal_total = await psconcom.sum('pscomamt', {
@@ -101,7 +101,7 @@ exports.list_personal_com = async (req, res) => {
 
         let bank = await psmbrbnk.findOne({ where: { psaplref: member.psaplref }, raw: true })
         obj.psbnkacn = bank.psbnkacn
-        const sum2 = await get_group_sales(obj.psmbruid, new Date(obj.year, obj.month - 1, 1), new Date(obj.year, obj.month, 0), designation.psdsgsst)
+        const sum2 = await get_group_sales(obj.psmbruid, new Date(obj.year, obj.month - 1, 1), new Date(obj.year, obj.month, 0), null)
         obj.submission_group = sum2 - sum
 
         let downlines = await getAllSuccessors(obj.psmbruid, {}, false, req.user.psusrtyp === "ADM")
