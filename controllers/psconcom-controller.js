@@ -125,6 +125,7 @@ exports.list_personal_com = async (req, res) => {
         })
         obj.comm_hold = await psconcmb.sum('pscomsts', { where: { pscomref: commissions.map(c => c.pscomref), pscomsts: 'P' }, raw: true })
         obj.comm_pay = obj.netcom - obj.comm_hold
+        obj.month = common.getMonthShortForm(obj.month)
         newRows.push(obj);
     }
 
@@ -233,3 +234,4 @@ const getStartAndEndDate = (year, month) => {
     endDate.setHours(23, 59, 59, 999); // Set time to end of the day
     return { startDate, endDate };
 };
+
