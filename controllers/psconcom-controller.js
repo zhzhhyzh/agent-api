@@ -129,10 +129,9 @@ exports.list_personal_com = async (req, res) => {
         if (obj.comm_hold == null) obj.comm_hold = 0
         obj.comm_pay = obj.netcom - obj.comm_hold
         obj.month = common.getMonthShortForm(obj.month)
+        obj.year = String(obj.year)
         newRows.push(obj);
     }
-
-    console.log("NEWROWSSSSSSS1", newRows)
     // Loop through the row of objects
     // Use a for...of loop to handle async properly
     for (let row of newRows) {
@@ -174,7 +173,8 @@ exports.list_group_com = async (req, res) => {
     //         ]
     //     }
     // }
-
+    obj.month = common.getMonthShortForm(obj.month)
+        obj.year = String(obj.year)
 
     let year = req.query.year
     let month = req.query.month
@@ -217,19 +217,19 @@ exports.list_group_com = async (req, res) => {
         obj.commission_percentage = commision.pscompec
         obj.comm_hold = await psconcmb.sum('pscomamt', { where: { pscomref: obj.pscomref, pscomsts: 'P' }, raw: true })
         obj.comm_pay = obj.pscomamt - obj.comm_hold
+
         newRows.push(obj);
     }
-    // Loop through the row of objects
-    newRows.forEach((row) => {
-        Object.keys(row).forEach(async (key) => {
+    for (let row of newRows) {
+        for (let key of Object.keys(row)) {
             const value = row[key];
 
             // Check if the value is a number or a string that can be converted to a number
-            if (isNaN(value)) {
+            if (!isNaN(value)) {
                 row[key] = await common.formatDecimal(parseFloat(value)); // Apply parseFloat and formatDecimal
             }
-        });
-    });
+        }
+    }
     if (newRows.length > 0) return returnSuccess(200, { total: newRows.length, data: newRows, extra: { file: 'pscncpar', key: ['pscnccde'] } }, res);
     else return returnSuccess(200, { total: 0, data: [] }, res);
 }
