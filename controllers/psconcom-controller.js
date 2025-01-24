@@ -11,7 +11,7 @@ const { v4: uuidv4 } = require("uuid");
 // Table File
 const psconcom = db.psconcom;
 const psmbrprf = db.psmbrprf;
-const psmbbrnk = db.psmbbrnk;
+const psmbrbnk = db.psmbrbnk;
 const psconmas = db.psconmas;
 const psconcmb = db.psconcmb;
 const psdsgpar = db.psdsgpar;
@@ -98,7 +98,7 @@ exports.list_personal_com = async (req, res) => {
             }, raw: true
         })
 
-        let bank = await psmbbrnk.findOne({ where: { psmbruid: rows[i].psmbruid }, raw: true })
+        let bank = await psmbrbnk.findOne({ where: { psmbruid: rows[i].psmbruid }, raw: true })
         obj.psbnkacn = bank.psbnkacn
         const sum2 = await get_group_sales(obj.psmbruid, new Date(obj.year, obj.month - 1, 1), new Date(obj.year, obj.month, 0), designation.psdsgsst)
         obj.submission_group = sum2 - sum
