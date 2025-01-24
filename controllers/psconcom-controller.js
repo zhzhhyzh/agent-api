@@ -68,15 +68,15 @@ exports.list_personal_com = async (req, res) => {
             "psmbruid",
             "pscompec"
         ],
-        group: [Sequelize.fn("YEAR", Sequelize.col("createdAt")), Sequelize.fn("MONTH", Sequelize.col("createdAt")),            "psmbruid",            "pscompec"
+        group: [Sequelize.fn("YEAR", Sequelize.col("createdAt")), Sequelize.fn("MONTH", Sequelize.col("createdAt")), "psmbruid", "pscompec"
 
         ],
         order: [
             [Sequelize.fn("YEAR", Sequelize.col("createdAt")), "ASC"],
             [Sequelize.fn("MONTH", Sequelize.col("createdAt")), "ASC"],
         ],
-        where: { ...option, pscomtyp: "P" },    
-        raw:true
+        where: { ...option, pscomtyp: "P" },
+        raw: true
     });
 
     let newRows = [];
@@ -87,7 +87,7 @@ exports.list_personal_com = async (req, res) => {
         let appl = await psagtapl.findOne({ where: { psaplref: member.psaplref }, raw: true })
         obj.psaplidn = appl.psaplidn
         let designation = await psdsgpar.findOne({ where: { psdsgcde: member.psmbrtyp }, raw: true })
-        const sum = await get_personal_sales(obj.psmbruid, new Date(obj.year, obj.month - 1, 1), new Date(obj.year, obj.month, 0),null)
+        const sum = await get_personal_sales(obj.psmbruid, new Date(obj.year, obj.month - 1, 1), new Date(obj.year, obj.month, 0), null)
         obj.submission_personal = sum
 
         obj.personal_total = await psconcom.sum('pscomamt', {
@@ -126,26 +126,27 @@ exports.list_personal_com = async (req, res) => {
             }, raw: true
         })
         obj.comm_hold = await psconcmb.sum('pscomamt', { where: { pscomref: commissions.map(c => c.pscomref), pscomsts: 'P' }, raw: true })
-        if(obj.comm_hold == null) obj.comm_hold = 0
+        if (obj.comm_hold == null) obj.comm_hold = 0
         obj.comm_pay = obj.netcom - obj.comm_hold
         obj.month = common.getMonthShortForm(obj.month)
         newRows.push(obj);
     }
 
-    console.log("NEWROWSSSSSSS1",newRows)
+    console.log("NEWROWSSSSSSS1", newRows)
     // Loop through the row of objects
-    newRows.forEach((row) => {
-        Object.keys(row).forEach(async (key) => {
+    // Use a for...of loop to handle async properly
+    for (let row of newRows) {
+        for (let key of Object.keys(row)) {
             const value = row[key];
 
             // Check if the value is a number or a string that can be converted to a number
             if (!isNaN(value)) {
-                console.log("PARSINGGGGG")
                 row[key] = await common.formatDecimal(parseFloat(value)); // Apply parseFloat and formatDecimal
             }
-        });
-    });
-    console.log("NEWROWSSSSSSS2",count)
+        }
+    }
+
+    console.log("NEWROWSSSSSSS2", newRows)
 
     if (newRows.length > 0) return returnSuccess(200, { total: newRows.length, data: newRows, extra: { file: 'pscncpar', key: ['pscnccde'] } }, res);
     else return returnSuccess(200, { total: 0, data: [] }, res);
