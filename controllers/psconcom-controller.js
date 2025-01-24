@@ -78,6 +78,8 @@ exports.list_personal_com = async (req, res) => {
         let obj = rows[i];
         let member = await psmbrprf.findOne({ where: { psmbruid: rows[i].psmbruid }, raw: true })
         obj.psmbrnme = member.psmbrnme
+        let appl = await psagtapl.findOne({ where: { psaplref: member.psaplref }, raw: true })
+        obj.psaplidn = appl.psaplidn
         let designation = await psdsgpar.findOne({ where: { psdsgcde: member.psmbrtyp }, raw: true })
         const sum = await get_personal_sales(obj.psmbruid, new Date(obj.year, obj.month - 1, 1), new Date(obj.year, obj.month, 0), designation.psdsgsst)
         obj.submission_personal = sum
