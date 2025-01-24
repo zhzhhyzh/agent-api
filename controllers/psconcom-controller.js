@@ -89,7 +89,7 @@ exports.list_personal_com = async (req, res) => {
 
         obj.personal_total = await psconcom.sum('pscomamt', {
             where: {
-                psmbruid: obj.psmbruid, pscomsbd: {
+                psmbruid: obj.psmbruid, createdAt: {
                     [Sequelize.Op.between]: [
                         getStartAndEndDate(obj.year, obj.month).startDate,
                         getStartAndEndDate(obj.year, obj.month).endDate,
