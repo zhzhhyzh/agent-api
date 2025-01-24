@@ -459,7 +459,7 @@ function get_personal_sales(member_id, from_date, to_date, sales_type) {
       console.log("Error Calculating Sales", err);
       return resolve(0);
     })
-    return resolve(sales)
+    return resolve(sales?sales:0)
   })
 }
 
