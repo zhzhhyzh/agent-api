@@ -123,7 +123,7 @@ exports.list_personal_com = async (req, res) => {
                 },
             }, raw: true
         })
-        obj.comm_hold = await psconcmb.sum('pscomsts', { where: { pscomref: commissions.map(c => c.pscomref), pscomsts: 'P' }, raw: true })
+        obj.comm_hold = await psconcmb.sum('pscomamt', { where: { pscomref: commissions.map(c => c.pscomref), pscomsts: 'P' }, raw: true })
         obj.comm_pay = obj.netcom - obj.comm_hold
         obj.month = common.getMonthShortForm(obj.month)
         newRows.push(obj);
@@ -143,7 +143,7 @@ exports.list_personal_com = async (req, res) => {
     });
     console.log("NEWROWSSSSSSS2",count)
 
-    if (newRows.length > 0) return returnSuccess(200, { total: count, data: newRows, extra: { file: 'pscncpar', key: ['pscnccde'] } }, res);
+    if (newRows.length > 0) return returnSuccess(200, { total: newRows.length, data: newRows, extra: { file: 'pscncpar', key: ['pscnccde'] } }, res);
     else return returnSuccess(200, { total: 0, data: [] }, res);
 }
 exports.list_group_com = async (req, res) => {
@@ -225,7 +225,7 @@ exports.list_group_com = async (req, res) => {
             }
         });
     });
-    if (count > 0) return returnSuccess(200, { total: count, data: newRows, extra: { file: 'pscncpar', key: ['pscnccde'] } }, res);
+    if (newRows.length > 0) return returnSuccess(200, { total: newRows.length, data: newRows, extra: { file: 'pscncpar', key: ['pscnccde'] } }, res);
     else return returnSuccess(200, { total: 0, data: [] }, res);
 }
 const getStartAndEndDate = (year, month) => {
