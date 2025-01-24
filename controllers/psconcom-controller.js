@@ -74,6 +74,7 @@ exports.list_personal_com = async (req, res) => {
             [Sequelize.fn("MONTH", Sequelize.col("createdAt")), "ASC"],
         ],
         where: { ...option, pscomtyp: "P" },    
+        raw:true
     });
 
     let newRows = [];
