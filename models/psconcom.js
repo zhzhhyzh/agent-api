@@ -33,6 +33,16 @@ module.exports = (sequelize, Sequelize) => {
         type: Sequelize.DECIMAL(10, 5),
         allowNull: false,
         // Commission %
+      },
+      pscomtyp: {
+        type: Sequelize.STRING(10),
+        allowNull: false
+        // Commission Type
+      },
+      pscomern: {
+        type: Sequelize.STRING(255),
+        defaultValue: ""
+        // Commission Earned From
       }
     },
     {

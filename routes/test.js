@@ -13,8 +13,12 @@ const returnSuccess = require("../common/success");
 const returnError = require("../common/error");
 
 const psusrprf = db.psusrprf;
+const psconmas = db.psconmas;
+
 const common = require("../common/common");
 const notification_common = require("../common/notification_common");
+const member_common = require("../common/member_common");
+const contract_common = require("../common/contract_common");
 
 // @route   POST api/users/create
 // @desc    User Create
@@ -97,6 +101,56 @@ router.post('/test_wallet', async (req, res) => {
     const { v4: uuidv4 } = require("uuid");
     await wallet_common.wallet_transaction(member.psmbruid, wallet.pswltref, amount, tc, "", "");
     res.status(204).json("Success");
+});
+
+router.post('/test_promotion', async (req, res) => {
+    let today = new Date();
+    today.setHours(23, 59, 59, 999);
+    today.setDate(today.getDate() - 1);
+
+    let active_members = await psmbrprf.findOne({
+        where: {
+            psmbrsts: "A"
+        }, raw: true
+    });
+    res.status(204).json("Success");
+
+    for (var i = 0; i < active_members.length; i++) {
+        let member = active_members[i];
+        await member_common.check_promotion_eligibility(member).catch(err => {
+            console.log("Member Error > " + member.psmbruid, err);
+        });
+    }
+});
+
+router.post('/test_commission', async (req, res) => {
+    res.status(204).json("Success");
+
+    let processing_date = new Date(req.body.processing_date);
+    processing_date.setDate(processing_date.getDate() - 1);
+    processing_date.setHours(23, 59, 59, 999);
+
+    let processing_start_date = new Date(processing_date);
+    processing_start_date.setDate(1);
+    processing_start_date.setHours(0, 0, 0, 0);
+
+    // Check Contract to Issue NEW commission (As in first payment or one off payment)
+    let contracts = await psconmas.findAll({
+        where: {
+            pscomtrn: {
+                [Op.and]: [
+                    { [Op.gte]: processing_start_date },
+                    { [Op.lte]: processing_date }
+                ]
+            },
+            psconsts: 'R'
+        }, raw: true
+    });
+
+    for (var i = 0; i < contracts.length; i++) {
+        await contract_common.calculate_commission(contracts[i], 1, processing_date);
+    }
+    console.log("Commission Processed");
 });
 
 

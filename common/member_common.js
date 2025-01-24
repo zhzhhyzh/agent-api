@@ -285,7 +285,7 @@ function generate_member_id(plan, category) {
 
 async function getAllSuccessors(memberId, option, includeSelf, adminInd) {
 
-  if(adminInd) return await psmbrprf.findAll({ raw: true });
+  if (adminInd) return await psmbrprf.findAll({ raw: true });
   // Fetch all members and applications in a single query for each.
   let members = await psmbrprf.findAll({ raw: true });
   let applications = await psagtapl.findAll({ raw: true });
@@ -314,8 +314,8 @@ async function getAllSuccessors(memberId, option, includeSelf, adminInd) {
   const items = members.map(member => {
     // const app = appDict[member.psaplref];
     // if (app) {
-      member.id = member.psmbruid;
-      member.prev = memberDict[member.psaplrcb]?.psmbruid || "";
+    member.id = member.psmbruid;
+    member.prev = memberDict[member.psaplrcb]?.psmbruid || "";
     // } else {
     //   member.id = null;
     //   member.prev = "";
@@ -352,7 +352,7 @@ async function getAllSuccessors(memberId, option, includeSelf, adminInd) {
       }
     });
   }
-  
+
   // Filter results based on `option` and member IDs.
   const resultIds = result.map(item => item.psmbruid);
   const filteredMembers = await psmbrprf.findAll({
@@ -494,18 +494,20 @@ async function check_demotion(member, today) {
 
 function get_personal_sales(member_id, from_date, to_date, sales_type) {
   return new Promise(async (resolve, reject) => {
-    let sales = await psconmas.sum('psconamt', {
-      where: {
-        psmbruid: member_id,
-        pscomstp: sales_type,
-        psconesd:
-        {
-          [Op.and]: [
-            { [Op.gte]: from_date },
-            { [Op.lte]: to_date }
-          ]
-        }
+    let option = {
+      psmbruid: member_id,
+      psconesd:
+      {
+        [Op.and]: [
+          { [Op.gte]: from_date },
+          { [Op.lte]: to_date }
+        ]
       }
+    }
+
+    if (sales_type && !_.isEmpty('' + sales_type)) option.pscomstp = sales_type;
+    let sales = await psconmas.sum('psconamt', {
+      where: option
     }).catch(err => {
       console.log("Error Calculating Sales", err);
       return resolve(0);
