@@ -172,8 +172,7 @@ exports.list_group_com = async (req, res) => {
     //         ]
     //     }
     // }
-    obj.month = common.getMonthShortForm(obj.month)
-        obj.year = String(obj.year)
+   
 
     let year = req.query.year
     let month = req.query.month
