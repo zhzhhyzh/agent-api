@@ -490,7 +490,10 @@ function get_group_sales(member_id, from_date, to_date, sales_type) {
       return 0;
     });
 
+    console.log("TOTALLLL", total_sales, " ",personal_sales);
+
     total_sales = total_sales + parseFloat(personal_sales);
+    console.log("TOTALLLL2", total_sales);
 
     return resolve(total_sales);
   })
