@@ -176,7 +176,7 @@ exports.list_group_com = async (req, res) => {
 
     let year = req.query.year
     let month = req.query.month
-    if (!year || !month || !req.body.psmbruid) return returnError(req,500, 'RECORDIDISREQUIRED', res)
+    if (!year || !month || !req.query.psmbruid) return returnError(req,500, 'RECORDIDISREQUIRED', res)
     const { count, rows } = await psconcom.findAndCountAll({
         where: {
             createdAt: {
