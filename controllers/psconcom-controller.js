@@ -126,6 +126,7 @@ exports.list_personal_com = async (req, res) => {
             }, raw: true
         })
         obj.comm_hold = await psconcmb.sum('pscomamt', { where: { pscomref: commissions.map(c => c.pscomref), pscomsts: 'P' }, raw: true })
+        if(obj.comm_hold == null) obj.comm_hold = 0
         obj.comm_pay = obj.netcom - obj.comm_hold
         obj.month = common.getMonthShortForm(obj.month)
         newRows.push(obj);
@@ -138,7 +139,7 @@ exports.list_personal_com = async (req, res) => {
             const value = row[key];
 
             // Check if the value is a number or a string that can be converted to a number
-            if (!isNaN(value)) {
+            if (isNaN(value)) {
                 row[key] = await common.formatDecimal(parseFloat(value)); // Apply parseFloat and formatDecimal
             }
         });
@@ -222,7 +223,7 @@ exports.list_group_com = async (req, res) => {
             const value = row[key];
 
             // Check if the value is a number or a string that can be converted to a number
-            if (!isNaN(value)) {
+            if (isNaN(value)) {
                 row[key] = await common.formatDecimal(parseFloat(value)); // Apply parseFloat and formatDecimal
             }
         });
