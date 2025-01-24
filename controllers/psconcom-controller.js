@@ -15,6 +15,7 @@ const psmbbrnk = db.psmbbrnk;
 const psconmas = db.psconmas;
 const psconcmb = db.psconcmb;
 const psdsgpar = db.psdsgpar;
+const psagtapl = db.psagtapl;
 
 // Common Function
 const Op = db.Sequelize.Op;
