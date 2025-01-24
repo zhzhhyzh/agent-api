@@ -474,11 +474,12 @@ function get_group_sales(member_id, from_date, to_date, sales_type) {
     let total_sales = 0;
     for (var i = 0; i < direct_agents.length; i++) {
       let agt = direct_agents[i];
-
+      console.log(agt,"AGENT")
       let sales = await get_personal_sales(agt.psmbruid, from_date, to_date, sales_type).catch(err => {
         console.log("Failed to get Sales for Download: " + agt.psmbruid);
         return 0;
       });
+      console.log(sales,"SALES")
       total_sales = total_sales + parseFloat(sales);
     }
 
