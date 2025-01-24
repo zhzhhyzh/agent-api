@@ -441,28 +441,25 @@ async function check_promotion_eligibility(member) {
 
 function get_personal_sales(member_id, from_date, to_date, sales_type) {
   return new Promise(async (resolve, reject) => {
-    let option = {}
-    if(sales_type){
-      option.pscomstp = sales_type
-    }
-    let sales = await psconmas.sum('psconamt', {
-      where: {
-        ...option,
-        psmbruid: member_id,
-        psconesd:
-        {
-          [Op.and]: [
-            { [Op.gte]: from_date },
-            { [Op.lte]: to_date }
-          ]
-        }
+    let option = {
+      psmbruid: member_id,
+      psconesd:
+      {
+        [Op.and]: [
+          { [Op.gte]: from_date },
+          { [Op.lte]: to_date }
+        ]
       }
+    }
+
+    if (sales_type && !_.isEmpty('' + sales_type)) option.pscomstp = sales_type;
+    let sales = await psconmas.sum('psconamt', {
+      where: option
     }).catch(err => {
       console.log("Error Calculating Sales", err);
       return resolve(0);
     })
-
-    return resolve(parseFloat(sales))
+    return resolve(sales)
   })
 }
 
@@ -482,19 +479,15 @@ function get_group_sales(member_id, from_date, to_date, sales_type) {
         console.log("Failed to get Sales for Download: " + agt.psmbruid);
         return 0;
       });
-      console.log("SALESSS",sales)
       total_sales = total_sales + parseFloat(sales);
     }
 
     let personal_sales = await get_personal_sales(member_id, from_date, to_date, sales_type).catch(err => {
       console.log("Failed to get Personal Sales");
-      return 0; 
+      return 0;
     });
 
-    console.log("TOTALLLL", total_sales, " ",personal_sales);
-
     total_sales = total_sales + parseFloat(personal_sales);
-    console.log("TOTALLLL2", total_sales);
 
     return resolve(total_sales);
   })
