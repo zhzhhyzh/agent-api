@@ -139,7 +139,8 @@ exports.list_personal_com = async (req, res) => {
             const value = row[key];
 
             // Check if the value is a number or a string that can be converted to a number
-            if (isNaN(value)) {
+            if (!isNaN(value)) {
+                console.log("PARSINGGGGG")
                 row[key] = await common.formatDecimal(parseFloat(value)); // Apply parseFloat and formatDecimal
             }
         });
