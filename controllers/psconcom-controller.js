@@ -51,7 +51,7 @@ exports.list_personal_com = async (req, res) => {
     //         [Op.or]: [
     //             { pscnccde: { [Op.like]: '%' + req.query.search + '%' } },
     //             { pscnccde: req.query.search },
-    //             { pscncnme: { [Op.like]: '%' + req.query.search + '%' } },
+    //             { pscncnme: { [Op.lik e]: '%' + req.query.search + '%' } },
     //             { pscncnme: req.query.search }
     //         ]
     //     }
@@ -65,13 +65,14 @@ exports.list_personal_com = async (req, res) => {
             [Sequelize.fn("MONTH", Sequelize.col("createdAt")), "month"],
             [Sequelize.fn("YEAR", Sequelize.col("createdAt")), "year"],
             [Sequelize.fn("SUM", Sequelize.col("pscomamt")), "totalCommission"],
+            "psmbruid",
         ],
         group: [Sequelize.fn("YEAR", Sequelize.col("createdAt")), Sequelize.fn("MONTH", Sequelize.col("createdAt"))],
         order: [
             [Sequelize.fn("YEAR", Sequelize.col("createdAt")), "ASC"],
             [Sequelize.fn("MONTH", Sequelize.col("createdAt")), "ASC"],
         ],
-        where: { ...option, pscomtyp: "P" },
+        where: { ...option, pscomtyp: "P" },    
     });
 
     let newRows = [];
