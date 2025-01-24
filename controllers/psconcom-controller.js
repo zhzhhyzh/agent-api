@@ -126,6 +126,8 @@ exports.list_personal_com = async (req, res) => {
         obj.comm_pay = obj.netcom - obj.comm_hold
         newRows.push(obj);
     }
+
+    console.log("NEWROWSSSSSSS1",newRows)
     // Loop through the row of objects
     newRows.forEach((row) => {
         Object.keys(row).forEach(async (key) => {
@@ -137,6 +139,8 @@ exports.list_personal_com = async (req, res) => {
             }
         });
     });
+    console.log("NEWROWSSSSSSS2",newRows)
+
     if (count > 0) return returnSuccess(200, { total: count, data: newRows, extra: { file: 'pscncpar', key: ['pscnccde'] } }, res);
     else return returnSuccess(200, { total: 0, data: [] }, res);
 }
