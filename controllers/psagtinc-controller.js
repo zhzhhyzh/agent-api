@@ -249,14 +249,15 @@ exports.create = async (req, res) => {
             })
             .then(async (data) => {
               let created = data.get({ plain: true });
+              let temp = dayjs(created.psincdat).format('DD/MM/YYYY HH:mm');
               common.writeMntLog(
                 "psagtinc",
                 null,
                 null,
-                created.psmbruid + '-' + created.psinctyp + "-" + dayjs(created.psincdat).format('YYYY/MM/DD HH:mm:ss'),
+                created.psmbruid + '-' + created.psinctyp + "-" + temp,
                 "A",
                 req.user.psusrunm,
-                "", created.psmbruid + '-' + created.psinctyp + "-" + dayjs(created.psincdat).format('YYYY/MM/DD HH:mm:ss'));
+                "", created.psmbruid + '-' + created.psinctyp + "-" + temp);
               return returnSuccessMessage(req, 200, "RECORDCREATED", res);
             })
             .catch((err) => {
@@ -340,7 +341,7 @@ exports.update = async (req, res) => {
               "psagtinc",
               data,
               await psagtinc.findByPk(data.id, { raw: true }),
-              data.psmbruid + '-' + data.psinctyp + "-" + dayjs(data.psincdat).format('YYYY/MM/DD HH:mm:ss'),
+              data.psmbruid + '-' + data.psinctyp + "-" + dayjs(data.psincdat).format('DD/MM/YYYY HH:mm'),
               "C",
               req.user.psusrunm
             );
@@ -375,11 +376,11 @@ exports.delete = async (req, res) => {
               "psagtinc",
               null,
               null,
-              trnscd.psmbruid + '-' + trnscd.psinctyp + "-" + dayjs(trnscd.psincdat).format('YYYY/MM/DD HH:mm:ss'),
+              trnscd.psmbruid + '-' + trnscd.psinctyp + "-" + dayjs(trnscd.psincdat).format('DD/MM/YYYY HH:mm'),
               "D",
               req.user.psusrunm,
               "",
-              trnscd.psmbruid + '-' + trnscd.psinctyp + "-" + dayjs(trnscd.psincdat).format('YYYY/MM/DD HH:mm:ss')
+              trnscd.psmbruid + '-' + trnscd.psinctyp + "-" + dayjs(trnscd.psincdat).format('DD/MM/YYYY HH:mm')
             );
             return returnSuccessMessage(req, 200, "RECORDDELETED", res);
           })
