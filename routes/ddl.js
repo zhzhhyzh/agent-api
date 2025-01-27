@@ -199,36 +199,59 @@ router.get("/psmbrprf", authenticateRoute, async (req, res) => {
 // @access  Private
 router.get("/pscifmas", authenticateRoute, async (req, res) => {
   let option = {};
-  if(req.query.filter==="Y"){
-  if (req.user.psusrtyp === "AGT") {
+  if (req.query.filter === "Y") {
+    if (req.user.psusrtyp === "AGT") {
 
 
-    let arr = []
-    let members = await member_common.getAllSuccessors(req.user.psmbruid, {}, true)
-    for (var i = 0; i < members.length; i++) {
-      let contracts = await psconmas.findAll({ where: { psmbruid: members[i].psmbruid }, raw: true })
-      for (var j = 0; j < contracts.length; j++) {
-        let person = await psconpsn.findOne({ where: { psconuid: contracts[j].psconuid, pscontyp: "CUS" }, raw: true })
-        arr.push(await pscifmas.findOne({ where: { pscifuid: person.pspsnuid }, raw: true }))
+      let arr = []
+      let members = await member_common.getAllSuccessors(req.user.psmbruid, {}, true)
+      for (var i = 0; i < members.length; i++) {
+        let contracts = await psconmas.findAll({ where: { psmbruid: members[i].psmbruid }, raw: true })
+        for (var j = 0; j < contracts.length; j++) {
+          let person = await psconpsn.findOne({ where: { psconuid: contracts[j].psconuid, pscontyp: "CUS" }, raw: true })
+          arr.push(await pscifmas.findOne({ where: { pscifuid: person.pspsnuid }, raw: true }))
+        }
+        return returnSuccess(200, { data: arr }, res);
+
       }
-      return returnSuccess(200, { data: arr }, res);
+    } else {
+      await psconmas
+        .findAll({
+          // where: option,
+          raw: true,
+          // attributes: ["psmbruid", "psmbrnme", "psmbrphn", "psmbreml",'psaplref','psmbrtyp'],
+        })
+        .then(async (contracts) => {
+          let arr = []
+          for (var i = 0; i < contracts.length; i++) {
+            let person = await psconpsn.findOne({ where: { psconuid: contracts[i].psconuid, pscontyp: "CUS" }, raw: true })
+            arr.push(await pscifmas.findOne({ where: { pscifuid: person.pspsnuid }, raw: true }))
+          }
+          return returnSuccess(200, { data: arr }, res);
 
+        })
+        .catch((err) => {
+          console.log(err);
+          return returnError(req, 400, "UNEXPECTEDERROR", res);
+        });
     }
-  }}else{
-    
-  pscifmas
-    .findAll({
-      where: option,
-      raw: true,
-    })
-    .then((mbr) => {
-      if (mbr) return returnSuccess(200, { data: mbr }, res);
-      else return returnSuccess(200, { data: [] }, res);
-    })
-    .catch((err) => {
-      console.log(err);
-      return returnError(req, 400, "UNEXPECTEDERROR", res);
-    });
+
+
+  } else {
+
+    pscifmas
+      .findAll({
+        where: option,
+        raw: true,
+      })
+      .then((mbr) => {
+        if (mbr) return returnSuccess(200, { data: mbr }, res);
+        else return returnSuccess(200, { data: [] }, res);
+      })
+      .catch((err) => {
+        console.log(err);
+        return returnError(req, 400, "UNEXPECTEDERROR", res);
+      });
   }
 
   // if (req.query.search && !_.isEmpty(req.query.search)) {
@@ -243,25 +266,7 @@ router.get("/pscifmas", authenticateRoute, async (req, res) => {
   //     ],
   //   };
   // }
-  await psconmas
-    .findAll({
-      // where: option,
-      raw: true,
-      // attributes: ["psmbruid", "psmbrnme", "psmbrphn", "psmbreml",'psaplref','psmbrtyp'],
-    })
-    .then(async (contracts) => {
-      let arr = []
-      for (var i = 0; i < contracts.length; i++) {
-        let person = await psconpsn.findOne({ where: { psconuid: contracts[i].psconuid, pscontyp: "CUS" }, raw: true })
-        arr.push(await pscifmas.findOne({ where: { pscifuid: person.pspsnuid }, raw: true }))
-      }
-      return returnSuccess(200, { data: arr }, res);
 
-    })
-    .catch((err) => {
-      console.log(err);
-      return returnError(req, 400, "UNEXPECTEDERROR", res);
-    });
 });
 
 // @route   POST api/ddl/psusrprf
