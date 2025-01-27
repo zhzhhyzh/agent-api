@@ -81,11 +81,16 @@ exports.list = async (req, res) => {
 
   if(req.query.pscifuid&&req.query.pscifuid!=="") { 
     
-    let customers = await psconpsn.findAll({
-      where: { pspsnuid: req.query.pscifuid, pspsntyp: "CUS" },
-      raw: true,
-    });
-    // option.psconuid = customers.map((customer) => customer.psconuid);
+    try{
+
+      let customers = await psconpsn.findAll({
+        where: { pspsnuid: req.query.pscifuid, pspsntyp: "CUS" },
+        raw: true,
+      });
+      // option.psconuid = customers.map((customer) => customer.psconuid);
+    }catch(err){
+      console.log(err)
+    }
   }
   const { count, rows } = await psconmas.findAndCountAll({
     limit: parseInt(limit),
