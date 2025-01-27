@@ -35,10 +35,15 @@ module.exports = (sequelize, Sequelize) => {
         // Commission %
       },
       pscomtyp: {
-        type: Sequelize.STRING(1),
-        allowNull: false,
+        type: Sequelize.STRING(10),
+        allowNull: false
         // Commission type: O - Override, P - Personal 
-      } 
+      },
+      pscomern: {
+        type: Sequelize.STRING(255),
+        defaultValue: ""
+        // Commission Earned From
+      }
     },
     {
       freezeTableName: true,  // Table name is not pluralized
