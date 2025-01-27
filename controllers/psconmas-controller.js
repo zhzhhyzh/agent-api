@@ -79,7 +79,7 @@ exports.list = async (req, res) => {
     option.psconuid = agents.map((agent) => agent.psconuid);
   }
 
-  if(req.query.pscifuid&&req.query.pscifuid!==""){ { 
+  if(req.query.pscifuid&&req.query.pscifuid!=="") { 
     
     let customers = await psconpsn.findAll({
       where: { pspsnuid: req.query.pscifuid, pspsntyp: "CUS" },
