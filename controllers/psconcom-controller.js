@@ -52,7 +52,7 @@ exports.list_personal_com = async (req, res) => {
 
 
     const errors = validateDateInputs(req.query.fromYear, req.query.fromMonth, req.query.toYear, req.query.toMonth);
-    if (errors.length > 0) return returnError(req, 400, errors, res)
+    if (Object.keys(errors).length > 0) return returnError(req, 400, errors, res)
 
     // if (!_.isEmpty(req.query.search)) {
     //     option = {
