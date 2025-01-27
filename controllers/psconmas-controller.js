@@ -78,6 +78,8 @@ exports.list = async (req, res) => {
 
     option.psconuid = agents.map((agent) => agent.psconuid);
   }
+
+  if(req.query.pscifuid)  option.pscifuid = req.query.pscifuid
   const { count, rows } = await psconmas.findAndCountAll({
     limit: parseInt(limit),
     offset: from,
