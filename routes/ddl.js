@@ -30,6 +30,9 @@ const pstrcpar = db.pstrcpar;
 const psdsgpar = db.psdsgpar;
 const pscifmas = db.pscifmas;
 const psagtapl = db.psagtapl;
+const psconmas = db.psconmas;
+const psconpsn = db.psconpsn;
+
 
 const Op = db.Sequelize.Op;
 
@@ -48,7 +51,7 @@ router.get("/general", async (req, res) => {
   let code = req.query.code;
   let direction = req.query.direction;
   if (!code)
-    return returnError(req, 400, { code: "GENERALCODEISREQUIRED"}, res );
+    return returnError(req, 400, { code: "GENERALCODEISREQUIRED" }, res);
   let genCodes = await common.retrieveGenCodes(
     req,
     code,
@@ -92,14 +95,14 @@ router.get("/psrolpar", authenticateRoute, async (req, res) => {
   //     }
   // }
   psrolpar.findAll({
-      // where: option,
-      raw: true, attributes: ['psrolcde', 'psroldsc']
+    // where: option,
+    raw: true, attributes: ['psrolcde', 'psroldsc']
   }).then(mbr => {
-      if (mbr) return returnSuccess(200, { data: mbr }, res);
-      else return returnSuccess(200, { data: [] }, res);
+    if (mbr) return returnSuccess(200, { data: mbr }, res);
+    else return returnSuccess(200, { data: [] }, res);
   }).catch(err => {
-      console.log(err);
-      return returnError(req, 400, "UNEXPECTEDERROR", res);
+    console.log(err);
+    return returnError(req, 400, "UNEXPECTEDERROR", res);
   });
 });
 
@@ -109,31 +112,31 @@ router.get("/psrolpar", authenticateRoute, async (req, res) => {
 router.get("/psmbrprf", authenticateRoute, async (req, res) => {
   let option = {};
 
-  if(req.user.psusrtyp==="AGT"){
+  if (req.user.psusrtyp === "AGT") {
 
-    let members = await member_common.getAllSuccessors(req.user.psmbruid,{},true)
-    for(var i =0;i<members.length;i++){
-          let mbr = members[i]
-          mbr.recruiter_agent_id = ""
-          mbr.recruiter_agent_name = ""
-          mbr.recruiter_agent_designation = ""
-          mbr.psusrunm = ""
-          if(mbr.psaplref){
-            let application = await psagtapl.findOne({where:{psaplref:mbr.psaplref},raw:true})
-            if(application){
-              mbr.psusrunm = application.psaplidn
-              
-              mbr.recruiter_agent_id = application.psaplrcb
-              let recruiter_appl = await psagtapl.findOne({where:{psaplidn:application.psaplrcb},raw:true})
-              if(recruiter_appl){
-                let recruiter = await psmbrprf.findOne({where:{psaplref:recruiter_appl.psaplref},raw:true})
-                mbr.recruiter_agent_name = recruiter.psmbrnme
-                mbr.recruiter_agent_designation = recruiter.psmbrtyp
-              }
-            }
+    let members = await member_common.getAllSuccessors(req.user.psmbruid, {}, true)
+    for (var i = 0; i < members.length; i++) {
+      let mbr = members[i]
+      mbr.recruiter_agent_id = ""
+      mbr.recruiter_agent_name = ""
+      mbr.recruiter_agent_designation = ""
+      mbr.psusrunm = ""
+      if (mbr.psaplref) {
+        let application = await psagtapl.findOne({ where: { psaplref: mbr.psaplref }, raw: true })
+        if (application) {
+          mbr.psusrunm = application.psaplidn
+
+          mbr.recruiter_agent_id = application.psaplrcb
+          let recruiter_appl = await psagtapl.findOne({ where: { psaplidn: application.psaplrcb }, raw: true })
+          if (recruiter_appl) {
+            let recruiter = await psmbrprf.findOne({ where: { psaplref: recruiter_appl.psaplref }, raw: true })
+            mbr.recruiter_agent_name = recruiter.psmbrnme
+            mbr.recruiter_agent_designation = recruiter.psmbrtyp
           }
-         
         }
+      }
+
+    }
     return returnSuccess(200, { data: members }, res);
 
   }
@@ -154,36 +157,90 @@ router.get("/psmbrprf", authenticateRoute, async (req, res) => {
     .findAll({
       where: option,
       raw: true,
-      attributes: ["psmbruid", "psmbrnme", "psmbrphn", "psmbreml",'psaplref','psmbrtyp'],
+      attributes: ["psmbruid", "psmbrnme", "psmbrphn", "psmbreml", 'psaplref', 'psmbrtyp'],
     })
     .then(async (members) => {
       if (members) {
 
-        for(var i =0;i<members.length;i++){
+        for (var i = 0; i < members.length; i++) {
           let mbr = members[i]
           mbr.recruiter_agent_id = ""
           mbr.recruiter_agent_name = ""
           mbr.recruiter_agent_designation = ""
           mbr.psusrunm = ""
-          if(mbr.psaplref){
-            let application = await psagtapl.findOne({where:{psaplref:mbr.psaplref},raw:true})
-            if(application){
+          if (mbr.psaplref) {
+            let application = await psagtapl.findOne({ where: { psaplref: mbr.psaplref }, raw: true })
+            if (application) {
               mbr.psusrunm = application.psaplidn
-              
+
               mbr.recruiter_agent_id = application.psaplrcb
-              let recruiter_appl = await psagtapl.findOne({where:{psaplidn:application.psaplrcb},raw:true})
-              if(recruiter_appl){
-                let recruiter = await psmbrprf.findOne({where:{psaplref:recruiter_appl.psaplref},raw:true})
+              let recruiter_appl = await psagtapl.findOne({ where: { psaplidn: application.psaplrcb }, raw: true })
+              if (recruiter_appl) {
+                let recruiter = await psmbrprf.findOne({ where: { psaplref: recruiter_appl.psaplref }, raw: true })
                 mbr.recruiter_agent_name = recruiter.psmbrnme
                 mbr.recruiter_agent_designation = recruiter.psmbrtyp
               }
             }
           }
-         
+
         }
         return returnSuccess(200, { data: members }, res);
       }
-      else return returnSuccess(200, { data:[]}, res);
+      else return returnSuccess(200, { data: [] }, res);
+
+    })
+    .catch((err) => {
+      console.log(err);
+      return returnError(req, 400, "UNEXPECTEDERROR", res);
+    });
+});
+// @route   POST api/ddl/pscifmas
+// @desc    Customer
+// @access  Private
+router.get("/pscifmas", authenticateRoute, async (req, res) => {
+  let option = {};
+
+  if (req.user.psusrtyp === "AGT") {
+
+
+    let arr = []
+    let members = await member_common.getAllSuccessors(req.user.psmbruid, {}, true)
+    for (var i = 0; i < members.length; i++) {
+      let contracts = await psconmas.findAll({ where: { psmbruid: members[i].psmbruid }, raw: true })
+      for (var j = 0; j < contracts.length; j++) {
+        let person = await psconpsn.findOne({ where: { psconuid: contracts[j].psconuid, pscontyp: "CUS" }, raw: true })
+        arr.push(await pscifmas.findOne({ where: { pscifuid: person.pspsnuid }, raw: true }))
+      }
+      return returnSuccess(200, { data: arr }, res);
+
+    }
+  }
+
+  // if (req.query.search && !_.isEmpty(req.query.search)) {
+  //   option = {
+  //     [Op.or]: [
+  //       { psmbruid: req.query.search },
+  //       { psmbruid: { [Op.like]: "%" + req.query.search + "%" } },
+  //       { psmbrnme: req.query.search },
+  //       { psmbrnme: { [Op.like]: "%" + req.query.search + "%" } },
+  //       { psmbrphn: req.query.search },
+  //       { psmbrphn: { [Op.like]: "%" + req.query.search + "%" } },
+  //     ],
+  //   };
+  // }
+  await psconmas
+    .findAll({
+      // where: option,
+      raw: true,
+      // attributes: ["psmbruid", "psmbrnme", "psmbrphn", "psmbreml",'psaplref','psmbrtyp'],
+    })
+    .then(async (contracts) => {
+      let arr = []
+      for (var i = 0; i < contracts.length; i++) {
+        let person = await psconpsn.findOne({ where: { psconuid: contracts[i].psconuid, pscontyp: "CUS" }, raw: true })
+        arr.push(await pscifmas.findOne({ where: { pscifuid: person.pspsnuid }, raw: true }))
+      }
+      return returnSuccess(200, { data: arr }, res);
 
     })
     .catch((err) => {
@@ -769,26 +826,26 @@ router.get("/pscmkpar", authenticateRoute, async (req, res) => {
       return returnError(req, 400, "UNEXPECTEDERROR", res);
     });
 });
-// @route   POST api/ddl/pscifmas
-// @desc    Checker Maker Parameter
-// @access  Private
-router.get("/pscifmas", authenticateRoute, async (req, res) => {
-  let option = {};
- 
-  pscifmas
-    .findAll({
-      where: option,
-      raw: true,
-    })
-    .then((mbr) => {
-      if (mbr) return returnSuccess(200, { data: mbr }, res);
-      else return returnSuccess(200, { data: [] }, res);
-    })
-    .catch((err) => {
-      console.log(err);
-      return returnError(req, 400, "UNEXPECTEDERROR", res);
-    });
-});
+// // @route   POST api/ddl/pscifmas
+// // @desc    Checker Maker Parameter
+// // @access  Private
+// router.get("/pscifmas", authenticateRoute, async (req, res) => {
+//   let option = {};
+
+//   pscifmas
+//     .findAll({
+//       where: option,
+//       raw: true,
+//     })
+//     .then((mbr) => {
+//       if (mbr) return returnSuccess(200, { data: mbr }, res);
+//       else return returnSuccess(200, { data: [] }, res);
+//     })
+//     .catch((err) => {
+//       console.log(err);
+//       return returnError(req, 400, "UNEXPECTEDERROR", res);
+//     });
+// });
 // @route   POST api/ddl/pscmkpar
 // @desc    Checker Maker Parameter
 // @access  Private

@@ -490,7 +490,7 @@ exports.generate = async (req, res) => {
             { id: 'pscifidtdsc', title: 'ID Type' },
             { id: 'pscifphn', title: 'Phone Number' },
             { id: 'pscifeml', title: 'Email Address' },
-            { id: 'pscifrmk', title: 'Extra Remarks' },
+            // { id: 'pscifrmk', title: 'Extra Remarks' },
             { id: 'psciftypdsc', title: 'Customer Class' },
         ]
     }
