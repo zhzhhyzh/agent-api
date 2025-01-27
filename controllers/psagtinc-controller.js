@@ -90,6 +90,7 @@ exports.list = async (req, res) => {
       "psincdat",
       "psincamt",
       "psincsts",
+      "psincdsc",
       "psinctyp",
       "psincref",
     ],
@@ -238,6 +239,7 @@ exports.create = async (req, res) => {
           psagtinc
             .create({
               psmbruid: req.body.psmbruid,
+              psincdsc: req.body.psincdsc,
               psincrmk: req.body.psincrmk,
               psincdat: req.body.psincdat,
               psincamt: req.body.psincamt,
@@ -327,6 +329,7 @@ exports.update = async (req, res) => {
             {
               psincrmk: req.body.psincrmk,
               psincamt: req.body.psincamt,
+              psincdsc: req.body.psincdsc,
               psincsts: req.body.psincsts,
               mntuser: req.user.psusrunm,
             },

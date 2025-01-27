@@ -8,6 +8,11 @@ module.exports = (sequelize, Sequelize) => {
             allowNull: false
             //Member Id
         },
+        psincdsc: {
+            type: Sequelize.STRING(255),
+            allowNull: false
+            //Description
+        },
         psincdat: {
             type: Sequelize.DATE,
             allowNull: false,

@@ -5,6 +5,7 @@ const _ = require("lodash");
 module.exports = function validatePsagtinc(data, type) {
     let errors = {};
     data.psmbruid = !isEmpty(data.psmbruid) ? data.psmbruid : "";
+    data.psincdsc = !isEmpty(data.psincdsc) ? data.psincdsc : "";
     data.psinctyp = !isEmpty(data.psinctyp) ? data.psinctyp : "";
     data.psincdat = !isEmpty(data.psincdat) ? data.psincdat : "";
     data.psincamt = !isEmpty(data.psincamt) ? data.psincamt : 0;
@@ -17,6 +18,11 @@ module.exports = function validatePsagtinc(data, type) {
         errors.psmbruid = "FIELDISREQUIRED";
     } else {
         if (data.psmbruid.length > 255) errors.psmbruid = "INVALIDVALUELENGTH&255";
+    }
+    if (Validator.isEmpty(data.psincdsc)) {
+        errors.psincdsc = "FIELDISREQUIRED";
+    } else {
+        if (data.psincdsc.length > 255) errors.psincdsc = "INVALIDVALUELENGTH&255";
     }
 
     if (Validator.isEmpty(data.psinctyp)) {

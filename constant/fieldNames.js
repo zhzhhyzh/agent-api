@@ -640,10 +640,11 @@ const psinctyp = "Incentive Type";
 const psincsts = "Incentive Status";
 const psincamt = "Incentive Amount";
 const psincdat = "Incentive Date";
+const psincdsc = "Incentive Description"
 const psincrmk = "Incentive Remarks";
 module.exports = {
   //psagtinc
-  psincref, psinctyp, psincsts, psincamt, psincdat, psincrmk,
+  psincref, psinctyp, psincsts, psincamt, psincdat, psincrmk,psincdsc,
   //psholpar
   psholcde, psholdsc, pshollds, psholtyp, psholdat,
   psholdat, psholday, psholsts, psholstd,
