@@ -98,12 +98,12 @@ function calculate_commission(contract, year, processing_date) {
       today.setDate(parseInt(deadline_date));
       today.setHours(0, 0, 0, 0);
 
-      let established_date = new Date(contract.psconesd);
-      established_date.setHours(0, 0, 0, 0);
+      let trustdeed_return = new Date(contract.pscomtrn);
+      trustdeed_return.setHours(0, 0, 0, 0);
 
       let comm_amount = 0;
       let isHalf = false;
-      if (deadline_date.getTime() < established_date.getTime()) {
+      if (deadline_date.getTime() < trustdeed_return.getTime()) {
         // Pay in Half
         comm_amount = parseFloat(contract.psconamt) / 2;
         isHalf = true;
@@ -150,7 +150,8 @@ function calculate_commission(contract, year, processing_date) {
             entitled_perc: person.comm_perc,
             entitled_amnt: comm_entitled,
             reference: comm_reference,
-            earned_from
+            earned_from,
+            comm_type: earned_from && !_.isEmpty('' + earned_from) ? "O" : "D"
           }
 
           if (isHalf) {
@@ -197,7 +198,9 @@ function write_comm_issued(to_issue) {
           psconuid: obj.contract_uid,
           psmbruid: obj.agent_uid,
           pscomamt: obj.entitled_amnt,
-          pscompec: obj.entitled_perc
+          pscompec: obj.entitled_perc,
+          pscomtyp: obj.comm_type,
+          pscomern: obj.earned_from ? obj.earned_from : ""
         }, { transaction: t }).catch(err => {
           connsole.log("Error Writing Commission", err);
           success = false;
@@ -244,6 +247,82 @@ function write_comm_issued(to_issue) {
           });
           if (!success) break;
         }
+      } catch (err) {
+        success = false;
+        console.log("Failed to Write Commission", obj.contract_uid);
+        break;
+      }
+    }
+    if (!success) {
+      await t.rollback();
+      return resolve(false);
+    }
+    else {
+      await t.commit();
+      return resolve(true);
+    }
+
+  })
+}
+
+function write_half_comm_issued(to_issue) {
+  return new Promise(async (resolve, reject) => {
+    let success = true;
+    const t = await connection.sequelize.transaction();
+    for (var i = 0; i < to_issue.length; i++) {
+      let obj = to_issue[i];
+
+      try {
+        // Find Previous Commission Issued
+        let prev_comm = await psconcom.findOne({
+          where: {
+            pscomref: to_issue.pscomref
+          }, raw: true, attributes: ['pscomern']
+        });
+        if (!prev_comm) break;
+
+        // Write psconcom
+        await psconcom.create({
+          pscomref: obj.pscomref,
+          psconuid: obj.psconuid,
+          psmbruid: obj.psmbruid,
+          pscomamt: obj.pscomamt,
+          pscompec: obj.pscompec
+        }, { transaction: t }).catch(err => {
+          connsole.log("Error Writing Commission", err);
+          success = false;
+        })
+        if (!success) break;
+
+        // Update Last Commission Calculate Date
+        let processing_date = new Date();
+        await psconmas.update({
+          psconlcd: processing_date
+        }, {
+          where: {
+            psconuid: obj.psconuid
+          }, transaction: t
+        }).catch(err => {
+          success = false;
+        });
+        if (!success) break;
+
+        // Update Agent Balance -- Half
+        await write_transaction(obj.psmbruid, obj.pscomref, obj.pscomamt, processing_date, "10", prev_comm.pscomern, t).catch(err => {
+          console.log("Failed to Write Full Commission", err);
+          success = false;
+        });
+
+        // Update Balance File
+        await psconcmb.update({
+          pscomsts: "C"
+        }, {
+          where: {
+            id: obj.id
+          }, transaction: t
+        });
+
+        if (!success) break;
       } catch (err) {
         success = false;
         console.log("Failed to Write Commission", obj.contract_uid);
@@ -548,5 +627,6 @@ function move_date(date, move_pattern) {
 module.exports = {
   calculate_commission,
   manual_adjustment,
-  calculate_closing_date
+  calculate_closing_date,
+  write_half_comm_issued
 };

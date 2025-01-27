@@ -544,7 +544,9 @@ exports.update = async (req, res) => {
 
     if (status == 'APV') {
         await member_common.adjust_member_tier(promotion_details.psmbruid, promotion_details.psprmnxt);
+        // template_code = "TIERUP";
     }
+
     return returnSuccessMessage(req, 200, "RECORDUPDATED", res);
 }
 

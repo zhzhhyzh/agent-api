@@ -7,7 +7,8 @@ module.exports = (sequelize, Sequelize) => {
       pscmbref: {
         type: Sequelize.STRING(255),
         allowNull: false,
-        defaultValue: Sequelize.UUIDV4,  // Commission Balance Reference (UUIDV4)
+        defaultValue: Sequelize.UUIDV4,  
+        // Commission Balance Reference (UUIDV4)
       },
       pscomref: {
         type: Sequelize.STRING(255),
@@ -19,10 +20,16 @@ module.exports = (sequelize, Sequelize) => {
         allowNull: false,
         // Contract UUID (Link to psconmas)
       },
+      psmbruid: {
+        type: Sequelize.STRING(255),
+        allowNull: false,
+        // Agent UUID (Link to psmbrprf)
+      },
       pscomsts: {
         type: Sequelize.STRING(10),
         allowNull: true,
-        defaultValue: 'P',  // Default Commission Status to "P" - Pending
+        defaultValue: 'P',  
+        // Default Commission Status to "P" - Pending
       },
       pscomamt: {
         type: Sequelize.DECIMAL(15, 2),
