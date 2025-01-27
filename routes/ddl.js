@@ -199,7 +199,7 @@ router.get("/psmbrprf", authenticateRoute, async (req, res) => {
 // @access  Private
 router.get("/pscifmas", authenticateRoute, async (req, res) => {
   let option = {};
-
+  if(req.query.filter==="Y"){
   if (req.user.psusrtyp === "AGT") {
 
 
@@ -214,6 +214,21 @@ router.get("/pscifmas", authenticateRoute, async (req, res) => {
       return returnSuccess(200, { data: arr }, res);
 
     }
+  }}else{
+    
+  pscifmas
+    .findAll({
+      where: option,
+      raw: true,
+    })
+    .then((mbr) => {
+      if (mbr) return returnSuccess(200, { data: mbr }, res);
+      else return returnSuccess(200, { data: [] }, res);
+    })
+    .catch((err) => {
+      console.log(err);
+      return returnError(req, 400, "UNEXPECTEDERROR", res);
+    });
   }
 
   // if (req.query.search && !_.isEmpty(req.query.search)) {
