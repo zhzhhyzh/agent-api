@@ -85,7 +85,7 @@ exports.list = async (req, res) => {
       where: { pspsnuid: req.query.pscifuid, pspsntyp: "CUS" },
       raw: true,
     });
-    option.psconuid = customers.map((customer) => customer.psconuid);
+    // option.psconuid = customers.map((customer) => customer.psconuid);
   }
   const { count, rows } = await psconmas.findAndCountAll({
     limit: parseInt(limit),
