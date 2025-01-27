@@ -52,7 +52,7 @@ exports.list_personal_com = async (req, res) => {
 
 
     const errors = validateDateInputs(req.query.fromYear, req.query.fromMonth, req.query.toYear, req.query.toMonth);
-    if (errors.length > 0)  return returnError(req,400,errors,res)
+    if (errors.length > 0) return returnError(req, 400, errors, res)
 
     // if (!_.isEmpty(req.query.search)) {
     //     option = {
@@ -250,33 +250,34 @@ const getStartAndEndDate = (year, month) => {
 };
 
 function validateDateInputs(fromYear, fromMonth, toYear, toMonth) {
-    const errors = [];
+    const errors = {};
 
     // Check if fromYear or toYear is invalid
     if (fromYear && (!Number.isInteger(+fromYear) || new Date(fromYear, 0, 1).getFullYear() !== +fromYear)) {
-        errors.push({ fromYear: "INVALIDDATAVALUE" });
+        errors.fromYear = "INVALIDDATAVALUE";
     }
     if (toYear && (!Number.isInteger(+toYear) || new Date(toYear, 0, 1).getFullYear() !== +toYear)) {
-        errors.push({ toYear: "INVALIDDATAVALUE" });
+        errors.toYear = "INVALIDDATAVALUE";
     }
 
     // Check if fromMonth is provided but fromYear is empty
     if (fromMonth && !fromYear) {
-        errors.push({ fromYear: "FIELDISREQUIRED" });
+        errors.fromYear = "FIELDISREQUIRED";
     }
 
     // Check if toMonth is provided but toYear is empty
     if (toMonth && !toYear) {
-        errors.push({ toYear: "FIELDISREQUIRED" });
-    }
-    // Check if fromMonth is provided but fromYear is empty
-    if (!fromMonth && fromYear) {
-        errors.push({ fromMonth: "FIELDISREQUIRED" });
+        errors.toYear = "FIELDISREQUIRED";
     }
 
-    // Check if toMonth is provided but toYear is empty
+    // Check if fromMonth is missing when fromYear is provided
+    if (!fromMonth && fromYear) {
+        errors.fromMonth = "FIELDISREQUIRED";
+    }
+
+    // Check if toMonth is missing when toYear is provided
     if (!toMonth && toYear) {
-        errors.push({ toMonth: "FIELDISREQUIRED" });
+        errors.toMonth = "FIELDISREQUIRED";
     }
 
     // Check if fromYear/fromMonth is greater than toYear/toMonth
@@ -285,10 +286,9 @@ function validateDateInputs(fromYear, fromMonth, toYear, toMonth) {
         fromMonth &&
         toYear &&
         toMonth &&
-        (new Date(fromYear, fromMonth - 1, 1) > new Date(toYear, toMonth - 1, 1))
+        new Date(fromYear, fromMonth - 1, 1) > new Date(toYear, toMonth - 1, 1)
     ) {
-        errors.push("From year and month cannot be greater than to year and month.");
+        errors.fromYear = "INVALIDDATERANGE"
     }
-
     return errors;
 }
