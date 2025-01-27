@@ -94,7 +94,7 @@ exports.list = async (req, res) => {
       "psconsts",
       "pscontyp",
       "psconesd",
-      "psconexd",,
+      "psconexd",
       "pscontmd",
       "pscifuid",
       "psconamt",
