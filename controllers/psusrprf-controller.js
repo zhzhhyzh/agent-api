@@ -1505,6 +1505,7 @@ exports.home = async (req, res) => {
     let data = {};
     data.psusrtyp = req.user.psusrtyp;
     data.psusrunm = req.user.psusrunm;
+    data.psmbruid = req.user.psmbruid;
     data.psusrnme = user && user.psmcntpn ? user.psmcntpn : req.user.psusrnam;
     data.psusrnam = user && user.psmcntpn ? user.psmcntpn : req.user.psusrnam;
     data.psmberid = req.user.psmberid;
