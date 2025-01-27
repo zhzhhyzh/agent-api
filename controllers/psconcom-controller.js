@@ -49,19 +49,10 @@ exports.list_personal_com = async (req, res) => {
     }
 
     if (req.query.psmbruid) option.psmbruid = req.query.psmbruid
-    // Add date filters dynamically
-    if (req.query.fromMonth && req.query.fromYear) {
-        option.createdAt = {
-            [Op.gte]: new Date(req.query.fromYear, req.query.fromMonth - 1, 1) // Start of fromMonth
-        };
-    }
-    if (req.query.toMonth && req.query.toYear) {
-        const endOfMonth = new Date(req.query.toYear, req.query.toMonth, 0); // End of toMonth
-        option.createdAt = {
-            ...option.createdAt,
-            [Op.lte]: endOfMonth
-        };
-    }
+
+
+    const errors = validateDateInputs(req.query.fromYear, req.query.fromMonth, req.query.toYear, req.query.toMonth);
+    if (errors.length > 0)  return returnError(req,400,errors,res)
 
     // if (!_.isEmpty(req.query.search)) {
     //     option = {
@@ -258,3 +249,46 @@ const getStartAndEndDate = (year, month) => {
     return { startDate, endDate };
 };
 
+function validateDateInputs(fromYear, fromMonth, toYear, toMonth) {
+    const errors = [];
+
+    // Check if fromYear or toYear is invalid
+    if (fromYear && (!Number.isInteger(+fromYear) || new Date(fromYear, 0, 1).getFullYear() !== +fromYear)) {
+        errors.push({ fromYear: "INVALIDDATAVALUE" });
+    }
+    if (toYear && (!Number.isInteger(+toYear) || new Date(toYear, 0, 1).getFullYear() !== +toYear)) {
+        errors.push({ toYear: "INVALIDDATAVALUE" });
+    }
+
+    // Check if fromMonth is provided but fromYear is empty
+    if (fromMonth && !fromYear) {
+        errors.push({ fromYear: "FIELDISREQUIRED" });
+    }
+
+    // Check if toMonth is provided but toYear is empty
+    if (toMonth && !toYear) {
+        errors.push({ toYear: "FIELDISREQUIRED" });
+    }
+    // Check if fromMonth is provided but fromYear is empty
+    if (!fromMonth && fromYear) {
+        errors.push({ fromMonth: "FIELDISREQUIRED" });
+    }
+
+    // Check if toMonth is provided but toYear is empty
+    if (!toMonth && toYear) {
+        errors.push({ toMonth: "FIELDISREQUIRED" });
+    }
+
+    // Check if fromYear/fromMonth is greater than toYear/toMonth
+    if (
+        fromYear &&
+        fromMonth &&
+        toYear &&
+        toMonth &&
+        (new Date(fromYear, fromMonth - 1, 1) > new Date(toYear, toMonth - 1, 1))
+    ) {
+        errors.push("From year and month cannot be greater than to year and month.");
+    }
+
+    return errors;
+}
