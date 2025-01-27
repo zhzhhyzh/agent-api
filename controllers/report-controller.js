@@ -4,6 +4,7 @@ const returnError = require('../common/error');
 const returnSuccess = require('../common/success');
 const returnSuccessMessage = require('../common/successMessage');
 const common = require('../common/common');
+const Sequelize = db.Sequelize
 
 const config = require('../constant/generalConfig');
 const short = require('short-uuid');
@@ -28,6 +29,9 @@ const psdsgpar = db.psdsgpar
 const psprdpar = db.psprdpar
 const pscommas = db.pscommas
 const psconpsn = db.psconpsn
+const psconcom = db.psconcom
+const psconcmb = db.psconcmb
+const psconmas = db.psconmas
 
 // Path Variable
 const RPTPath = config.reportPath;
@@ -98,18 +102,35 @@ exports.generate = async (req, res) => {
     if (rpt_type == "AGT") {
         rows = await getAllSuccessors(req.user.psmbruid, {}, true, req.user.psusrtyp === "ADM")
     } else if (rpt_type == "COM") {
-        let members = await getAllSuccessors(req.user.psmbruid, {}, true, req.user.psusrtyp === "ADM")
-        for (var i = 0; i < members.length; i++) {
-            let member = members[i]
-            member.submission = req.body.sales_type === "G" ? await get_group_sales(member.psmbruid, start_date, end_date,"B"  ): await get_personal_sales(member.psmbruid, start_date. end_date, "B") 
-            let products = await psprdpar.findAll({raw:true})
-            for( var j =0;j<products.length;j++){
-                member[products[j].psprdcde] = await pscommas.count({where:{psprdcde: products[i].psprdcde},raw:true})
-            }
-            member.no = i+1
-            rows.push(member)
-        }   
-    }else if(rpt_type=="SUB"){
+
+        let option = {}
+        option[Op.and] = [];
+        let { start_date, end_date } = getStartAndEndDate(req.body.year, req.body.month)
+        option[Op.and].push({ createdAt: { [Op.lte]: end_date } })
+        option[Op.and].push({ createdAt: { [Op.gte]: start_date } })
+
+        rows = await psconcom.findAll({
+            attributes: [
+                //    [Sequelize.fn("MONTH", Sequelize.col("createdAt")), "month"],
+                //    [Sequelize.fn("YEAR", Sequelize.col("createdAt")), "year"],
+                [Sequelize.fn("SUM", Sequelize.col("pscomamt")), "totalCommission"],
+                "psmbruid",
+                "pscompec"
+            ],
+            group: [, "psmbruid", "pscompec"
+
+            ],
+            order: [
+                //    [Sequelize.fn("YEAR", Sequelize.col("createdAt")), "ASC"],
+                //    [Sequelize.fn("MONTH", Sequelize.col("createdAt")), "ASC"],
+            ],
+            where: { ...option, pscomtyp: "P" },
+            raw: true
+        });
+
+
+
+    } else if (rpt_type == "SUB") {
         let members = await getAllSuccessors(req.user.psmbruid, {}, true, req.user.psusrtyp === "ADM")
         let option = {}
         option[Op.and] = [];
@@ -142,11 +163,13 @@ exports.generate = async (req, res) => {
 
         if (start_date2) option[Op.and].push({ psconesd: { [Op.gte]: start_date2 } });
         if (end_date2) option[Op.and].push({ psconesd: { [Op.lte]: end_date2 } });
-        if(req.body.psmbruid) option.psmbruid = req.body.psmbruid
-        if(req.body.psprdcde) option.psprdcde = req.body.psprdcde
-       
+        if (req.body.psmbruid) option.psmbruid = req.body.psmbruid
+        if (req.body.psprdcde) option.psprdcde = req.body.psprdcde
 
-        rows  = await pscommas.findAll({where:{psmbruid:members.map(mbr=>mbr.psmbruid), ...option},order:[['psprdcde','ASC'],['psconesd','ASC'],['psconsbd','ASC'],['psmbruid','ASC']],raw:true})
+
+        rows = await pscommas.findAll({ where: { psmbruid: members.map(mbr => mbr.psmbruid), ...option }, order: [['psprdcde', 'ASC'], ['psconesd', 'ASC'], ['psconsbd', 'ASC'], ['psmbruid', 'ASC']], raw: true })
+    }else if(rpt_type==="CLIENT"){
+        rows = await pscifmas.findAll({raw:true})
     }
 
     let newRows = [];
@@ -281,14 +304,126 @@ exports.generate = async (req, res) => {
                 console.error(err);
                 return returnError(req, 500, "UNEXPECTEDERROR", res);
             }
-        }else if(rpt_type==="SUB"){
-            obj.no = i+1
-             obj.agent = (await psmbrprf.findOne({where:{psmbruid:obj.psmbruid},raw:true}))?.psmbrnme
-             obj.client = await psconpsn.findOne({where:{psconuid:obj.psconuid,pspsntyp:"CUS"},raw:true})
-             obj.pscomtrc = await common.formatDate(obj.pscomtrc, "-")
-             obj.pscomtrn = await common.formatDate(obj.pscomtrn, "-")
-           }
+        } else if (rpt_type === "SUB") {
+            obj.no = i + 1
+            obj.agent = (await psmbrprf.findOne({ where: { psmbruid: obj.psmbruid }, raw: true }))?.psmbrnme
+            obj.client = await psconpsn.findOne({ where: { psconuid: obj.psconuid, pspsntyp: "CUS" }, raw: true })
+            obj.pscomtrc = await common.formatDate(obj.pscomtrc, "-")
+            obj.pscomtrn = await common.formatDate(obj.pscomtrn, "-")
+        } else if (rpt_type === "COM") {
+                obj.no = i+1
+                obj.pscompec = obj.pscompec.toFixed(2)
+                let member = await psmbrprf.findOne({ where: { psmbruid: rows[i].psmbruid }, raw: true })
+                obj.psmbrnme = member.psmbrnme
+                let appl = await psagtapl.findOne({ where: { psaplref: member.psaplref }, raw: true })
+                obj.psaplidn = appl.psaplidn
+                let designation = await psdsgpar.findOne({ where: { psdsgcde: member.psmbrtyp }, raw: true })
+                const sum = await get_personal_sales(obj.psmbruid, new Date(obj.year, obj.month - 1, 1), new Date(obj.year, obj.month, 0), null)
+                obj.submission_personal = sum
+                obj.personal = `${obj.psmbrnme}, I/C ${obj.psaplidn} (${obj.psbnknme} A/C No : ${obj.psbnkacn})`
+                obj.personal_total = await psconcom.sum('pscomamt', {
+                    where: {
+                        psmbruid: obj.psmbruid, createdAt: {
+                            [Sequelize.Op.between]: [
+                                getStartAndEndDate(obj.year, obj.month).startDate,
+                                getStartAndEndDate(obj.year, obj.month).endDate,
+                            ],
+                        },
+                    }, raw: true
+                })
+
+                let bank = await psmbrbnk.findOne({ where: { psaplref: member.psaplref }, raw: true })
+                obj.psbnkacn = bank.psbnkacn
+                obj.psbnknme = bank.psbnknme
+
+                const sum2 = await get_group_sales(obj.psmbruid, new Date(obj.year, obj.month - 1, 1), new Date(obj.year, obj.month, 0), null)
+                obj.submission_group = sum2 - sum
+
+                let downlines = await getAllSuccessors(obj.psmbruid, {}, false, req.user.psusrtyp === "ADM")
+                obj.override_total = await psconcom.sum('pscomamt', { where: { psmbruid: downlines.map(d => d.psmbruid) }, raw: true })
+
+                obj.netcom = obj.personal_total + obj.override_total
+                let contracts = await psconmas.findAll({
+                    where: {
+                        psmbruid: downlines.map(d => d.psmbruid),
+                    }, raw: true
+                })
+                let commissions = await psconcom.findAll({
+                    where: {
+                        psconuid: contracts.map(c => c.psconuid), createdAt: {
+                            [Sequelize.Op.between]: [
+                                getStartAndEndDate(obj.year, obj.month).startDate,
+                                getStartAndEndDate(obj.year, obj.month).endDate,
+                            ],
+                        },
+                    }, raw: true
+                })
+                obj.comm_hold = await psconcmb.sum('pscomamt', { where: { pscomref: commissions.map(c => c.pscomref), pscomsts: 'P' }, raw: true })
+                if (obj.comm_hold == null) obj.comm_hold = 0
+                obj.comm_pay = obj.netcom - obj.comm_hold
+                obj.month = common.getMonthShortForm(obj.month)
+                obj.year = String(obj.year)
+
+              
+        }else if (rpt_type==="CLIENT"){
+            obj.pscifidtdsc = await common.retrieveSpecificGenCodes(req, "IDTYPE", obj.pscifidt)
+            obj.psciftypdsc = await common.retrieveSpecificGenCodes(req, "CUSTTYPE", obj.pscifidt)
+        }
         newRows.push(obj);
+
+
+        if(rpt_type==="COM"){
+
+            let option2 = {};
+
+            option2.psmbruid = (await getAllSuccessors(obj.psmbruid, {}, false, false)).map(mbr => mbr.psmbruid)
+
+            option2.pscomtyp = "G"
+
+            const rows2 = await psconcom.findAll({
+                where: {
+                    createdAt: {
+                        [Sequelize.Op.between]: [
+                            start_date,
+                            end_date,
+                        ],
+                    },
+                    ...option2,
+                }, raw: true
+            });
+            for (var j = 0; j < rows2.length; j++) {
+                let obj2 = rows2[j];
+
+                let newObj = {}
+                let member = await psmbrprf.findOne({ where: { psmbruid: obj2.psmbruid }, raw: true })
+                newObj.psmbrnme2 = member.psmbrnme
+                let contract = await psconmas.findOne({ where: { psconuid: obj2.psconuid }, raw: true })
+                newObj.submission = contract.psconamt
+                let commision = await psconcom.findOne({ where: { psconuid: obj2.psconuid, pscontyp: "P" }, raw: true })
+                newObj.commission_percentage = commision.pscompec
+                newObj.overriding = `${newObj.psmbrnme2} (${(newObj.commission_percentage.toFixed(2))}%)`
+                newObj.or_percentage = obj2.pscompec
+                newObj.or_amount = obj2.pscomamt
+                newObjewObj.comm_hold = await psconcmb.sum('pscomamt', { where: { pscomref: obj2.pscomref, pscomsts: 'P' }, raw: true })
+                newObj.comm_pay = obj2.pscomamt - newObj.comm_hold
+                // newObj.month = common.getMonthShortForm(obj2.month)
+                // newObj.year = String(obj2.year)
+                newRows.push(newObj);
+            }
+        
+
+
+        for (let row of newRows) {
+            for (let key of Object.keys(row)) {
+                const value = row[key];
+
+                // Check if the value is a number or a string that can be converted to a number
+                if (!isNaN(value) && typeof value !== 'string') {
+                    row[key] = await common.formatDecimal(parseFloat(value)); // Apply parseFloat and formatDecimal
+                }
+            }
+        }
+        }
     }
 
 
@@ -321,24 +456,42 @@ exports.generate = async (req, res) => {
             { id: 'psbnkacn', title: 'Bank Account No.' },
             { id: 'psbnkhol', title: 'Bank Account Name' },
         ]
-    }else if(rpt_type==="COM"){
-        let products = await psprdpar.findAll({raw:true})
+    } else if (rpt_type === "COM") {
         header = [
-            { id: 'no', title: 'No.' },
-            { id: 'psmbrnme', title: 'Name' },
+            { id: 'no', title: '' },
+            { id: 'personal', title: 'Personal' },
+            { id: 'submission_personal', title: 'Submission' },
+            { id: 'pscompec', title: 'Level %' },
+            { id: 'personal_total', title: 'Personal (RM)' },
+            { id: 'overriding', title: 'Over-Riding' },
             { id: 'submission', title: 'Submission' },
-           ...(products.map((product)=>{return {id:product.psprdcde, title:product.psprdcde+ " Case(s)"}})),
+            { id: 'or_percentage', title: 'OR %' },
+            { id: 'or_amount', title: 'OR (RM)' },
+            { id: 'or_amount', title: 'Net Comm.' },
+                { id: 'comm_hold', title: 'Comm. Hold' },
+            { id: 'comm_pay', title: 'Comm. Pay' },
         ]
-    }else if(rpt_type==="SUB"){
+    } else if (rpt_type === "SUB") {
         header = [
             { id: 'no', title: 'No.' },
             { id: 'psconsbd', title: 'Submission Date' },
             { id: 'psconesd', title: 'Deal Date' },
             { id: 'agent', title: 'Agent' },
             { id: 'psconesd', title: 'Clients / Settlor' },
-            { id: 'psconamt', title: 'Sales Amount' },        
-            { id: 'pscomtrc', title: 'Trust Deed (Courier) Received' },      
-            { id: 'pscomtrn', title: 'Trust Deed (Courier) Returned' },      
+            { id: 'psconamt', title: 'Sales Amount' },
+            { id: 'pscomtrc', title: 'Trust Deed (Courier) Received' },
+            { id: 'pscomtrn', title: 'Trust Deed (Courier) Returned' },
+        ]
+    } else if (rpt_type==="CLIENT"){
+        header = [
+            { id: 'pscifuid', title: 'Customer UID' },
+            { id: 'pscifnme', title: 'Name' },
+            { id: 'pscifidn', title: 'ID Number' },
+            { id: 'pscifidtdsc', title: 'ID Type' },
+            { id: 'pscifphn', title: 'Phone Number' },
+            { id: 'pscifeml', title: 'Email Address' },
+            { id: 'pscifrmk', title: 'Extra Remarks' },
+            { id: 'psciftypdsc', title: 'Customer Class' },
         ]
     }
     // let report_type = await common.retrieveSpecificGenCodes(req, "RPTTYPE", rpt_type);
@@ -568,3 +721,10 @@ async function formatMonth(month, type) {
         return resolve(month_string);
     })
 }
+const getStartAndEndDate = (year, month) => {
+    const startDate = new Date(year, month - 1, 1); // Start of the month
+    const endDate = new Date(year, month, 0); // End of the month
+    endDate.setHours(23, 59, 59, 999); // Set time to end of the day
+    return { startDate, endDate };
+};
+

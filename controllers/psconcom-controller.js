@@ -44,8 +44,23 @@ exports.list_personal_com = async (req, res) => {
 
     if (req.user.psusrtyp === "AGT") {
         option.psmbruid = req.user.psmbruid;
-    }else{
-        if(req.query.psmbruid) option.psmbruid = req.query.psmbruid
+    } else {
+        if (req.query.psmbruid) option.psmbruid = req.query.psmbruid
+    }
+
+    if (req.query.psmbruid) option.psmbruid = req.query.psmbruid
+    // Add date filters dynamically
+    if (req.query.fromMonth && req.query.fromYear) {
+        option.createdAt = {
+            [Op.gte]: new Date(req.query.fromYear, req.query.fromMonth - 1, 1) // Start of fromMonth
+        };
+    }
+    if (req.query.toMonth && req.query.toYear) {
+        const endOfMonth = new Date(req.query.toYear, req.query.toMonth, 0); // End of toMonth
+        option.createdAt = {
+            ...option.createdAt,
+            [Op.lte]: endOfMonth
+        };
     }
 
     // if (!_.isEmpty(req.query.search)) {
@@ -106,7 +121,7 @@ exports.list_personal_com = async (req, res) => {
         let bank = await psmbrbnk.findOne({ where: { psaplref: member.psaplref }, raw: true })
         obj.psbnkacn = bank.psbnkacn
         obj.psbnknme = bank.psbnknme
-        
+
         const sum2 = await get_group_sales(obj.psmbruid, new Date(obj.year, obj.month - 1, 1), new Date(obj.year, obj.month, 0), null)
         obj.submission_group = sum2 - sum
 
@@ -143,7 +158,7 @@ exports.list_personal_com = async (req, res) => {
             const value = row[key];
 
             // Check if the value is a number or a string that can be converted to a number
-            if (!isNaN(value)&&typeof value !== 'string') {
+            if (!isNaN(value) && typeof value !== 'string') {
                 row[key] = await common.formatDecimal(parseFloat(value)); // Apply parseFloat and formatDecimal
             }
         }
@@ -163,7 +178,7 @@ exports.list_group_com = async (req, res) => {
 
     let option = {};
 
-    option.psmbruid = await getAllSuccessors(req.body.psmbruid, {}, false, false)
+    option.psmbruid = (await getAllSuccessors(obj.psmbruid, {}, false, false)).map(mbr => mbr.psmbruid)
 
     option.pscomtyp = "G"
     // if (!_.isEmpty(req.query.search)) {
@@ -176,11 +191,11 @@ exports.list_group_com = async (req, res) => {
     //         ]
     //     }
     // }
-   
+
 
     let year = req.query.year
     let month = req.query.month
-    if (!year || !month || !req.query.psmbruid) return returnError(req,500, 'RECORDIDISREQUIRED', res)
+    if (!year || !month || !req.query.psmbruid) return returnError(req, 500, 'RECORDIDISREQUIRED', res)
     const { count, rows } = await psconcom.findAndCountAll({
         where: {
             createdAt: {
@@ -228,7 +243,7 @@ exports.list_group_com = async (req, res) => {
             const value = row[key];
 
             // Check if the value is a number or a string that can be converted to a number
-            if (!isNaN(value) &&typeof value !== 'string') {
+            if (!isNaN(value) && typeof value !== 'string') {
                 row[key] = await common.formatDecimal(parseFloat(value)); // Apply parseFloat and formatDecimal
             }
         }
