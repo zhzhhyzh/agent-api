@@ -224,7 +224,7 @@ router.get("/pscifmas", authenticateRoute, async (req, res) => {
         .then(async (contracts) => {
           let arr = []
           for (var i = 0; i < contracts.length; i++) {
-            let person = await psconpsn.findOne({ where: { psconuid: contracts[i].psconuid, pscontyp: "CUS" }, raw: true })
+            let person = await psconpsn.findOne({ where: { psconuid: contracts[i].psconuid, pspsntyp: "CUS" }, raw: true })
             arr.push(await pscifmas.findOne({ where: { pscifuid: person.pspsnuid }, raw: true }))
           }
           return returnSuccess(200, { data: arr }, res);
