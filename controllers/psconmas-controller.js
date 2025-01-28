@@ -23,6 +23,7 @@ const member_common = require("../common/member_common");
 const validatePsconmasInput = require("../validation/psconmas-validation");
 const validateCifmasInput = require("../validation/pscifmas-validation");
 const { calculate_closing_date } = require("../common/contract_common");
+const { psmbruid } = require("../constant/fieldNames");
 
 exports.list = async (req, res) => {
   let limit = 10;
@@ -67,20 +68,20 @@ exports.list = async (req, res) => {
 
   if (req.user.psusrtyp === "AGT") {
     let members = await member_common.getAllSuccessors(req.user.psmbruid, {}, true);
-    console.log(members,"MEMBERS")
+    console.log(members, "MEMBERS")
     let agents = await psconpsn.findAll({
       where: {
         pspsnuid: members.map((mbr) => mbr.psmbruid),
       },
       raw: true,
     });
-    console.log(agents,"AGENTS")
+    console.log(agents, "AGENTS")
 
     option.psconuid = agents.map((agent) => agent.psconuid);
   }
 
-  if(req.query.pscifuid) { 
-      
+  if (req.query.pscifuid) {
+
     option.pscifuid = req.query.pscifuid
   }
   const { count, rows } = await psconmas.findAndCountAll({
@@ -289,9 +290,9 @@ exports.create = async (req, res) => {
       };
 
       let customerObj = await createCustomer(newCustomer, t)
-      if(!customerObj){ 
-          await t.rollback()
-        return returnError(req,500,"UNEXPECTEDERROR",res)
+      if (!customerObj) {
+        await t.rollback()
+        return returnError(req, 500, "UNEXPECTEDERROR", res)
 
       }
     }
@@ -314,7 +315,7 @@ exports.create = async (req, res) => {
         ? parseInt(psprdparRecord.psprdten)
         : 0;
 
-        let closing_date = await calculate_closing_date(req.body.psconsbd,psprdparRecord)
+    let closing_date = await calculate_closing_date(req.body.psconsbd, psprdparRecord)
     // console.log(yearsToAdd, "years");
     // Create `psconmas` contract record
     const newContract = {
@@ -366,6 +367,31 @@ exports.create = async (req, res) => {
 
     await psconpsn.create(newAgentPerson, { transaction: t });
 
+    let upline = await psmbrprf.findOne({ where: { psmbruid: agent.psaplrcb }, raw: true })
+    if (upline) {
+      const newUplineObj = {
+        psconuid: contractData.psconuid,
+        pspsnuid: upline.psmbruid, // Assuming this is passed in the request body
+        pspsntyp: "UAG", // Default to "CUS" if not provided
+        pspsndsg: upline.psmbrtyp, // Person's designation
+      };
+
+      await psconpsn.create(newUplineObj, { transaction: t });
+
+      if (upline.pspsntyp !== "DR") {
+        let director = await psmbrprf.findOne({ where: { psmbrtyp: "DR" }, raw: true })
+        if (director) {
+          const newDirectorObj = {
+            psconuid: contractData.psconuid,
+            pspsnuid: director.psmbruid, // Assuming this is passed in the request body
+            pspsntyp: "DR", // Default to "CUS" if not provided
+            pspsndsg: "DR", // Person's designation
+          };
+
+          await psconpsn.create(newDirectorObj, { transaction: t });
+        }
+      }
+    }
     await t.commit();
 
     if (customerObj)
@@ -429,8 +455,8 @@ exports.update = async (req, res) => {
 
   try {
 
-    
-    
+
+
     const contract = await psconmas.findOne({
       where: { psconuid: req.body.psconuid },
       raw: true,
@@ -445,7 +471,7 @@ exports.update = async (req, res) => {
     if (
       isNaN(new Date(req.body.updatedAt)) ||
       new Date(contract.updatedAt).getTime() !==
-        new Date(req.body.updatedAt).getTime()
+      new Date(req.body.updatedAt).getTime()
     ) {
       await t.rollback();
       return returnError(req, 500, "RECORDOUTOFSYNC", res);
@@ -456,7 +482,7 @@ exports.update = async (req, res) => {
     // Validation
     if (req.body.newCifInd) {
       const { errors, isValid } = validateCifmasInput(req.body, "A");
-      if(!req.body.psconesd) errors.psconesd = "FIELDISREQUIRED"
+      if (!req.body.psconesd) errors.psconesd = "FIELDISREQUIRED"
       if (!isValid) return returnError(req, 400, errors, res);
       // Retrieve Application Start Sequence
       let sqn = await common.retrieveSpecificGenCodes(req, "CIF", "SEQN");
@@ -479,21 +505,21 @@ exports.update = async (req, res) => {
         crtuser: req.user.psusrunm,
       };
       let customerObj = await createCustomer(newCustomer, t)
-      if(!customerObj){ 
-          await t.rollback()
-        return returnError(req,500,"UNEXPECTEDERROR",res)
+      if (!customerObj) {
+        await t.rollback()
+        return returnError(req, 500, "UNEXPECTEDERROR", res)
 
       }
-        // Create `psconpsn` person record
-    const newPerson = {
-      psconuid: req.body.psconuid,
-      pspsnuid: req.body.newCifInd ? next_sqn : req.body.pscifuid,
-      pspsntyp: "CUS", // Default to "CUS" if not provided
-      // pspsndsg: req.body.pspsndsg, // Person's designation
-    };
+      // Create `psconpsn` person record
+      const newPerson = {
+        psconuid: req.body.psconuid,
+        pspsnuid: req.body.newCifInd ? next_sqn : req.body.pscifuid,
+        pspsntyp: "CUS", // Default to "CUS" if not provided
+        // pspsndsg: req.body.pspsndsg, // Person's designation
+      };
 
-    await psconpsn.create(newPerson, { transaction: t });
-    // Create `psconpsn` person record
+      await psconpsn.create(newPerson, { transaction: t });
+      // Create `psconpsn` person record
 
     }
     const psprdparRecord = await psprdpar.findOne({
@@ -680,7 +706,7 @@ function generateMaturityDate(startDate, yearsToAdd) {
 
 function getActionsForStatus(status) {
   const actionsMap = {
-    P: ["R","C"],
+    P: ["R", "C"],
   };
 
   return actionsMap[status] || [];
@@ -689,13 +715,13 @@ function getActionsForStatus(status) {
 const checkAuthorityMapping = (status, authority) =>
   (status === "P" && authority === "ADM")
 
-async function createCustomer(customerObj, transaction){
-  try{
-    const customer = await pscifmas.create(customerObj,{transaction})
-    return customer 
-  }catch(err){
+async function createCustomer(customerObj, transaction) {
+  try {
+    const customer = await pscifmas.create(customerObj, { transaction })
+    return customer
+  } catch (err) {
     await transaction.rollback()
-    console.log("CREATE CUSTOMER ERROR: ",err)
+    console.log("CREATE CUSTOMER ERROR: ", err)
     return false
   }
 }
