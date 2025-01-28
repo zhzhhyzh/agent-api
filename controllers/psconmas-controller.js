@@ -289,7 +289,7 @@ exports.create = async (req, res) => {
         crtuser: req.user.psusrunm,
       };
 
-      let customerObj = await createCustomer(newCustomer, t)
+      customerObj = await createCustomer(newCustomer, t)
       if (!customerObj) {
         await t.rollback()
         return returnError(req, 500, "UNEXPECTEDERROR", res)
@@ -436,6 +436,31 @@ exports.create = async (req, res) => {
       newAgentPerson.psconuid
     );
 
+    if (upline) {
+      common.writeMntLog(
+        "psconpsn",
+        null,
+        null,
+        newUplineObj.psconuid + "-UAG",
+        "A",
+        req.user.psusrunm,
+        "Person",
+        newPerson.psconuid
+      );
+    }
+
+    if (upline && upline.pspsntyp !== "DR") {
+      common.writeMntLog(
+        "psconpsn",
+        null,
+        null,
+        newAgentPerson.psconuid + "-DR",
+        "A",
+        req.user.psusrunm,
+        "Person",
+        newPerson.psconuid
+      );
+    }
     return returnSuccessMessage(req, 200, "RECORDCREATED", res);
   } catch (error) {
     await t.rollback();
@@ -660,13 +685,25 @@ exports.delete = (req, res) => {
       where: { psconuid: req.body.id },
       raw: true,
     })
-    .then((contract) => {
+    .then(async(contract) => {
       if (contract) {
-        psconmas
+        const t = await connection.sequelize.transaction();
+
+        try{
+          psconmas
           .destroy({
-            where: { id: contract.id },
+            where: { id: contract.id }, transaction: t
           })
-          .then(() => {
+          .then(async () => {
+
+            let ppl = await psconpsn.findAll({where:{psconuid:req.body.id},raw:true})
+
+            let mntlogs = []
+            for(var i = 0;i<ppl.length;i++){
+              mntlogs.push(ppl[i].pspsntyp)
+              await psconpsn.destroy({where:{id:ppl[i].id},transaction:t})
+            }
+            await t.commit()
             common.writeMntLog(
               "psconmas",
               null,
@@ -674,15 +711,33 @@ exports.delete = (req, res) => {
               contract.psconuid,
               "D",
               req.user.psusrunm,
-              "Contract Deletion",
+              "Contract",
               contract.psconuid
             );
+            for (var k=0;k<mntlogs.length;k++){
+              common.writeMntLog(
+                "psconpsn",
+                null,
+                null,
+                contract.psconuid+"-"+mntlogs[k],
+                "D",
+                req.user.psusrunm,
+                "Contract Person",
+                contract.psconuid
+              );
+            }
             return returnSuccessMessage(req, 200, "RECORDDELETED", res);
           })
           .catch((err) => {
             console.log(err);
             return returnError(req, 500, "UNEXPECTEDERROR", res);
           });
+        }catch(err){
+          console.log(err);
+          await t.rollback();
+          return returnError(req, 500, "UNEXPECTEDERROR", res);
+        }
+       
       } else return returnError(req, 400, { psconuid: "NORECORDFOUND" }, res);
     })
     .catch((err) => {
