@@ -368,7 +368,8 @@ exports.generate = async (req, res) => {
         }else if (rpt_type==="CLIENT"){
             obj.pscifidtdsc = await common.retrieveSpecificGenCodes(req, "IDTYPE", obj.pscifidt)
             obj.psciftypdsc = await common.retrieveSpecificGenCodes(req, "CUSTTYPE", obj.pscifidt)
-        }
+             }else if (rpt_type==="VHCH"){
+             }
         newRows.push(obj);
 
 

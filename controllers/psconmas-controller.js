@@ -381,7 +381,7 @@ exports.create = async (req, res) => {
 
         await psconpsn.create(newUplineObj, { transaction: t });
 
-        if (upline.pspsntyp !== "DR") {
+        if (upline.psmbrtyp !== "DR") {
           let director = await psmbrprf.findOne({ where: { psmbrtyp: "DR" }, raw: true })
           if (director) {
             const newDirectorObj = {
@@ -454,7 +454,7 @@ exports.create = async (req, res) => {
       );
     }
 
-    if (upline && upline.pspsntyp !== "DR") {
+    if (upline && upline.psmbrtyp !== "DR") {
       common.writeMntLog(
         "psconpsn",
         null,
