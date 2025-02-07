@@ -338,6 +338,7 @@ exports.create = async (req, res) => {
       pscomtrn: req.body.pscomtrn,
       pscomfcd: req.body.pscomfcd,
       pscomncd: req.body.pscomncd,
+      psconrmk: req.body.psconrmk,
 
       crtuser: req.user.psusrunm,
       mntuser: req.user.psusrunm,
@@ -454,7 +455,7 @@ exports.create = async (req, res) => {
       );
     }
 
-    if (upline && upline.psmbrtyp !== "DR") {
+    if (upline && upline.psmbrtyp  !== "DR") {
       common.writeMntLog(
         "psconpsn",
         null,
