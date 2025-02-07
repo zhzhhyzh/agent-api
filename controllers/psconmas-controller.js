@@ -262,6 +262,8 @@ exports.create = async (req, res) => {
 
     let customerObj = null;
     let next_sqn = null;
+    let newUplineObj = null;
+    let upline = null;
 
     // Validation
     if (req.body.newCifInd) {
@@ -368,9 +370,9 @@ exports.create = async (req, res) => {
     await psconpsn.create(newAgentPerson, { transaction: t });
 
     if (agent.psaplrcb) {
-      let upline = await psmbrprf.findOne({ where: { psmbruid: agent.psaplrcb }, raw: true })
+      upline = await psmbrprf.findOne({ where: { psmbruid: agent.psaplrcb }, raw: true })
       if (upline) {
-        const newUplineObj = {
+        newUplineObj = {
           psconuid: contractData.psconuid,
           pspsnuid: upline.psmbruid, // Assuming this is passed in the request body
           pspsntyp: "UAG", // Default to "CUS" if not provided
@@ -394,81 +396,84 @@ exports.create = async (req, res) => {
         }
       }
     }
+
+    await t.commit();
+
+    if (customerObj)
+      common.writeMntLog(
+        "pscifmas",
+        null,
+        null,
+        customerObj.pscifuid,
+        "A",
+        req.user.psusrunm,
+        "Contract",
+        customerObj.pscifuid
+      );
+    common.writeMntLog(
+      "psconmas",
+      null,
+      null,
+      contractData.psconuid,
+      "A",
+      req.user.psusrunm,
+      "Contract",
+      contractData.psconuid
+    );
+    common.writeMntLog(
+      "psconpsn",
+      null,
+      null,
+      newPerson.psconuid + "-CUS",
+      "A",
+      req.user.psusrunm,
+      "Person",
+      newPerson.psconuid
+    );
+    common.writeMntLog(
+      "psconpsn",
+      null,
+      null,
+      newAgentPerson.psconuid + "-AGT",
+      "A",
+      req.user.psusrunm,
+      "Person",
+      newAgentPerson.psconuid
+    );
+
+    if (upline) {
+      common.writeMntLog(
+        "psconpsn",
+        null,
+        null,
+        newUplineObj.psconuid + "-UAG",
+        "A",
+        req.user.psusrunm,
+        "Person",
+        newPerson.psconuid
+      );
+    }
+
+    if (upline && upline.pspsntyp !== "DR") {
+      common.writeMntLog(
+        "psconpsn",
+        null,
+        null,
+        newAgentPerson.psconuid + "-DR",
+        "A",
+        req.user.psusrunm,
+        "Person",
+        newPerson.psconuid
+      );
+    }
+
+    return returnSuccessMessage(req, 200, "RECORDCREATED", res);
+
   } catch (error) {
     await t.rollback();
     console.log(error);
     return returnError(req, 500, "UNEXPECTEDERROR", res);
   }
-  await t.commit();
-
-  if (customerObj)
-    common.writeMntLog(
-      "pscifmas",
-      null,
-      null,
-      customerObj.pscifuid,
-      "A",
-      req.user.psusrunm,
-      "Contract",
-      customerObj.pscifuid
-    );
-  common.writeMntLog(
-    "psconmas",
-    null,
-    null,
-    contractData.psconuid,
-    "A",
-    req.user.psusrunm,
-    "Contract",
-    contractData.psconuid
-  );
-  common.writeMntLog(
-    "psconpsn",
-    null,
-    null,
-    newPerson.psconuid + "-CUS",
-    "A",
-    req.user.psusrunm,
-    "Person",
-    newPerson.psconuid
-  );
-  common.writeMntLog(
-    "psconpsn",
-    null,
-    null,
-    newAgentPerson.psconuid + "-AGT",
-    "A",
-    req.user.psusrunm,
-    "Person",
-    newAgentPerson.psconuid
-  );
-
-  if (upline) {
-    common.writeMntLog(
-      "psconpsn",
-      null,
-      null,
-      newUplineObj.psconuid + "-UAG",
-      "A",
-      req.user.psusrunm,
-      "Person",
-      newPerson.psconuid
-    );
-  }
-
-  if (upline && upline.pspsntyp !== "DR") {
-    common.writeMntLog(
-      "psconpsn",
-      null,
-      null,
-      newAgentPerson.psconuid + "-DR",
-      "A",
-      req.user.psusrunm,
-      "Person",
-      newPerson.psconuid
-    );
-  }
-  return returnSuccessMessage(req, 200, "RECORDCREATED", res);
 
 };
 
