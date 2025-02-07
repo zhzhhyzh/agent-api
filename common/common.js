@@ -540,7 +540,9 @@ async function writeReport(
   format,
   // fontSize,
   // margin
-  htmlCode
+  htmlCode,
+  header2,
+  data2
 ) {
   return new Promise(async (resolve, reject) => {
     // console.log(fontSize)
@@ -556,45 +558,60 @@ async function writeReport(
     // }
 
     if (format == "CSV") {
-      const csvWriter = createCsvWriter({
-        path: path,
-        header: header,
+   
+    
+      // Separate data and headers for both tables
+      let table1 = data; // First table data
+      let table2 = data2; // Second table data
+      let header1 = header // First table headers
+      let header2 = header2; // Second table headers
+    
+      // Create CSV Writers for both tables
+      const csvWriter1 = createCsvWriter({
+        path: `${path}.csv`,
+        header: header1.map(h => ({ id: h.title, title: h.title })),
         alwaysQuote: true,
+        append: false,
       });
-
-      csvWriter
-        .writeRecords(data)
+    
+      const csvWriter2 = createCsvWriter({
+        path: `${path}.csv`,
+        header: header2.map(h => ({ id: h.title, title: h.title })),
+        alwaysQuote: true,
+        append: true, // Append second table after the first
+      });
+    
+      // Write first table, add a blank line, then write second table
+      csvWriter1.writeRecords(table1)
+        .then(() => {
+          if(table2){
+          fs.appendFileSync(`${path}.csv`, "\n\n"); // Blank line between tables
+          return csvWriter2.writeRecords(table2);}
+        })
         .then(async () => {
           appendStart(req, filename, date, type);
+          
           // Update to Report Table
           await prrpthis.update(
-            {
-              prrptsts: "C",
-            },
-            {
-              where: {
-                id: rpthis.id,
-              },
-            }
+            { prrptsts: "C" },
+            { where: { id: rpthis.id } }
           );
+          
           return resolve("");
         })
         .catch(async (err) => {
-          console.log("RPTHIS", err);
-          // Update to Report Table
+          console.error("CSV Write Error:", err);
+          
           await prrpthis.update(
-            {
-              prrptsts: "E",
-            },
-            {
-              where: {
-                id: rpthis.id,
-              },
-            }
+            { prrptsts: "E" },
+            { where: { id: rpthis.id } }
           );
+          
           return reject(err);
         });
-    } else {
+    }
+    
+    else {
       // console.log("PATH",path)
       await generatePdfTemplate(htmlCode, path);
 

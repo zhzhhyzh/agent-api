@@ -367,31 +367,34 @@ exports.create = async (req, res) => {
 
     await psconpsn.create(newAgentPerson, { transaction: t });
 
-    let upline = await psmbrprf.findOne({ where: { psmbruid: agent.psaplrcb }, raw: true })
-    if (upline) {
-      const newUplineObj = {
-        psconuid: contractData.psconuid,
-        pspsnuid: upline.psmbruid, // Assuming this is passed in the request body
-        pspsntyp: "UAG", // Default to "CUS" if not provided
-        pspsndsg: upline.psmbrtyp, // Person's designation
-      };
+    if (agent.psaplrcb) {
+      let upline = await psmbrprf.findOne({ where: { psmbruid: agent.psaplrcb }, raw: true })
+      if (upline) {
+        const newUplineObj = {
+          psconuid: contractData.psconuid,
+          pspsnuid: upline.psmbruid, // Assuming this is passed in the request body
+          pspsntyp: "UAG", // Default to "CUS" if not provided
+          pspsndsg: upline.psmbrtyp, // Person's designation
+        };
 
-      await psconpsn.create(newUplineObj, { transaction: t });
+        await psconpsn.create(newUplineObj, { transaction: t });
 
-      if (upline.pspsntyp !== "DR") {
-        let director = await psmbrprf.findOne({ where: { psmbrtyp: "DR" }, raw: true })
-        if (director) {
-          const newDirectorObj = {
-            psconuid: contractData.psconuid,
-            pspsnuid: director.psmbruid, // Assuming this is passed in the request body
-            pspsntyp: "DR", // Default to "CUS" if not provided
-            pspsndsg: "DR", // Person's designation
-          };
+        if (upline.pspsntyp !== "DR") {
+          let director = await psmbrprf.findOne({ where: { psmbrtyp: "DR" }, raw: true })
+          if (director) {
+            const newDirectorObj = {
+              psconuid: contractData.psconuid,
+              pspsnuid: director.psmbruid, // Assuming this is passed in the request body
+              pspsntyp: "DR", // Default to "CUS" if not provided
+              pspsndsg: "DR", // Person's designation
+            };
 
-          await psconpsn.create(newDirectorObj, { transaction: t });
+            await psconpsn.create(newDirectorObj, { transaction: t });
+          }
         }
       }
     }
+
     await t.commit();
 
     if (customerObj)
@@ -685,59 +688,59 @@ exports.delete = (req, res) => {
       where: { psconuid: req.body.id },
       raw: true,
     })
-    .then(async(contract) => {
+    .then(async (contract) => {
       if (contract) {
         const t = await connection.sequelize.transaction();
 
-        try{
+        try {
           psconmas
-          .destroy({
-            where: { id: contract.id }, transaction: t
-          })
-          .then(async () => {
+            .destroy({
+              where: { id: contract.id }, transaction: t
+            })
+            .then(async () => {
 
-            let ppl = await psconpsn.findAll({where:{psconuid:req.body.id},raw:true})
+              let ppl = await psconpsn.findAll({ where: { psconuid: req.body.id }, raw: true })
 
-            let mntlogs = []
-            for(var i = 0;i<ppl.length;i++){
-              mntlogs.push(ppl[i].pspsntyp)
-              await psconpsn.destroy({where:{id:ppl[i].id},transaction:t})
-            }
-            await t.commit()
-            common.writeMntLog(
-              "psconmas",
-              null,
-              null,
-              contract.psconuid,
-              "D",
-              req.user.psusrunm,
-              "Contract",
-              contract.psconuid
-            );
-            for (var k=0;k<mntlogs.length;k++){
+              let mntlogs = []
+              for (var i = 0; i < ppl.length; i++) {
+                mntlogs.push(ppl[i].pspsntyp)
+                await psconpsn.destroy({ where: { id: ppl[i].id }, transaction: t })
+              }
+              await t.commit()
               common.writeMntLog(
-                "psconpsn",
+                "psconmas",
                 null,
                 null,
-                contract.psconuid+"-"+mntlogs[k],
+                contract.psconuid,
                 "D",
                 req.user.psusrunm,
-                "Contract Person",
+                "Contract",
                 contract.psconuid
               );
-            }
-            return returnSuccessMessage(req, 200, "RECORDDELETED", res);
-          })
-          .catch((err) => {
-            console.log(err);
-            return returnError(req, 500, "UNEXPECTEDERROR", res);
-          });
-        }catch(err){
+              for (var k = 0; k < mntlogs.length; k++) {
+                common.writeMntLog(
+                  "psconpsn",
+                  null,
+                  null,
+                  contract.psconuid + "-" + mntlogs[k],
+                  "D",
+                  req.user.psusrunm,
+                  "Contract Person",
+                  contract.psconuid
+                );
+              }
+              return returnSuccessMessage(req, 200, "RECORDDELETED", res);
+            })
+            .catch((err) => {
+              console.log(err);
+              return returnError(req, 500, "UNEXPECTEDERROR", res);
+            });
+        } catch (err) {
           console.log(err);
           await t.rollback();
           return returnError(req, 500, "UNEXPECTEDERROR", res);
         }
-       
+
       } else return returnError(req, 400, { psconuid: "NORECORDFOUND" }, res);
     })
     .catch((err) => {
