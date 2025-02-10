@@ -129,21 +129,21 @@ exports.list = async (req, res) => {
       obj.psmbrstsdsc = gencode.prgedesc ? gencode.prgedesc : "";
     }
 
-    // if (!_.isEmpty(obj.psmbrtyp)) {
-    //   let tier = await pstiepar.findOne({
-    //     where: {
-    //       pstiecde: obj.psmbrtyp,
-    //     },
-    //     raw: true,
-    //   });
+    if (!_.isEmpty(obj.psmbrtyp)) {
+      let designation = await psdsgpar.findOne({
+        where: {
+          psdsgcde: obj.psmbrtyp,
+        },
+        raw: true,
+      });
 
-    //   if (tier)
-    //     obj.psmbrtypdsc =
-    //       req.headers["locale"] && req.headers["locale"].toLowerCase() == "zh"
-    //         ? tier.pstields
-    //         : tier.pstiedsc;
-    //   else obj.psmbrtypdsc = obj.psmbrtyp;
-    // }
+      if (designation)
+        obj.psdsgcdedsc =
+          req.headers["locale"] && req.headers["locale"].toLowerCase() == "zh"
+            ? designation.psdsgdsc
+            : designation.psdsglds;
+      else obj.psmbrtypdsc = obj.psmbrtyp;
+    }
 
     newRows.push(obj);
   }
