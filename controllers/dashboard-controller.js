@@ -271,17 +271,18 @@ async function getMonthlySalesForPast12MonthsWithDescription(req, groupInd) {
         let members = await memberCommon.getAllSuccessors(
           req.query.psmbruid,
           {},
-          true
+          true, false
         );
-        let persons = await psconpsn.findAll({
-          where: { psmbruid: members.map((mbr) => mbr.psmbruid), raw: true },
-        });
-        option.psconuid = persons.map((person) => person.psconuid);
-      } else {
-        let persons = await psconpsn.findAll({
-          where: { psmbruid: req.query.psmbruid },
-        });
-        option.psconuid = persons.map((person) => person.psconuid);
+        option.psmbruid = members.map((mbr) => mbr.psmbruid)
+      //   let persons = await psconpsn.findAll({
+      //     where: { psmbruid: members.map((mbr) => mbr.psmbruid), raw: true },
+      //   });
+      //   option.psconuid = persons.map((person) => person.psconuid);
+      // } else {
+      //   let persons = await psconpsn.findAll({
+      //     where: { psmbruid: req.query.psmbruid },
+      //   });
+      //   option.psconuid = persons.map((person) => person.psconuid);
       }
     }
 
