@@ -103,11 +103,15 @@ module.exports = (sequelize, Sequelize) => {
         type: Sequelize.STRING(1),
         defaultValue: "N"
         // Final Commission Issued? Y or N
-      }
+      },
       // psconrmk: {
       //   type: Sequelize.TEXT,
       //   // Remarks
       // },
+      psconrmk: {
+        type: Sequelize.TEXT,
+        // Remarks
+      },
     },
     {
       freezeTableName: true,  // Table name is not pluralized

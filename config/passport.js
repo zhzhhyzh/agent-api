@@ -30,6 +30,7 @@ module.exports = (passport) => {
               psusrphn: result.psusrphn,
               psusrals: result.psusrals,
               psusrrol: result.psusrrol,
+              psmbruid: result.psmbruid,
             };
 
             if (user.psusrtyp == "AGT") {
@@ -47,25 +48,18 @@ module.exports = (passport) => {
               //   user.psmbrtad = "";
               // }
 
-              let apl = await psagtapl.findOne({
-                where: { psaplidn: user.psusrunm },
-                raw: true,
-                // attributes: ["psmbruid", "psmbrtad", "psmbrpln"],
-              });
-              if (apl) {
-                let member = await psmbrprf.findOne({where:{psaplref: apl.psaplref},raw:true})
-                if(member) {
-                  user.psmbruid = member.psmbruid
-                  user.psmbrtad = member.psmbrtad
-                }else{
-                  user.psmbruid = "";
-                  user.psmbrtad = "";
-                }
-              } else {
-                user.psmbruid = "";
-                user.psmbrtad = "";
 
+              let member = await psmbrprf.findOne({ where: { psmbruid: user.psmbruid }, raw: true })
+              if (member) {
+                user.psmbrtad = member.psmbrtad
+              } else {
+                user.psmbrtad = "";
               }
+            } else {
+              user.psmbruid = "";
+              user.psmbrtad = "";
+
+
 
             }
 

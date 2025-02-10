@@ -44,7 +44,15 @@ exports.list_personal_com = async (req, res) => {
 
     if (req.user.psusrtyp === "AGT") {
         option.psmbruid = req.user.psmbruid;
+    } else {
+        if (req.query.psmbruid) option.psmbruid = req.query.psmbruid
     }
+
+    if (req.query.psmbruid) option.psmbruid = req.query.psmbruid
+
+
+    const errors = validateDateInputs(req.query.fromYear, req.query.fromMonth, req.query.toYear, req.query.toMonth);
+    if (Object.keys(errors).length > 0) return returnError(req, 400, errors, res)
 
     // if (!_.isEmpty(req.query.search)) {
     //     option = {
@@ -103,6 +111,8 @@ exports.list_personal_com = async (req, res) => {
 
         let bank = await psmbrbnk.findOne({ where: { psaplref: member.psaplref }, raw: true })
         obj.psbnkacn = bank.psbnkacn
+        obj.psbnknme = bank.psbnknme
+
         const sum2 = await get_group_sales(obj.psmbruid, new Date(obj.year, obj.month - 1, 1), new Date(obj.year, obj.month, 0), null)
         obj.submission_group = sum2 - sum
 
@@ -139,7 +149,7 @@ exports.list_personal_com = async (req, res) => {
             const value = row[key];
 
             // Check if the value is a number or a string that can be converted to a number
-            if (!isNaN(value)&&typeof value !== 'string') {
+            if (!isNaN(value) && typeof value !== 'string') {
                 row[key] = await common.formatDecimal(parseFloat(value)); // Apply parseFloat and formatDecimal
             }
         }
@@ -159,7 +169,7 @@ exports.list_group_com = async (req, res) => {
 
     let option = {};
 
-    option.psmbruid = await getAllSuccessors(req.body.psmbruid, {}, false, false)
+    option.psmbruid = (await getAllSuccessors(obj.psmbruid, {}, false, false)).map(mbr => mbr.psmbruid)
 
     option.pscomtyp = "G"
     // if (!_.isEmpty(req.query.search)) {
@@ -172,11 +182,11 @@ exports.list_group_com = async (req, res) => {
     //         ]
     //     }
     // }
-   
+
 
     let year = req.query.year
     let month = req.query.month
-    if (!year || !month || !req.query.psmbruid) return returnError(req,500, 'RECORDIDISREQUIRED', res)
+    if (!year || !month || !req.query.psmbruid) return returnError(req, 500, 'RECORDIDISREQUIRED', res)
     const { count, rows } = await psconcom.findAndCountAll({
         where: {
             createdAt: {
@@ -224,7 +234,7 @@ exports.list_group_com = async (req, res) => {
             const value = row[key];
 
             // Check if the value is a number or a string that can be converted to a number
-            if (!isNaN(value) &&typeof value !== 'string') {
+            if (!isNaN(value) && typeof value !== 'string') {
                 row[key] = await common.formatDecimal(parseFloat(value)); // Apply parseFloat and formatDecimal
             }
         }
@@ -239,3 +249,46 @@ const getStartAndEndDate = (year, month) => {
     return { startDate, endDate };
 };
 
+function validateDateInputs(fromYear, fromMonth, toYear, toMonth) {
+    const errors = {};
+
+    // Check if fromYear or toYear is invalid
+    if (fromYear && (!Number.isInteger(+fromYear) || new Date(fromYear, 0, 1).getFullYear() !== +fromYear)) {
+        errors.fromYear = "INVALIDDATAVALUE";
+    }
+    if (toYear && (!Number.isInteger(+toYear) || new Date(toYear, 0, 1).getFullYear() !== +toYear)) {
+        errors.toYear = "INVALIDDATAVALUE";
+    }
+
+    // Check if fromMonth is provided but fromYear is empty
+    if (fromMonth && !fromYear) {
+        errors.fromYear = "FIELDISREQUIRED";
+    }
+
+    // Check if toMonth is provided but toYear is empty
+    if (toMonth && !toYear) {
+        errors.toYear = "FIELDISREQUIRED";
+    }
+
+    // Check if fromMonth is missing when fromYear is provided
+    if (!fromMonth && fromYear) {
+        errors.fromMonth = "FIELDISREQUIRED";
+    }
+
+    // Check if toMonth is missing when toYear is provided
+    if (!toMonth && toYear) {
+        errors.toMonth = "FIELDISREQUIRED";
+    }
+
+    // Check if fromYear/fromMonth is greater than toYear/toMonth
+    if (
+        fromYear &&
+        fromMonth &&
+        toYear &&
+        toMonth &&
+        new Date(fromYear, fromMonth - 1, 1) > new Date(toYear, toMonth - 1, 1)
+    ) {
+        errors.fromYear = "INVALIDDATERANGE"
+    }
+    return errors;
+}

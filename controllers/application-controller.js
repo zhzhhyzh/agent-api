@@ -39,6 +39,7 @@ const validateApplicationInput = require("../validation/application-validation")
 const { errors } = require("puppeteer");
 const { query } = require("express");
 const { adjust_member_tier } = require("../common/member_common");
+const { psmbruid } = require("../constant/fieldNames");
 
 exports.list = async (req, res) => {
   let limit = 10;
@@ -809,7 +810,7 @@ exports.approval = async (req, res) => {
         psusrunm: updatedApp.psaplidn,
         psusrnam: updatedApp.psaplnme,
         psusreml: updatedApp.psapleml,
-
+        psmbruid,
         psusrphn: updatedApp.psaplphn,
 
         crtuser: req.user.psusrunm,
@@ -1849,6 +1850,7 @@ const createUserProfile = async (req, data) => {
       psusrphn: data.psusrphn,
       psusrrol: "AGT",
       psfstlgn: true,
+      psmbruid: data.psmbruid,
       crtuser: data.crtuser || "",
       mntuser: data.mntuser || "",
     });

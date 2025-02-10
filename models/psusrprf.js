@@ -104,6 +104,16 @@ module.exports = (sequelize, Sequelize) => {
             defaultValue: ""
             // Current Room
         },
+        pscurrom: {
+            type: Sequelize.STRING,
+            defaultValue: ""
+            // Current Room
+        },
+        psmbruid: {
+            type: Sequelize.STRING(255),
+            // allowNull: false,
+            // Agent UID
+          },
         crtuser: {
             type: Sequelize.STRING(255)
             // Creation User
