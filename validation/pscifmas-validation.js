@@ -37,7 +37,7 @@ module.exports = function validateCifmasInput(data, type) {
   if (Validator.isEmpty(data.pscifeml)) {
     errors.pscifeml = "FIELDISREQUIRED";
   } else {
-    if (!Validator.isEmail(data.pscifeml)) errors.pscifeml = 'INVALIDEMAILFORMAT';
+    if (!Validator.isEmail(data.pscifeml)) errors.pscifeml = 'INVALIDDATAVALUE';
     if (data.pscifeml.length > 255) errors.pscifeml = 'INVALIDVALUELENGTH&255';
   }
 
