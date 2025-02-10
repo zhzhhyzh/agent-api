@@ -140,8 +140,8 @@ exports.list = async (req, res) => {
       if (designation)
         obj.psmbrtypdsc =
           req.headers["locale"] && req.headers["locale"].toLowerCase() == "zh"
-            ? designation.psdsgdsc
-            : designation.psdsglds;
+            ? designation.psdsglds
+            : designation.psdsgdsc;
       else obj.psmbrtypdsc = obj.psmbrtyp;
     }
 
