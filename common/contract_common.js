@@ -6,7 +6,7 @@ const { v4: uuidv4 } = require("uuid");
 // Model
 const psmbrprf = db.psmbrprf;
 const psconmas = db.psconmas;
-const psconcom = db.spconcom;
+const psconcom = db.psconcom;
 const psconpsn = db.psconpsn;
 const psprdpar = db.psprdpar;
 const psprdcom = db.psprdcom;
@@ -49,20 +49,20 @@ function calculate_commission(contract, year, processing_date) {
           pspsntyp: { [Op.ne]: "CUS" }
         }, raw: true
       });
-      if (commission_by_level.length < 1) return reject("03"); // Missing Contract Persons
+      if (contract_persons.length < 1) return reject("03"); // Missing Contract Persons
 
       // Group the Person & Commission Earnable in %
       let max_commission_perc = 0;
-      const formatted_person = contract_persons.map(async person => {
+      let formatted_person = await Promise.all(contract_persons.map(async person => {
         // Find the matching designation
         const matchingDesignation = commission_by_level.find(
-          des => des.pspsndsg === person.pscomdsg
+          des => des.pscomdsg === person.pspsndsg
         );
 
         // Check Current Designation to get the Position
         let designation = await psdsgpar.findOne({
           where: {
-            psdsgcde: matchingDesignation.pspsndsg
+            psdsgcde: matchingDesignation.pscomdsg
           }, raw: true
         });
 
@@ -83,6 +83,9 @@ function calculate_commission(contract, year, processing_date) {
 
         if (designation.psdsgsqn == 1) max_commission_perc = comm_perc;
 
+        if (!max_commission_perc || max_commission_perc == 0) max_commission_perc = comm_perc;
+        else if (max_commission_perc < comm_perc) max_commission_perc = comm_perc;
+
         return {
           pspsnuid: person.pspsnuid,
           pspsntyp: person.pspsntyp,
@@ -90,7 +93,10 @@ function calculate_commission(contract, year, processing_date) {
           comm_perc: parseFloat(comm_perc),
           position: designation && designation.psdsgsqn ? designation.psdsgsqn : 99
         }
-      }).sort((a, b) => b.position - a.position);
+      })
+      )
+
+      formatted_person.sort((a, b) => b.position - a.position);
 
       // Check Product Closing Date
       let deadline_date = product.psprddac;
@@ -103,7 +109,7 @@ function calculate_commission(contract, year, processing_date) {
 
       let comm_amount = 0;
       let isHalf = false;
-      if (deadline_date.getTime() < trustdeed_return.getTime()) {
+      if (year == 1 && today.getTime() > trustdeed_return.getTime()) {
         // Pay in Half
         comm_amount = parseFloat(contract.psconamt) / 2;
         isHalf = true;
@@ -120,7 +126,7 @@ function calculate_commission(contract, year, processing_date) {
       for (var i = 0; i < formatted_person.length; i++) {
         let person = formatted_person[i];
         let comm_entitled = 0;
-        if (person.pspsntyp == 'DAG') {
+        if (person.pspsntyp == 'AGT') {
           // Check how much $ entitle
           total_commission_assigned = total_commission_assigned + person.comm_perc
           commission_balance = commission_balance - total_commission_assigned;
@@ -171,7 +177,7 @@ function calculate_commission(contract, year, processing_date) {
       }
 
       if (to_issue.length > 0) {
-        await write_comm_issued(to_issue).catch(err => {
+        await write_comm_issued(to_issue, contract.psconcry, product).catch(err => {
           console.log("Error Issue Commission", err);
           return reject("04") // Issue Comission Error
         })
@@ -184,7 +190,7 @@ function calculate_commission(contract, year, processing_date) {
   })
 }
 
-function write_comm_issued(to_issue) {
+function write_comm_issued(to_issue, contract_year, product) {
   return new Promise(async (resolve, reject) => {
     let success = true;
     const t = await connection.sequelize.transaction();
@@ -209,9 +215,17 @@ function write_comm_issued(to_issue) {
 
         // Update Last Commission Calculate Date
         let processing_date = new Date();
-        await psconmas.update({
-          psconlcd: processing_date
-        }, {
+        let payload = {
+          psconlcd: processing_date,
+          psconcry: contract_year + 1
+        }
+        if (parseInt(product.psprdten) > 0 && ((contract_year + 1) == product.psprdten)) {
+          payload.psconcmf = 'Y'
+        } else if (parseInt(product.psprdten) == 0) {
+          payload.psconcmf = 'Y'
+        }
+
+        await psconmas.update(payload, {
           where: {
             psconuid: obj.contract_uid
           }, transaction: t
@@ -231,6 +245,7 @@ function write_comm_issued(to_issue) {
           // Write psconcmb
           await psconcmb.create({
             pscomref: obj.reference,
+            psmbruid: obj.agent_uid,
             psconuid: obj.contract_uid,
             pscomamt: obj.pending.entitled_amnt,
             pscompec: obj.pending.entitled_perc

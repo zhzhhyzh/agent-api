@@ -143,12 +143,39 @@ router.post('/test_commission', async (req, res) => {
                     { [Op.lte]: processing_date }
                 ]
             },
-            psconsts: 'R'
+            psconlcd: null,
+            psconsts: 'R',
         }, raw: true
     });
 
     for (var i = 0; i < contracts.length; i++) {
         await contract_common.calculate_commission(contracts[i], 1, processing_date);
+    }
+    console.log("Commission Processed");
+});
+
+router.post('/test_commission_sub', async (req, res) => {
+    res.status(204).json("Success");
+
+    let processing_date = new Date(req.body.processing_date);
+    processing_date.setDate(processing_date.getDate() - 1);
+    processing_date.setHours(23, 59, 59, 999);
+
+    let processing_start_date = new Date(processing_date);
+    processing_start_date.setDate(1);
+    processing_start_date.setHours(0, 0, 0, 0);
+
+    // Check Contract to Issue NEW commission (As in first payment or one off payment)
+    let contracts = await psconmas.findAll({
+        where: {
+            psconsts: 'R',
+            psconlcd: { [Op.ne]: null },
+            psconcry: { [Op.gt]: 1 },
+        }, raw: true
+    });
+
+    for (var i = 0; i < contracts.length; i++) {
+        await contract_common.calculate_commission(contracts[i], parseInt(contracts[i].psconcry) + 1, processing_date);
     }
     console.log("Commission Processed");
 });
