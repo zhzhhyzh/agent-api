@@ -94,6 +94,16 @@ module.exports = (sequelize, Sequelize) => {
         // allowNull: false,
         // Next Commission Issue Date
       },
+      psconcry: {
+        type: Sequelize.INTEGER,
+        defaultValue: 0
+        // Contract Current Year
+      },
+      psconcmf: {
+        type: Sequelize.STRING(1),
+        defaultValue: "N"
+        // Final Commission Issued? Y or N
+      }
       // psconrmk: {
       //   type: Sequelize.TEXT,
       //   // Remarks
