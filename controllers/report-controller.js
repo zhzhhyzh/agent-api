@@ -582,8 +582,13 @@ exports.generate = async (req, res) => {
             { id: 'psprdcde', title: 'Product Code' },
             { id: 'createdAt', title: 'Submission Date' },
             { id: 'psconesd', title: 'Deal Date' },
-            { id: 'pscifnme', title: 'Contract' },
-            { id: 'pscifnme', title: 'Customer Name' },
+            { id: 'pscifnme', title: 'Contract Amount' },
+            { id: 'psconexd', title: 'Maturity Date' },
+            { id: 'pscomtna', title: 'Trust Deed Agreement No.' },
+            { id: 'pscomtrc', title: 'Trust Deed Receive Date' },
+            { id: 'pscontrn', title: 'Trust Deed Agreement No.' },
+            { id: 'psconrmk', title: 'Remarks' },
+            { id: 'psmbruid', title: 'Agent ID' },
         ]
     } else if (rpt_type === "VHCH") {
         header = [
