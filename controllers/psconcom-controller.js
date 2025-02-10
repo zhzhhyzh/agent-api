@@ -31,6 +31,132 @@ const { where } = require("sequelize");
 // // Input Validation
 // const validateCncparInput = require('../validation/pscncpar-validation');
 
+// used by admin
+exports.list = async (req, res) => {
+    let limit = 10;
+    if (req.query.limit) limit = req.query.limit;
+
+    let from = 0;
+    if (!req.query.page) from = 0;
+    else from = parseInt(req.query.page) * parseInt(limit);
+
+    let option = {};
+
+    if (req.user.psusrtyp !== "ADM") {
+        return returnError(req,500,"INVALIDAUTHORITY",res)
+    } 
+
+    if (req.query.psmbruid) option.psmbruid = req.query.psmbruid
+
+
+    const errors = validateDateInputs(req.query.fromYear, req.query.fromMonth, req.query.toYear, req.query.toMonth);
+    if (Object.keys(errors).length > 0) return returnError(req, 400, errors, res)
+
+    // if (!_.isEmpty(req.query.search)) {
+    //     option = {
+    //         [Op.or]: [
+    //             { pscnccde: { [Op.like]: '%' + req.query.search + '%' } },
+    //             { pscnccde: req.query.search },
+    //             { pscncnme: { [Op.lik e]: '%' + req.query.search + '%' } },
+    //             { pscncnme: req.query.search }
+    //         ]
+    //     }
+    // }
+
+
+
+
+    const { count, rows } = await psconcom.findAndCountAll({
+        attributes: [
+            [Sequelize.fn("MONTH", Sequelize.col("createdAt")), "month"],
+            [Sequelize.fn("YEAR", Sequelize.col("createdAt")), "year"],
+            [Sequelize.fn("SUM", Sequelize.col("pscomamt")), "totalCommission"],
+            "psmbruid",
+            "pscompec"
+        ],
+        group: [Sequelize.fn("YEAR", Sequelize.col("createdAt")), Sequelize.fn("MONTH", Sequelize.col("createdAt")), "psmbruid", "pscompec"
+
+        ],
+        order: [
+            [Sequelize.fn("YEAR", Sequelize.col("createdAt")), "ASC"],
+            [Sequelize.fn("MONTH", Sequelize.col("createdAt")), "ASC"],
+        ],
+        where: { ...option,  },
+        raw: true
+    });
+
+    let newRows = [];
+    for (var i = 0; i < rows.length; i++) {
+        let obj = rows[i];
+        let member = await psmbrprf.findOne({ where: { psmbruid: rows[i].psmbruid }, raw: true })
+        obj.psmbrnme = member.psmbrnme
+        let appl = await psagtapl.findOne({ where: { psaplref: member.psaplref }, raw: true })
+        obj.psaplidn = appl.psaplidn
+        let designation = await psdsgpar.findOne({ where: { psdsgcde: member.psmbrtyp }, raw: true })
+        const sum = await get_personal_sales(obj.psmbruid, new Date(obj.year, obj.month - 1, 1), new Date(obj.year, obj.month, 0), null)
+        obj.submission_personal = sum
+
+        obj.personal_total = await psconcom.sum('pscomamt', {
+            where: {
+                psmbruid: obj.psmbruid, createdAt: {
+                    [Sequelize.Op.between]: [
+                        getStartAndEndDate(obj.year, obj.month).startDate,
+                        getStartAndEndDate(obj.year, obj.month).endDate,
+                    ],
+                },
+            }, raw: true
+        })
+
+        let bank = await psmbrbnk.findOne({ where: { psaplref: member.psaplref }, raw: true })
+        obj.psbnkacn = bank.psbnkacn
+        obj.psbnknme = bank.psbnknme
+
+        const sum2 = await get_group_sales(obj.psmbruid, new Date(obj.year, obj.month - 1, 1), new Date(obj.year, obj.month, 0), null)
+        obj.submission_group = sum2 - sum
+
+        let downlines = await getAllSuccessors(obj.psmbruid, {}, false, req.user.psusrtyp === "ADM")
+        obj.override_total = await psconcom.sum('pscomamt', { where: { psmbruid: downlines.map(d => d.psmbruid) }, raw: true })
+
+        obj.netcom = obj.personal_total + obj.override_total
+        let contracts = await psconmas.findAll({
+            where: {
+                psmbruid: downlines.map(d => d.psmbruid),
+            }, raw: true
+        })
+        let commissions = await psconcom.findAll({
+            where: {
+                psconuid: contracts.map(c => c.psconuid), createdAt: {
+                    [Sequelize.Op.between]: [
+                        getStartAndEndDate(obj.year, obj.month).startDate,
+                        getStartAndEndDate(obj.year, obj.month).endDate,
+                    ],
+                },
+            }, raw: true
+        })
+        obj.comm_hold = await psconcmb.sum('pscomamt', { where: { pscomref: commissions.map(c => c.pscomref), pscomsts: 'P' }, raw: true })
+        if (obj.comm_hold == null) obj.comm_hold = 0
+        obj.comm_pay = obj.netcom - obj.comm_hold
+        obj.month = common.getMonthShortForm(obj.month)
+        obj.year = String(obj.year)
+        newRows.push(obj);
+    }
+    // Loop through the row of objects
+    // Use a for...of loop to handle async properly
+    for (let row of newRows) {
+        for (let key of Object.keys(row)) {
+            const value = row[key];
+
+            // Check if the value is a number or a string that can be converted to a number
+            if (!isNaN(value) && typeof value !== 'string') {
+                row[key] = await common.formatDecimal(parseFloat(value)); // Apply parseFloat and formatDecimal
+            }
+        }
+    }
+
+
+    if (newRows.length > 0) return returnSuccess(200, { total: newRows.length, data: newRows, extra: { file: 'pscncpar', key: ['pscnccde'] } }, res);
+    else return returnSuccess(200, { total: 0, data: [] }, res);
+}
 
 exports.list_personal_com = async (req, res) => {
     let limit = 10;
