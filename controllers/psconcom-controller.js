@@ -295,7 +295,7 @@ exports.list_group_com = async (req, res) => {
 
     let option = {};
 
-    option.psmbruid = (await getAllSuccessors(req.query.psmbruid, {}, true, false)).map(mbr => mbr.psmbruid)
+    option.psmbruid = req.query.psmbruid
 
     option.pscomtyp = "G"
     // if (!_.isEmpty(req.query.search)) {
@@ -343,12 +343,11 @@ exports.list_group_com = async (req, res) => {
     let newRows = [];
     for (var i = 0; i < rows.length; i++) {
         let obj = rows[i];
-        let member = await psmbrprf.findOne({ where: { psmbruid: rows[i].psmbruid }, raw: true })
-        obj.psmbrnme = member.psmbrnme
         let contract = await psconmas.findOne({ where: { psconuid: rows[i].psconuid }, raw: true })
+        let member = await psmbrprf.findOne({ where: { psmbruid: contract.psmbruid }, raw: true })
+        obj.psmbrnme = member.psmbrnme
         obj.submission = contract.psconamt
-        let commision = await psconcom.findOne({ where: { psconuid: rows[i].psconuid, pscontyp: "P" }, raw: true })
-        obj.commission_percentage = commision.pscompec
+        obj.commission_percentage = obj.pscompec
         obj.comm_hold = await psconcmb.sum('pscomamt', { where: { pscomref: obj.pscomref, pscomsts: 'P' }, raw: true })
         obj.comm_pay = obj.pscomamt - obj.comm_hold
         obj.month = common.getMonthShortForm(obj.month)
