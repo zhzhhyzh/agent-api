@@ -295,7 +295,7 @@ exports.list_group_com = async (req, res) => {
 
     let option = {};
 
-    option.psmbruid = (await getAllSuccessors(obj.psmbruid, {}, false, false)).map(mbr => mbr.psmbruid)
+    option.psmbruid = (await getAllSuccessors(req.query.psmbruid, {}, false, false)).map(mbr => mbr.psmbruid)
 
     option.pscomtyp = "G"
     // if (!_.isEmpty(req.query.search)) {
