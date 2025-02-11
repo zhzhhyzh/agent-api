@@ -297,7 +297,7 @@ exports.list_group_com = async (req, res) => {
 
     option.psmbruid = req.query.psmbruid
 
-    option.pscomtyp = "G"
+    option.pscomtyp = "O"
     // if (!_.isEmpty(req.query.search)) {
     //     option = {
     //         [Op.or]: [
