@@ -3319,6 +3319,18 @@ function getMonthShortForm(monthNumber) {
   return months[monthNumber - 1];
 }
 
+function getMonthNumber(monthShort) {
+  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  
+  const monthIndex = months.indexOf(monthShort);
+  
+  if (monthIndex === -1) {
+    return "Invalid month abbreviation";
+  }
+
+  return monthIndex + 1;
+}
+
 module.exports = {
   retrieveGenCodes,
   retrieveSpecificGenCodes,
@@ -3380,4 +3392,6 @@ module.exports = {
   getSysPar,
   retrieveOriginalFilename,
   getMonthShortForm,
+  getMonthNumber,
 };
+
