@@ -311,7 +311,7 @@ exports.list_group_com = async (req, res) => {
 
 
     let year = req.query.year
-    let month = req.query.month
+    let month = common.getMonthNumber(req.query.month)
     if (!year || !month || !req.query.psmbruid) return returnError(req, 500, 'RECORDIDISREQUIRED', res)
     const { count, rows } = await psconcom.findAndCountAll({
         where: {
@@ -325,6 +325,10 @@ exports.list_group_com = async (req, res) => {
         }, raw: true
     });
 
+    console.log("HEREE",  getStartAndEndDate(year, month).startDate)
+    console.log("HEREE2",  getStartAndEndDate(year, month).endDate)
+    console.log("HEREE3",  option)
+    console.log("HEREE3",  rows)
 
     // if (!_.isEmpty(req.query.search)) {
     //     option = {
@@ -364,7 +368,7 @@ exports.list_group_com = async (req, res) => {
             }
         }
     }
-    if (newRows.length > 0) return returnSuccess(200, { total: newRows.length, data: newRows, extra: { file: 'pscncpar', key: ['pscnccde'] } }, res);
+    if (newRows.length > 0) return returnSuccess(200, { total: newRows.length, data: newRows, extra: { file: 'psconcom', key: ['pscomref'] } }, res);
     else return returnSuccess(200, { total: 0, data: [] }, res);
 }
 const getStartAndEndDate = (year, month) => {
