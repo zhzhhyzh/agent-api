@@ -289,78 +289,80 @@ async function getMonthlySalesForPast12MonthsWithDescription(req, groupInd) {
       }
     }
 
-    // Query the sales data
-    let salesData = await psconmas.findAll({
-      where: {
-        psconsbd: { [Op.gte]: pastYearStart, [Op.lt]: todayEnd },
-        ...option,
-      },
-      attributes: [
-        [fn("DATE_FORMAT", col("psconsbd"), "%b"), "month"], // Abbreviated month name
-        "psprdcde",
-        [fn("SUM", col("psconamt")), "totalSales"],
-        [fn("DATE_FORMAT", col("psconsbd"), "%m"), "monthNumber"],
-      ],
-      group: [[fn("DATE_FORMAT", col("psconsbd"), "%m")], "psprdcde",  [fn("DATE_FORMAT", col("psconsbd"), "%b"), "month"]],
-      order: [
-        [fn("DATE_FORMAT", col("psconsbd"), "%m"), "ASC"], // Sort by month number
-        [col("psprdcde"), "ASC"], // Sort by product code within the month
-      ],
-      raw: true,
-    });
-    // Extract product codes
-    // const productCodes = [...new Set(salesData.map((sale) => sale.psprdcde))];
-console.log("SAKESDATA1",salesData)
-    // Query the product descriptions separately
-    const productDescriptions = await psprdpar.findAll({
-      // where: { psprdcde: productCodes },
-      attributes: ["psprdcde", "psprddsc"],
-      raw: true,
-    });
+      // Query the sales data
+      let salesData = await psconmas.findAll({
+        where: {
+          psconsbd: { [Op.gte]: pastYearStart, [Op.lt]: todayEnd },
+          ...option,
+        },
+        attributes: [
+          [fn("DATE_FORMAT", col("psconsbd"), "%b"), "month"], // Abbreviated month name
+          "psprdcde",
+          [fn("SUM", col("psconamt")), "totalSales"],
+          [fn("DATE_FORMAT", col("psconsbd"), "%m"), "monthNumber"],
+        ],
+        group: [[fn("DATE_FORMAT", col("psconsbd"), "%m")], "psprdcde",  [fn("DATE_FORMAT", col("psconsbd"), "%b"), "month"]],
+        order: [
+          [fn("DATE_FORMAT", col("psconsbd"), "%m"), "ASC"], // Sort by month number
+          [col("psprdcde"), "ASC"], // Sort by product code within the month
+        ],
+        raw: true,
+      });
+      // Extract product codes
+      // const productCodes = [...new Set(salesData.map((sale) => sale.psprdcde))];
+  console.log("SAKESDATA1",salesData)
+      // Query the product descriptions separately
+      const productDescriptions = await psprdpar.findAll({
+        // where: { psprdcde: productCodes },
+        attributes: ["psprdcde", "psprddsc"],
+        raw: true,
+      });
 
-    // Create a mapping of product codes to descriptions
-    const descriptionMap = productDescriptions.reduce((map, product) => {
-      map[product.psprdcde] = product.psprddsc;
-      return map;
-    }, {});
+      // Create a mapping of product codes to descriptions
+      const descriptionMap = productDescriptions.reduce((map, product) => {
+        map[product.psprdcde] = product.psprddsc;
+        return map;
+      }, {});
 
-    // Combine sales data with descriptions
-    salesData = salesData.map((sale) => ({
-      month: sale.monthNumber, // Abbreviated month name (e.g., "Jan", "Feb")
-      psprdcde: sale.psprdcde,
-      psprddsc: descriptionMap[sale.psprdcde] || null,
-      totalSales: sale.totalSales,
-    }));
-    console.log("SAKESDATA2",salesData)
-
-    // Create an array with all months initialized to 0
-    const months = Array(productDescriptions.length * 12)
-      .fill(null)
-      .map((_, index) => ({
-        month: new Date(
-          today.getFullYear(),
-          today.getMonth() - 11 + index / productDescriptions.length,
-          1
-        ).toLocaleString("en-US", {
-          month: "short",
-        }),
-        psprdcde: productDescriptions[index % productDescriptions.length].psprdcde,
-        psprddsc: productDescriptions[index % productDescriptions.length].psprddsc,
-        totalSales: 0,
+      
+      // Combine sales data with descriptions
+      salesData = salesData.map((sale) => ({
+        month: sale.month, // Abbreviated month name (e.g., "Jan", "Feb")
+        psprdcde: sale.psprdcde,
+        psprddsc: descriptionMap[sale.psprdcde] || null,
+        totalSales: sale.totalSales,
       }));
+      console.log("SAKESDATA2",salesData)
 
-    // Map query results into the array
-    months.forEach((row) => {
-      const monthIndex = months.findIndex((m) => m.month === parseInt(row.month) && m.psprdcde === parseInt(row.psprdcde));
-      if (monthIndex !== -1) {
-        months[monthIndex].totalSales = row.totalSales || 0;
-        months[monthIndex].psprdcde = row.psprdcde || "";
-        months[monthIndex].psprddsc = row.psprddsc || "";
-      }
-    });
-    console.log("SALESDATA3",salesData)
+      
+      // Create an array with all months initialized to 0
+      const months = Array(productDescriptions.length * 12)
+        .fill(null)
+        .map((_, index) => ({
+          month: new Date(
+            today.getFullYear(),
+            today.getMonth() - 11 + index / productDescriptions.length,
+            1
+          ).toLocaleString("en-US", {
+            month: "short",
+          }),
+          psprdcde: productDescriptions[index % productDescriptions.length].psprdcde,
+          psprddsc: productDescriptions[index % productDescriptions.length].psprddsc,
+          totalSales: 0,
+        }));
 
-    return months
+      // Map query results into the array
+      months.forEach((row) => {
+        const month = salesData.find((m) => m.month === parseInt(row.month) && m.psprdcde === parseInt(row.psprdcde));
+        if (month) {
+          row.totalSales = month.totalSales || 0;
+          // months[monthIndex].psprdcde = row.psprdcde || "";
+          // months[monthIndex].psprddsc = row.psprddsc || "";
+        }
+      });
+      console.log("SALESDATA3",salesData)
+
+      return months
   } catch (error) {
     console.error("Error calculating monthly sales by product:", error);
     throw error;
