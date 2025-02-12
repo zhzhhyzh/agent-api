@@ -532,11 +532,11 @@ const formatMonth = (month) =>
 function combinePsconamt(data) {
   return data.reduce((result, item) => {
     // Check if the pspsnuid already exists in the result
-    if (!result[item.pspsnuid]) {
-      result[item.pspsnuid] = { pspsnuid: item.pspsnuid, totalPsconamt: 0 };
+    if (!result[item.psmbruid]) {
+      result[item.psmbruid] = { psmbruid: item.psmbruid, totalPsconamt: 0 };
     }
     // Add the current psconamt to the total
-    result[item.pspsnuid].totalPsconamt += parseFloat(item.psconamt);
+    result[item.psmbruid].totalPsconamt += parseFloat(item.psconamt);
     return result;
   }, {});
 }
