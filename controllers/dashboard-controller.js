@@ -317,7 +317,7 @@ async function getMonthlySalesForPast12MonthsWithDescription(req, groupInd) {
         raw: true,
       });
       
-      console.log(salesData.getQuery());  // Logs the raw SQL
+      // console.log(salesData.getQuery());  // Logs the raw SQL
 
 
       console.log("OPTIONNN",option)
