@@ -118,7 +118,7 @@ exports.getTotalCommissionPaidByMonthInPast12Months = async (req, res) => {
   try {
     const totalCommission = await getTotalCommissionPaidByMonthInPast12Months(
       req,
-      req.query.groupInd
+      req.query.groupInd  
     );
 
     return returnSuccess(
@@ -289,6 +289,8 @@ async function getMonthlySalesForPast12MonthsWithDescription(req, groupInd) {
         //     where: { psmbruid: req.query.psmbruid },
         //   });
         //   option.psconuid = persons.map((person) => person.psconuid);
+      }else{
+        option.psmbruid = req.user.psmbruid
       }
     }
 
