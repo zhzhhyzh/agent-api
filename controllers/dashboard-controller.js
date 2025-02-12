@@ -137,9 +137,9 @@ exports.getTotalCommissionPaidByMonthInPast12Months = async (req, res) => {
 async function getMemberApplications(req) {
   try {
     let option = {};
-    if (req.query.psusrtyp === "AGT") {
+    if (req.user.psusrtyp === "AGT") {
       const members = await memberCommon.getAllSuccessors(
-        req.query.psmbruid,
+        req.user.psmbruid,
         {}
       );
       option.psmbruid = members.map((mbr) => mbr.psmbruid);
@@ -272,7 +272,7 @@ async function getMonthlySalesForPast12MonthsWithDescription(req, groupInd) {
     if (req.user.psusrtyp === "AGT") {
       if (groupInd) {
         let members = await memberCommon.getAllSuccessors(
-          req.query.psmbruid,
+          req.user.psmbruid,
           {},
           true, false
         );
@@ -353,7 +353,7 @@ async function getMonthlySalesForPast12MonthsWithDescription(req, groupInd) {
 
       // Map query results into the array
       months.forEach((row) => {
-        const month = salesData.find((m) => m.month === parseInt(row.month) && m.psprdcde === (row.psprdcde));
+        const month = salesData.find((m) => m.month === (row.month) && m.psprdcde === (row.psprdcde));
         if (month) {
           row.totalSales = month.totalSales || 0;
           // months[monthIndex].psprdcde = row.psprdcde || "";
@@ -379,21 +379,17 @@ async function getTotalCommissionPaidByMonthInPast12Months(req, groupInd) {
     ); // Start of 12 months ago
     const todayEnd = new Date(today.getFullYear(), today.getMonth() + 1, 1); // Start of the current month
     let option = {}
-    if (req.query.psusrtyp === "AGT") {
+    if (req.user.psusrtyp === "AGT") {
       if (groupInd) {
         let members = await memberCommon.getAllSuccessors(
-          req.query.psmbruid,
+          req.user.psmbruid,
           {},
           true
         );
-        option.psmbruid = await psconpsn.findAll({
-          where: { psmbruid: members.map((mbr) => mbr.psmbruid), raw: true },
-        });
+        option.psmbruid =  members.map((mbr) => mbr.psmbruid)
+        
       } else {
-        option.psmbruid = await psconpsn.findAll({
-          where: { psmbruid: req.query.psmbruid },
-          raw: true,
-        });
+        option.psmbruid = req.user.psmbruid
       }
     }
     const result = await psconcom.findAll({
