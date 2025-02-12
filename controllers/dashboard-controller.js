@@ -258,12 +258,15 @@ const enrichAnnouncements = async (rows, req) => {
 async function getMonthlySalesForPast12MonthsWithDescription(req, groupInd) {
   try {
     const today = new Date();
-    const pastYearStart = new Date(today);
-    pastYearStart.setFullYear(today.getFullYear() - 1);
-    pastYearStart.setMonth(today.getMonth());
-    pastYearStart.setDate(1);
 
+    // Get the first day of the month 12 months ago
+    const pastYearStart = new Date(today);
+    pastYearStart.setMonth(today.getMonth() - 12);
+    pastYearStart.setDate(1);
+    
+    // Get the first day of the current month (acts as the upper bound)
     const todayEnd = new Date(today.getFullYear(), today.getMonth(), 1);
+    
     let option = {};
     if (req.query.psusrtyp === "AGT") {
       if (groupInd) {
