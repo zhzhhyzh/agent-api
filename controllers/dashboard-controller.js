@@ -313,6 +313,8 @@ async function getMonthlySalesForPast12MonthsWithDescription(req, groupInd) {
         ],
         raw: true,
       });
+
+      console.log("OPTIONNN",option)
       // Extract product codes
       // const productCodes = [...new Set(salesData.map((sale) => sale.psprdcde))];
   console.log("SAKESDATA1",salesData)
