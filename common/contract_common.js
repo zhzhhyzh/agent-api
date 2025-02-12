@@ -122,19 +122,22 @@ function calculate_commission(contract, year, processing_date) {
       let total_commission_assigned = 0;
       let commission_balance = max_commission_perc;
       let to_issue = [];
-      let earned_from = "";
       for (var i = 0; i < formatted_person.length; i++) {
+        let earned_from = "";
         let person = formatted_person[i];
         let comm_entitled = 0;
+        let perc_entitled = 0;
         if (person.pspsntyp == 'AGT') {
           // Check how much $ entitle
           total_commission_assigned = total_commission_assigned + person.comm_perc
           commission_balance = commission_balance - total_commission_assigned;
 
           comm_entitled = parseFloat(comm_amount) * (person.comm_perc / 100);
-          earned_from = person.pspsnuid;
+          perc_entitled = person.comm_perc;
         } else {
           if (commission_balance > 0) {
+            earned_from = person.pspsnuid;
+
             let entitle_comm = 0;
             if (commission_balance < (person.comm_perc - parseFloat(total_commission_assigned)))
               entitle_comm = commission_balance;
@@ -145,6 +148,7 @@ function calculate_commission(contract, year, processing_date) {
             commission_balance = commission_balance - total_commission_assigned;
 
             comm_entitled = parseFloat(comm_amount) * (entitle_comm / 100);
+            perc_entitled = entitle_comm;
           } else comm_entitled = 0;
         }
 
@@ -153,16 +157,16 @@ function calculate_commission(contract, year, processing_date) {
           let issue_comm = {
             agent_uid: person.pspsnuid,
             contract_uid: contract.psconuid,
-            entitled_perc: person.comm_perc,
+            entitled_perc: perc_entitled,
             entitled_amnt: comm_entitled,
             reference: comm_reference,
-            earned_from,
-            comm_type: earned_from && !_.isEmpty('' + earned_from) ? "O" : "D"
+            earned_from: person.pspsntyp == 'AGT' ? "" : earned_from,
+            comm_type: person.pspsntyp == 'AGT' ? "P" : "O"
           }
 
           if (isHalf) {
             issue_comm.pending = {
-              entitled_perc: person.comm_perc,
+              entitled_perc: perc_entitled,
               entitled_amnt: comm_entitled,
             }
             issue_comm.issue_type = "H"
