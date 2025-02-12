@@ -350,7 +350,7 @@ console.log("SAKESDATA1",salesData)
       }));
 
     // Map query results into the array
-    salesData.forEach((row) => {
+    months.forEach((row) => {
       const monthIndex = months.findIndex((m) => m.month === parseInt(row.month) && m.psprdcde === parseInt(row.psprdcde));
       if (monthIndex !== -1) {
         months[monthIndex].totalSales = row.totalSales || 0;
@@ -360,7 +360,7 @@ console.log("SAKESDATA1",salesData)
     });
     console.log("SALESDATA3",salesData)
 
-    return salesData
+    return months
   } catch (error) {
     console.error("Error calculating monthly sales by product:", error);
     throw error;
