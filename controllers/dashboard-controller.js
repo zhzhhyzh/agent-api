@@ -509,7 +509,7 @@ async function getTop10PersonsBySales(req, dateFilter) {
     for(const obj of result ){
         let member = await psmbrprf.findOne({where:{psmbruid:obj.psmbruid},raw:true})
         if(member){
-          obj.psmbrnme = member.psmbrnme
+          obj.name = member.psmbrnme
         }
 
         finalArr.push(obj)
@@ -543,10 +543,10 @@ function combinePsconamt(data) {
   return data.reduce((result, item) => {
     // Check if the pspsnuid already exists in the result
     if (!result[item.psmbruid]) {
-      result[item.psmbruid] = { psmbruid: item.psmbruid, totalPsconamt: 0 };
+      result[item.psmbruid] = { psmbruid: item.psmbruid, psconamt: 0 };
     }
     // Add the current psconamt to the total
-    result[item.psmbruid].totalPsconamt += parseFloat(item.psconamt);
+    result[item.psmbruid].psconamt += parseFloat(item.psconamt);
     return result;
   }, {});
 }
