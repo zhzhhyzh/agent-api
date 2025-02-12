@@ -264,11 +264,11 @@ async function getMonthlySalesForPast12MonthsWithDescription(req, groupInd) {
 
     // Get the first day of the month 12 months ago
     const pastYearStart = new Date(today);
-    pastYearStart.setMonth(today.getMonth() - 12);
+    pastYearStart.setMonth(today.getMonth() - 11);
     pastYearStart.setDate(1);
     
     // Get the first day of the current month (acts as the upper bound)
-    const todayEnd = new Date(today.getFullYear(), today.getMonth(), 1);
+    const todayEnd = new Date(today.getFullYear(), today.getMonth()+1, 0);
     
     let option = {};
     option.psconsts = "R"
