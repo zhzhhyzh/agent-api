@@ -7,7 +7,8 @@ const morgan = require("morgan");
 const fs = require("fs");
 const path = require("path");
 const moment = require("moment");
-
+const db = require("./models");
+db.sequelize.sync();
 const router = express.Router();
 // ------------  ROUTE DEFINE ----------------- //
 // Main Routes
@@ -60,6 +61,7 @@ const version = require('./routes/version');
 const test = require('./routes/test');
 const otp = require('./routes/otp');
 const pssyspar = require('./routes/pssyspar');
+
 
 // Misc Middleware
 const logger = require('./common/logger');
@@ -184,8 +186,7 @@ process.on('unhandledRejection', async error => {
 })
 
 app.disable('etag');
-const db = require("./models");
-db.sequelize.sync();
+
 
 // SECURITY //
 const limiter = rateLimit({
