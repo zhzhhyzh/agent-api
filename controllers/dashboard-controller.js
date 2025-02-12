@@ -309,7 +309,7 @@ async function getMonthlySalesForPast12MonthsWithDescription(req, groupInd) {
     });
     // Extract product codes
     // const productCodes = [...new Set(salesData.map((sale) => sale.psprdcde))];
-
+console.log("SAKESDATA1",salesData)
     // Query the product descriptions separately
     const productDescriptions = await psprdpar.findAll({
       // where: { psprdcde: productCodes },
@@ -330,6 +330,7 @@ async function getMonthlySalesForPast12MonthsWithDescription(req, groupInd) {
       psprddsc: descriptionMap[sale.psprdcde] || null,
       totalSales: sale.totalSales,
     }));
+    console.log("SAKESDATA2",salesData)
 
     // Create an array with all months initialized to 0
     const months = Array(productDescriptions.length * 12)
@@ -347,7 +348,6 @@ async function getMonthlySalesForPast12MonthsWithDescription(req, groupInd) {
         totalSales: 0,
       }));
 
-    console.log(salesData)
     // Map query results into the array
     salesData.forEach((row) => {
       const monthIndex = months.findIndex((m) => m.month === parseInt(row.month) && m.psprdcde === parseInt(row.psprdcde));
@@ -357,6 +357,7 @@ async function getMonthlySalesForPast12MonthsWithDescription(req, groupInd) {
         months[monthIndex].psprddsc = row.psprddsc || "";
       }
     });
+    console.log("SALESDATA3",salesData)
 
     return months
   } catch (error) {
