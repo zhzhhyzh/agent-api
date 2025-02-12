@@ -591,8 +591,8 @@ exports.update = async (req, res) => {
       pscifuid: req.body.pscifuid,
       psconamt: req.body.psconamt,
       psprdcde: req.body.psprdcde,
-      pscomfcd: req.body.pscomfcd,
-      pscomncd: req.body.pscomncd,
+      pscomfcd: req.body.psconfcd,
+      psconncd: req.body.psconncd,
 
       mntuser: req.user.psusrunm,
     };
