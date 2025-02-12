@@ -231,7 +231,8 @@ exports.findOne = async (req, res) => {
         }
         contract.editable = checkAuthorityMapping(
           contract.psconsts,
-          req.user.psusrtyp
+          req.user.psusrtyp,
+          Boolean(contract.pscomtrc)
         );
         contract.actions = getActionsForStatus(contract.psconsts);
         return returnSuccess(200, contract, res);
@@ -776,8 +777,8 @@ function getActionsForStatus(status) {
   return actionsMap[status] || [];
 }
 
-const checkAuthorityMapping = (status, authority) =>
-  (status === "P" && authority === "ADM")
+const checkAuthorityMapping = (status, authority, hasTrustDeed) =>
+  (status === "P" && authority === "ADM") || (status==="R" && !hasTrustDeed)
 
 async function createCustomer(customerObj, transaction) {
   try {
