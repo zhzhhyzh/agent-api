@@ -325,10 +325,6 @@ exports.list_group_com = async (req, res) => {
         }, raw: true
     });
 
-    console.log("HEREE",  getStartAndEndDate(year, month).startDate)
-    console.log("HEREE2",  getStartAndEndDate(year, month).endDate)
-    console.log("HEREE3",  option)
-    console.log("HEREE3",  rows)
 
     // if (!_.isEmpty(req.query.search)) {
     //     option = {

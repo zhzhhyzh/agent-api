@@ -145,18 +145,18 @@ async function getMemberApplications(req) {
       option.psmbruid = members.map((mbr) => mbr.psmbruid);
     }
 
-      const result = await psagtapl.findAll({
-        where: option,
-        attributes: [
-          "psaplsts",
-          [Sequelize.fn("COUNT", Sequelize.col("id")), "count"], // Count users in each role
-        ],
-        group: ["psaplsts"], // Specify the grouping column
-        raw: true, // Return raw data instead of Sequelize model instances
-      });
+    const result = await psagtapl.findAll({
+      where: option,
+      attributes: [
+        "psaplsts",
+        [Sequelize.fn("COUNT", Sequelize.col("id")), "count"], // Count users in each role
+      ],
+      group: ["psaplsts"], // Specify the grouping column
+      raw: true, // Return raw data instead of Sequelize model instances
+    });
 
     let newRes = []
-    for(var i = 0;i<result.length;i++){
+    for (var i = 0; i < result.length; i++) {
       let obj = result[i]
       if ((obj.psaplsts)) {
         let status = await common.retrieveSpecificGenCodes(
@@ -258,13 +258,12 @@ const enrichAnnouncements = async (rows, req) => {
 async function getMonthlySalesForPast12MonthsWithDescription(req, groupInd) {
   try {
     const today = new Date();
-    const pastYearStart = new Date(
-      today.getFullYear(),
-      today.getMonth() - 12 + 1,
-      1
-    ); // Start of 12 months ago
-    const todayEnd = new Date(today.getFullYear(), today.getMonth() + 1, 1); // Start of the current month
+    const pastYearStart = new Date(today);
+    pastYearStart.setFullYear(today.getFullYear() - 1);
+    pastYearStart.setMonth(today.getMonth());
+    pastYearStart.setDate(1);
 
+    const todayEnd = new Date(today.getFullYear(), today.getMonth(), 1);
     let option = {};
     if (req.query.psusrtyp === "AGT") {
       if (groupInd) {
@@ -274,15 +273,15 @@ async function getMonthlySalesForPast12MonthsWithDescription(req, groupInd) {
           true, false
         );
         option.psmbruid = members.map((mbr) => mbr.psmbruid)
-      //   let persons = await psconpsn.findAll({
-      //     where: { psmbruid: members.map((mbr) => mbr.psmbruid), raw: true },
-      //   });
-      //   option.psconuid = persons.map((person) => person.psconuid);
-      // } else {
-      //   let persons = await psconpsn.findAll({
-      //     where: { psmbruid: req.query.psmbruid },
-      //   });
-      //   option.psconuid = persons.map((person) => person.psconuid);
+        //   let persons = await psconpsn.findAll({
+        //     where: { psmbruid: members.map((mbr) => mbr.psmbruid), raw: true },
+        //   });
+        //   option.psconuid = persons.map((person) => person.psconuid);
+        // } else {
+        //   let persons = await psconpsn.findAll({
+        //     where: { psmbruid: req.query.psmbruid },
+        //   });
+        //   option.psconuid = persons.map((person) => person.psconuid);
       }
     }
 
@@ -296,16 +295,15 @@ async function getMonthlySalesForPast12MonthsWithDescription(req, groupInd) {
         [fn("DATE_FORMAT", col("psconsbd"), "%b"), "month"], // Abbreviated month name
         "psprdcde",
         [fn("SUM", col("psconamt")), "totalSales"],
-       [ fn("DATE_FORMAT", col("psconsbd"), "%m"), 'monthNumber']
+        [fn("DATE_FORMAT", col("psconsbd"), "%m"), "monthNumber"],
       ],
-      group: ["month", "psprdcde",fn("DATE_FORMAT", col("psconsbd"), "%m"),  "month"],
+      group: [[fn("DATE_FORMAT", col("psconsbd"), "%m")], "psprdcde"],
       order: [
         [fn("DATE_FORMAT", col("psconsbd"), "%m"), "ASC"], // Sort by month number
         [col("psprdcde"), "ASC"], // Sort by product code within the month
       ],
       raw: true,
     });
-
     // Extract product codes
     // const productCodes = [...new Set(salesData.map((sale) => sale.psprdcde))];
 
@@ -331,25 +329,25 @@ async function getMonthlySalesForPast12MonthsWithDescription(req, groupInd) {
     }));
 
     // Create an array with all months initialized to 0
-    const months = Array(productDescriptions.length*12)
+    const months = Array(productDescriptions.length * 12)
       .fill(null)
       .map((_, index) => ({
         month: new Date(
           today.getFullYear(),
-          today.getMonth() - 11 + index/productDescriptions.length,
+          today.getMonth() - 11 + index / productDescriptions.length,
           1
         ).toLocaleString("en-US", {
           month: "short",
         }),
-        psprdcde: productDescriptions[index%productDescriptions.length].psprdcde,
-        psprddsc: productDescriptions[index%productDescriptions.length].psprddsc,
+        psprdcde: productDescriptions[index % productDescriptions.length].psprdcde,
+        psprddsc: productDescriptions[index % productDescriptions.length].psprddsc,
         totalSales: 0,
       }));
 
-      console.log(salesData)
+    console.log(salesData)
     // Map query results into the array
     salesData.forEach((row) => {
-      const monthIndex = months.findIndex((m) => m.month === parseInt(row.month)&&m.psprdcde === parseInt(row.psprdcde));
+      const monthIndex = months.findIndex((m) => m.month === parseInt(row.month) && m.psprdcde === parseInt(row.psprdcde));
       if (monthIndex !== -1) {
         months[monthIndex].totalSales = row.totalSales || 0;
         months[monthIndex].psprdcde = row.psprdcde || "";
@@ -400,7 +398,7 @@ async function getTotalCommissionPaidByMonthInPast12Months(req, groupInd) {
         [fn("DATE_FORMAT", col("createdAt"), "%b"), "month"], // Abbreviated month name
         [fn("SUM", col("pscomamt")), "totalCommission"],
       ],
-      group: [literal("MONTH(createdAt)"),'month'],
+      group: [literal("MONTH(createdAt)"), 'month'],
       order: [[literal("MONTH(createdAt)"), "ASC"]],
       raw: true,
     });
@@ -471,25 +469,25 @@ async function getTop10PersonsBySales(req, dateFilter) {
         {},
         true
       );
-      option.pspsnuid = members.map(mbr=>mbr.psmbruid);
+      option.pspsnuid = members.map(mbr => mbr.psmbruid);
     }
-      // Fetch data with date filtering
-      const contracts = await psconpsn.findAll({
-        where: option,
-        raw: true,
-      });
+    // Fetch data with date filtering
+    const contracts = await psconpsn.findAll({
+      where: option,
+      raw: true,
+    });
 
-      let arr = []
-  
-      for(var i =0;i<contracts.length;i++){
-        let obj = contracts[i]
-        let contract = await psconmas.findOne({where:{psconuid:obj.psconuid},raw:true})
-        obj.psconamt = contract?contract?.psconamt:0.0;
-        arr.push(obj)
-      }
+    let arr = []
 
-      let newArr = combinePsconamtToArray(arr)
-      let result = newArr.slice(0,5)
+    for (var i = 0; i < contracts.length; i++) {
+      let obj = contracts[i]
+      let contract = await psconmas.findOne({ where: { psconuid: obj.psconuid }, raw: true })
+      obj.psconamt = contract ? contract?.psconamt : 0.0;
+      arr.push(obj)
+    }
+
+    let newArr = combinePsconamtToArray(arr)
+    let result = newArr.slice(0, 5)
     return result;
   } catch (error) {
     console.error("Error finding top 10 persons by sales:", error);
@@ -515,24 +513,24 @@ const formatMonth = (month) =>
     "Dec",
   ][month] || "";
 
-  function combinePsconamt(data) {
-    return data.reduce((result, item) => {
-      // Check if the pspsnuid already exists in the result
-      if (!result[item.pspsnuid]) {
-        result[item.pspsnuid] = { pspsnuid: item.pspsnuid, totalPsconamt : 0 };
-      }
-      // Add the current psconamt to the total
-      result[item.pspsnuid].totalPsconamt += parseFloat(item.psconamt);
-      return result;
-    }, {});
-  }
-  
-  // Convert the result to an array
-  function combinePsconamtToArray(data) {
-    const combined = combinePsconamt(data);
-    return sortByPsconamt(Object.values(combined));
-  }
-  
-  function sortByPsconamt(data) {
-    return data.sort((a, b) => b.psconamt - a.psconamt); // Sort in descending order
-  }
+function combinePsconamt(data) {
+  return data.reduce((result, item) => {
+    // Check if the pspsnuid already exists in the result
+    if (!result[item.pspsnuid]) {
+      result[item.pspsnuid] = { pspsnuid: item.pspsnuid, totalPsconamt: 0 };
+    }
+    // Add the current psconamt to the total
+    result[item.pspsnuid].totalPsconamt += parseFloat(item.psconamt);
+    return result;
+  }, {});
+}
+
+// Convert the result to an array
+function combinePsconamtToArray(data) {
+  const combined = combinePsconamt(data);
+  return sortByPsconamt(Object.values(combined));
+}
+
+function sortByPsconamt(data) {
+  return data.sort((a, b) => b.psconamt - a.psconamt); // Sort in descending order
+}
