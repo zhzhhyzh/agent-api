@@ -481,14 +481,14 @@ async function getTop10PersonsBySales(req, dateFilter) {
     let option = {};
     if (req.user.psusrtyp === "AGT") {
       let members = await memberCommon.getAllSuccessors(
-        req.query.psmbruid,
+        req.user.psmbruid,
         {},
         true
       );
-      option.pspsnuid = members.map(mbr => mbr.psmbruid);
+      option.psmbruid = members.map(mbr => mbr.psmbruid);
     }
     // Fetch data with date filtering
-    const contracts = await psconpsn.findAll({
+    const contracts = await psconmas.findAll({
       where: option,
       raw: true,
     });
@@ -497,8 +497,8 @@ async function getTop10PersonsBySales(req, dateFilter) {
 
     for (var i = 0; i < contracts.length; i++) {
       let obj = contracts[i]
-      let contract = await psconmas.findOne({ where: { psconuid: obj.psconuid }, raw: true })
-      obj.psconamt = contract ? contract?.psconamt : 0.0;
+      // let contract = await psconmas.findOne({ where: { psconuid: obj.psconuid }, raw: true })
+      // obj.psconamt = contract ? contract?.psconamt : 0.0;
       arr.push(obj)
     }
 
