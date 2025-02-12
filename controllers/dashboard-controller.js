@@ -140,13 +140,16 @@ async function getMemberApplications(req) {
     if (req.user.psusrtyp === "AGT") {
       const members = await memberCommon.getAllSuccessors(
         req.user.psmbruid,
-        {}
+        {},
+        true
       );
       option.psmbruid = members.map((mbr) => mbr.psmbruid);
     }
 
+    let members = await psmbrprf.findAll({where:option,raw:true})
+
     const result = await psagtapl.findAll({
-      where: option,
+      where: { psaplref: members.map(m=>m.psaplref)},
       attributes: [
         "psaplsts",
         [Sequelize.fn("COUNT", Sequelize.col("id")), "count"], // Count users in each role
