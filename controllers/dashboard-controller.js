@@ -268,6 +268,7 @@ async function getMonthlySalesForPast12MonthsWithDescription(req, groupInd) {
     const todayEnd = new Date(today.getFullYear(), today.getMonth(), 1);
     
     let option = {};
+    option.psconsts = "R"
     if (req.user.psusrtyp === "AGT") {
       if (groupInd) {
         let members = await memberCommon.getAllSuccessors(
@@ -359,7 +360,7 @@ console.log("SAKESDATA1",salesData)
     });
     console.log("SALESDATA3",salesData)
 
-    return months
+    return salesData
   } catch (error) {
     console.error("Error calculating monthly sales by product:", error);
     throw error;
