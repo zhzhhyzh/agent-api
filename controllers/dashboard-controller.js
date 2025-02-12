@@ -504,6 +504,16 @@ async function getTop10PersonsBySales(req, dateFilter) {
 
     let newArr = combinePsconamtToArray(arr)
     let result = newArr.slice(0, 5)
+
+    let  finalArr = []
+    for(const obj of result ){
+        let member = await psmbrprf.findOne({where:{psmbruid:obj.psmbruid},raw:true})
+        if(member){
+          obj.psmbrnme = member.psmbrnme
+        }
+
+        finalArr.push(obj)
+    }
     return result;
   } catch (error) {
     console.error("Error finding top 10 persons by sales:", error);
