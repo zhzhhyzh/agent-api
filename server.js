@@ -90,7 +90,10 @@ app.use(morgan(':method :url :status :res[content-length] - :response-time ms'))
 
 // ------------- Passport Middleware -------------- //
 app.use(passport.initialize());
-
+app.use((req, res, next) => {
+    sequelize.options.logging = console.log; // Enable query logging
+    next();
+  });
 // ---------- Passport Configuration --------------//
 require('./config/passport')(passport);
 // Use Routes

@@ -298,7 +298,7 @@ async function getMonthlySalesForPast12MonthsWithDescription(req, groupInd) {
     }
 
       // Query the sales data
-      let salesData = psconmas.findAll({
+      let salesData = await psconmas.findAll({
         where: {
           psconsbd: { [Op.gte]: pastYearStart, [Op.lt]: todayEnd },
           ...option,
@@ -316,8 +316,9 @@ async function getMonthlySalesForPast12MonthsWithDescription(req, groupInd) {
         ],
         raw: true,
       });
+      
+      console.log(salesData.getQuery());  // Logs the raw SQL
 
-      console.log(salesData.toString())
 
       console.log("OPTIONNN",option)
       // Extract product codes
