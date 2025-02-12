@@ -360,7 +360,7 @@ async function getMonthlySalesForPast12MonthsWithDescription(req, groupInd) {
           // months[monthIndex].psprddsc = row.psprddsc || "";
         }
       });
-      console.log("SALESDATA3",salesData)
+      console.log("SALESDATA3",months)
 
       return months
   } catch (error) {
