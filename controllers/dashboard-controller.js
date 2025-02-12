@@ -272,6 +272,9 @@ async function getMonthlySalesForPast12MonthsWithDescription(req, groupInd) {
     
     let option = {};
     option.psconsts = "R"
+
+    console.log(req.user,"USER")
+
     if (req.user.psusrtyp === "AGT") {
       if (groupInd) {
         let members = await memberCommon.getAllSuccessors(
