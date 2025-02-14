@@ -24,10 +24,10 @@ module.exports = function validateGencdeInput(data, type) {
   if (Validator.isEmpty(data.prgedesc)) {
     errors.prgedesc = "GENDESCISREQUIRED";
   } else {
-    if (data.prgedesc.length > 50) errors.prgedesc = 'INVALIDVALUELENGTH&50';
+    if (data.prgedesc.length > 255) errors.prgedesc = 'INVALIDVALUELENGTH&255';
   }
 
-  if (data.prgeldes.length > 50) errors.prgeldes = 'INVALIDVALUELENGTH&50';
+  if (data.prgeldes.length > 255) errors.prgeldes = 'INVALIDVALUELENGTH&255';
 
 
   return {

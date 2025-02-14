@@ -16,11 +16,11 @@ module.exports = function validateGentypInput(data, type) {
   if (Validator.isEmpty(data.prgtydsc)) {
     errors.prgtydsc = "GENTYDESISREQUIRED";
   } else {
-    if (data.prgtydsc.length > 50) errors.prgtydsc = 'INVALIDVALUELENGTH&50';
+    if (data.prgtydsc.length > 255) errors.prgtydsc = 'INVALIDVALUELENGTH&255';
   }
 
  
-    if (data.psgtylds.length > 50) errors.psgtylds = 'INVALIDVALUELENGTH&50';
+    if (data.psgtylds.length > 255) errors.psgtylds = 'INVALIDVALUELENGTH&255';
   
 
   return {
