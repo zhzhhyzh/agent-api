@@ -75,6 +75,16 @@ module.exports = (sequelize, Sequelize) => {
         defaultValue: "1"
         // Member Preferred Language (LANG: 1 - English, 2 - Chinese, 3 - Malay)
       },
+      pscombal: {
+        type: Sequelize.DECIMAL(15, 2),
+        defaultValue: 0
+        // Agent Current Balance
+      },
+      pspenbal: {
+        type: Sequelize.DECIMAL(15, 2),
+        defaultValue: 0
+        // Agent Pending Balance
+      },
       crtuser: {
         type: Sequelize.STRING(255),
         defaultValue: "",

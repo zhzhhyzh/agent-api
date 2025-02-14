@@ -72,10 +72,10 @@ function calculate_commission(contract, year, processing_date) {
             comm_perc = parseInt(matchingDesignation.pscomfyr);
             break;
           case 2:
-            comm_perc = parseInt(matchingDesignation.pscomosy);
+            comm_perc = parseInt(matchingDesignation.pscomsyr);
             break;
           case 3:
-            comm_perc = parseInt(matchingDesignation.pscomoty);
+            comm_perc = parseInt(matchingDesignation.pscomtyr);
             break;
           default:
             break;
@@ -109,7 +109,7 @@ function calculate_commission(contract, year, processing_date) {
 
       let comm_amount = 0;
       let isHalf = false;
-      if (year == 1 && today.getTime() > trustdeed_return.getTime()) {
+      if (year == 1 && today.getTime() < trustdeed_return.getTime()) {
         // Pay in Half
         comm_amount = parseFloat(contract.psconamt) / 2;
         isHalf = true;
@@ -134,10 +134,9 @@ function calculate_commission(contract, year, processing_date) {
 
           comm_entitled = parseFloat(comm_amount) * (person.comm_perc / 100);
           perc_entitled = person.comm_perc;
+          earned_from = person.pspsnuid
         } else {
           if (commission_balance > 0) {
-            earned_from = person.pspsnuid;
-
             let entitle_comm = 0;
             if (commission_balance < (person.comm_perc - parseFloat(total_commission_assigned)))
               entitle_comm = commission_balance;
@@ -292,59 +291,82 @@ function write_half_comm_issued(to_issue) {
       let obj = to_issue[i];
 
       try {
-        // Find Previous Commission Issued
-        let prev_comm = await psconcom.findOne({
-          where: {
-            pscomref: to_issue.pscomref
-          }, raw: true, attributes: ['pscomern']
-        });
-        if (!prev_comm) break;
-
-        // Write psconcom
-        await psconcom.create({
-          pscomref: obj.pscomref,
-          psconuid: obj.psconuid,
-          psmbruid: obj.psmbruid,
-          pscomamt: obj.pscomamt,
-          pscompec: obj.pscompec
-        }, { transaction: t }).catch(err => {
-          connsole.log("Error Writing Commission", err);
-          success = false;
-        })
-        if (!success) break;
-
-        // Update Last Commission Calculate Date
-        let processing_date = new Date();
-        await psconmas.update({
-          psconlcd: processing_date
-        }, {
+        // Find Actual Contract
+        let contract = await psconmas.findOne({
           where: {
             psconuid: obj.psconuid
-          }, transaction: t
-        }).catch(err => {
-          success = false;
+          }, raw: true
         });
-        if (!success) break;
+        let proceed = false;
+        if (contract && contract.pscomtrn) {
+          let return_date = new Date(contract.pscomtrn);
+          if (return_date && !_.isNaN(return_date.getTime())) proceed = true;
+        }
 
-        // Update Agent Balance -- Half
-        await write_transaction(obj.psmbruid, obj.pscomref, obj.pscomamt, processing_date, "10", prev_comm.pscomern, t).catch(err => {
-          console.log("Failed to Write Full Commission", err);
-          success = false;
-        });
+        if (proceed) {
+          // Find Previous Commission Issued
+          let prev_comm = await psconcom.findOne({
+            where: {
+              pscomref: obj.pscomref
+            }, raw: true, attributes: ['pscomern', 'pscomtyp']
+          });
+          if (!prev_comm) break;
 
-        // Update Balance File
-        await psconcmb.update({
-          pscomsts: "C"
-        }, {
-          where: {
-            id: obj.id
-          }, transaction: t
-        });
+          // Write psconcom
+          let ref = uuidv4();
+          await psconcom.create({
+            pscomref: ref,
+            psconuid: obj.psconuid,
+            psmbruid: obj.psmbruid,
+            pscomamt: obj.pscomamt,
+            pscompec: obj.pscompec,
+            pscomtyp: prev_comm.pscomtyp,
+            pscomern: prev_comm.pscomern
+          }, { transaction: t }).catch(err => {
+            console.log("Error Writing Commission", err);
+            success = false;
+          })
+          if (!success) break;
 
-        if (!success) break;
+          // Update Last Commission Calculate Date
+          let processing_date = new Date();
+          await psconmas.update({
+            psconlcd: processing_date
+          }, {
+            where: {
+              psconuid: obj.psconuid
+            }, transaction: t
+          }).catch(err => {
+            success = false;
+          });
+          if (!success) break;
+
+          // Update Agent Balance -- Half
+          await write_transaction(obj.psmbruid, ref, obj.pscomamt, processing_date, "10", prev_comm.pscomern, t).catch(err => {
+            console.log("Failed to Write Balance Commission", err);
+            success = false;
+          });
+
+          // Reverse Pending Balance -- Half
+          await write_transaction(obj.psmbruid, ref, obj.pscomamt, processing_date, "25", prev_comm.pscomern, t).catch(err => {
+            console.log("Failed to Reverse Previous Balance Commission", err);
+            success = false;
+          });
+
+          // Update Balance File
+          await psconcmb.update({
+            pscomsts: "C"
+          }, {
+            where: {
+              id: obj.id
+            }, transaction: t
+          });
+
+          if (!success) break;
+        }
       } catch (err) {
         success = false;
-        console.log("Failed to Write Commission", obj.contract_uid);
+        console.log("Failed to Write Commission", obj);
         break;
       }
     }
@@ -428,8 +450,14 @@ function write_transaction(agent_id, external_reference, issue_amount, processin
 
     if (!transaction_code) return reject("TCNOTDEFINED");
 
-    let latest_balance = transaction_code.pstrnaf1 == 'BAL' ? agent.pscombal : agent.pspenbal;
-    latest_balance = latest_balance + issue_amount;
+    let latest_balance =
+      transaction_code.pstrnaf1 == 'BAL' ?
+        agent.pscombal ? parseFloat(agent.pscombal) : 0
+        : agent.pspenbal ? parseFloat(agent.pspenbal) : 0;
+
+    if (transaction_code.pstrndcr == 'CR')
+      latest_balance = latest_balance + parseFloat(issue_amount);
+    else latest_balance = latest_balance - parseFloat(issue_amount);
 
     // Write Agent Transaction
     await psmbrtrx.create({
@@ -446,9 +474,44 @@ function write_transaction(agent_id, external_reference, issue_amount, processin
     });
 
     // Update Balance
-    let option = {}
+    let option = {
+      pscombal: parseFloat(agent.pscombal),
+      pspenbal: parseFloat(agent.pspenbal)
+    }
     if (transaction_code.pstrnaf1 == 'BAL') option.pscombal = latest_balance;
     else option.pspenbal = latest_balance;
+
+    // if (tc.pstrnrec && !_.isEmpty('' + tc.pstrnrec)) {
+    //   let reversal_tc = await pstrnscd.findOne({
+    //     where: {
+    //       pstrnscd: tc.pstrnrec
+    //     }, raw: true
+    //   });
+
+    //   if (reversal_tc) {
+    //     if (reversal_tc.pstrndcr == 'DR') {
+    //       if (reversal_tc.pstrnaf1 == 'UBL') option.pspenbal = parseFloat(option.pspenbal) - parseFloat(issue_amount)
+    //       else option.pscombal = parseFloat(option.pscombal) - parseFloat(issue_amount)
+    //     } else {
+    //       if (reversal_tc.pstrnaf1 == 'UBL') parseFloat(option.pspenbal) = option.pspenbal + parseFloat(issue_amount)
+    //       else option.pscombal = parseFloat(option.pscombal) + parseFloat(issue_amount)
+    //     }
+
+    //     // Write Reversal Transaction
+    //     await psmbrtrx.create({
+    //       psmbruid: agent_id,
+    //       psextref: external_reference,
+    //       pstrxamt: issue_amount,
+    //       pstrxcde: reversal_tc.pstrnscd,
+    //       pstrxamb: "",
+    //       pstrxcbl: option.pspenbal,
+    //       pstrxdat: processing_date
+    //     }, { transaction: t }).catch(err => {
+    //       console.log("Failed to Write Member Transaction");
+    //       return reject(err);
+    //     });
+    //   }
+    // }
 
     await psmbrprf.update(option, {
       where: {
