@@ -48,17 +48,21 @@ exports.list = async (req, res) => {
        option.createdAt =  {[Op.and]: [{ [Op.gte]: start }, { [Op.lte]: end }],}
     }
 
-    if(req.query.psmbruid || req.query.psprdcde){
-        option.psconuid = []
-    }
+    // if(req.query.psmbruid || req.query.psprdcde){
+    //     option.psconuid = []
+    // }
 
-    if (req.query.psmbruid){
-        let contracts = await psconmas.findAll({where:{psmbruid:req.query.psmbruid},raw:true})
-        option.psconuid.push(contracts.map(c=>c.psconuid))
+    if (req.query.id){
+        let members = await getAllSuccessors(req.query.id, {}, true, false)
+        option.psmbruid = (members.map(c=>c.psmbruid))
     }
     if (req.query.psprdcde){
         let contracts = await psconmas.findAll({where:{psprdcde:req.req.query.psprdcde},raw:true})
-        option.psconuid.push(contracts.map(c=>c.psconuid))
+        option.psconuid = (contracts.map(c=>c.psconuid))
+    }
+
+    if(req.query.psmbruid){
+        option.psmbruid = req.query.psmbruid
     }
 
 
