@@ -66,8 +66,8 @@ exports.list = async (req, res) => {
     }
 
 
-    const errors = validateDateInputs(req.query.fromYear, req.query.fromMonth, req.query.toYear, req.query.toMonth);
-    if (Object.keys(errors).length > 0) return returnError(req, 400, errors, res)
+    // const errors = validateDateInputs(req.query.fromYear, req.query.fromMonth, req.query.toYear, req.query.toMonth);
+    // if (Object.keys(errors).length > 0) return returnError(req, 400, errors, res)
 
     // if (!_.isEmpty(req.query.search)) {
     //     option = {
@@ -121,7 +121,7 @@ exports.list = async (req, res) => {
     let groupCommission = await psconcom.count("pscomamt", { where: { pscomtyp: "O", ...option }, raw: true })
     let onHold = await psconcmb.count("pscomamt", { where: { pscomtyp: "O", ...option }, raw: true })
     let totalPaid = personalCommission + groupCommission - onHold
-    if (newRows.length > 0) return returnSuccess(200, { total: count, data: newRows, extra: { file: 'pscncpar', key: ['pscnccde'], personalCommission: await common.formatDecimal(parseFloat(personalCommission)), groupCommission: await common.formatDecimal(parseFloat(groupCommission)), onHold: await common.formatDecimal(parseFloat(onHold)), totalPaid: await common.formatDecimal(parseFloat(totalPaid)) } }, res);
+    if (newRows.length > 0) return returnSuccess(200, { total: count, data: newRows, extra: { file: 'psconcom', key: ['pscomref'], personalCommission: await common.formatDecimal(parseFloat(personalCommission)), groupCommission: await common.formatDecimal(parseFloat(groupCommission)), onHold: await common.formatDecimal(parseFloat(onHold)), totalPaid: await common.formatDecimal(parseFloat(totalPaid)) } }, res);
     else return returnSuccess(200, { total: 0, data: [] }, res);
 }
 
