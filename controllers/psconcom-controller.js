@@ -365,7 +365,7 @@ exports.list_group_com = async (req, res) => {
         obj.submission = contract.psconamt
         obj.commission_percentage = obj.pscompec
         obj.comm_hold = await psconcmb.sum('pscomamt', { where: { pscomref: obj.pscomref, pscomsts: 'P' }, raw: true })
-        obj.comm_pay = obj.pscomamt - obj.comm_hold
+        obj.comm_pay = parseFloat(obj.pscomamt) - parseFloat(obj.comm_hold)
         obj.month = common.getMonthShortForm(obj.month)
         obj.year = String(obj.year)
         newRows.push(obj);
