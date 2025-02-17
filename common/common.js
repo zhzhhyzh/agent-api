@@ -3322,7 +3322,7 @@ function getMonthShortForm(monthNumber) {
 function getMonthNumber(monthShort) {
   const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   
-  const monthIndex = months.indexOf(monthShort);
+  const monthIndex = months.indexOf(monthShort)+1;
   
   if (monthIndex === -1) {
     return "Invalid month abbreviation";
