@@ -16,6 +16,7 @@ const psconmas = db.psconmas;
 const psconcmb = db.psconcmb;
 const psdsgpar = db.psdsgpar;
 const psagtapl = db.psagtapl;
+const psmbrtrx = db.psmbrtrx;
 
 // Common Function
 const Op = db.Sequelize.Op;
@@ -104,6 +105,10 @@ exports.list = async (req, res) => {
             obj.paid = obj.pscomamt
         }
 
+        let transaction = await  psmbrtrx.findOne({where:{psextref:obj.pscomref},raw:true})
+        if(transaction){
+            obj.pstrxdat = await common.formatDate(transaction.pstrxdat,"-")
+        }
 
         newRows.push(obj);
     }
