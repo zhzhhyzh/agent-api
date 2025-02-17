@@ -141,7 +141,9 @@ exports.list = async (req, res) => {
     }
 
     
-
+console.log(personalCommission)
+console.log(groupCommission)
+console.log(onHold)
    
         let totalPaid = personalCommission + groupCommission - onHold
     console.log("HAHHAHAH",totalPaid)
