@@ -118,7 +118,7 @@ exports.list = async (req, res) => {
         if (onhold) {
             obj.onhold = await common.formatDecimal(parseFloat(onhold.pscomamt))
             obj.paid = await common.formatDecimal(parseFloat(obj.pscomamt - onhold.pscomamt))
-            onHold += obj.onhold
+            onHold += onhold.pscomamt
         }
         else {
             obj.onhold = "0.00"
@@ -135,6 +135,8 @@ exports.list = async (req, res) => {
         }else{
             groupCommission+=obj.pscomamt
         }
+
+        obj.pscomamt = await common.formatDecimal(parseFloat( obj.pscomamt))
         newRows.push(obj);
     }
 
