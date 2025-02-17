@@ -364,7 +364,12 @@ exports.list_group_com = async (req, res) => {
         obj.psmbrnme = member.psmbrnme
         obj.submission = contract.psconamt
         obj.commission_percentage = obj.pscompec
-        obj.comm_hold = await psconcmb.sum('pscomamt', { where: { pscomref: obj.pscomref, pscomsts: 'P' }, raw: true })
+        let hold = await psconcmb.findOne({where:{pscomref:obj.pscomref},raw:true})
+        if(hold){
+            obj.comm_hold = parseFloat(hold.pscomamt)
+        }else{
+            obj.comm_hold = 0
+        }
         obj.comm_pay = parseFloat(obj.pscomamt) - parseFloat(obj.comm_hold)
         obj.month = common.getMonthShortForm(obj.month)
         obj.year = String(obj.year)
