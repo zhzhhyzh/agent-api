@@ -53,16 +53,16 @@ exports.list = async (req, res) => {
     // }
 
     if (req.query.id){
-        let members = await getAllSuccessors(req.query.id, {}, true, false)
-        option[Op.or] = [
-            {
-                pscomern: (members.map(c=>c.psmbruid))
-            },
-            {
-                psmbruid: req.query.id
-            }
-        ]
-        // option.pscomern = (members.map(c=>c.psmbruid))
+        // let members = await getAllSuccessors(req.query.id, {}, true, false)
+        // option[Op.or] = [
+        //     {
+        //         pscomern: (members.map(c=>c.psmbruid))
+        //     },
+        //     {
+        //         psmbruid: req.query.id
+        //     }
+        // ]
+        option.psmbruid = req.query.id
     }
     if (req.query.psprdcde){
         let contracts = await psconmas.findAll({where:{psprdcde:req.req.query.psprdcde},raw:true})
