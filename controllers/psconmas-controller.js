@@ -384,7 +384,7 @@ exports.create = async (req, res) => {
         await psconpsn.create(newUplineObj, { transaction: t });
 
         if (upline.psmbrtyp !== "DR") {
-          let director = await psmbrprf.findOne({ where: { psmbrtyp: "DR" }, raw: true })
+          let director = await member_common.getDirector(req.body.psmbruid)
           if (director) {
             const newDirectorObj = {
               psconuid: contractData.psconuid,

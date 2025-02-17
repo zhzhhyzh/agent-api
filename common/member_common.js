@@ -363,6 +363,36 @@ async function getAllSuccessors(memberId, option, includeSelf, adminInd) {
   return filteredMembers;
 }
 
+async function getDirector(memberId) {
+  // if (adminInd) return null; // Admin case - no hierarchy needed.
+
+  // Fetch all members and create a lookup dictionary.
+  let members = await psmbrprf.findAll({ raw: true });
+  const memberDict = members.reduce((acc, member) => {
+    acc[member.psmbruid] = member;
+    return acc;
+  }, {});
+
+  // Start from the given member and traverse up the hierarchy.
+  let currentMember = memberDict[memberId];
+  let highestMember = currentMember;
+
+  while (currentMember && currentMember.psaplrcb) {
+    const parentMember = memberDict[currentMember.psaplrcb];
+    if (!parentMember) break; // Stop if no more parent found.
+    highestMember = parentMember;
+    currentMember = parentMember;
+  }
+
+  if(highestMember.psmbrtyp==="DR"){
+    return highestMember
+  }else{
+    return null
+  }
+
+}
+
+
 async function get_member_details(member_id) {
   return new Promise(async (resolve, reject) => {
     let member = await psmbrprf.findOne({
@@ -677,5 +707,6 @@ module.exports = {
   get_new_recruit_count,
   get_downline_promotion_count,
   get_member_details,
-  get_member_contract_count
+  get_member_contract_count,
+  getDirector,
 };
