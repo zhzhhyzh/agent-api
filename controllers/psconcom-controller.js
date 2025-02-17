@@ -140,10 +140,15 @@ exports.list = async (req, res) => {
         newRows.push(obj);
     }
 
+    
+
    
         let totalPaid = personalCommission + groupCommission - onHold
-    if (newRows.length > 0) return returnSuccess(200, { total: count, data: newRows, extra: { file: 'psconcom', key: ['pscomref'], personalCommission: await common.formatDecimal(parseFloat(personalCommission)), groupCommission: await common.formatDecimal(parseFloat(groupCommission)), onHold: await common.formatDecimal(parseFloat(onHold)), totalPaid: await common.formatDecimal(parseFloat(totalPaid)) } }, res);
-    else return returnSuccess(200, { total: 0, data: [] }, res);
+    console.log("HAHHAHAH",totalPaid)
+
+
+    if (count > 0) return returnSuccess(200, { total: count, data: newRows, extra: { file: 'psconcom', key: ['pscomref'], personalCommission: await common.formatDecimal(parseFloat(personalCommission)), groupCommission: await common.formatDecimal(parseFloat(groupCommission)), onHold: await common.formatDecimal(parseFloat(onHold)), totalPaid: await common.formatDecimal(parseFloat(totalPaid)) } }, res);
+    else return returnSuccess(200, { total: 0, data: [], extra:{ personalCommission:"0.00", groupCommission: "0.00", onHold: "0.00", totalPaid: "0.00" }}, res);
 }
 
 exports.list_personal_com = async (req, res) => {
