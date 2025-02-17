@@ -245,8 +245,10 @@ exports.list_personal_com = async (req, res) => {
         })
 
         let bank = await psmbrbnk.findOne({ where: { psaplref: member.psaplref }, raw: true })
+       if(bank){
         obj.psbnkacn = bank.psbnkacn
         obj.psbnknme = bank.psbnknme
+       }
 
         const sum2 = await get_group_sales(obj.psmbruid, new Date(obj.year, obj.month - 1, 1), new Date(obj.year, obj.month, 0), null)
         obj.submission_group = sum2 - sum
