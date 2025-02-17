@@ -54,6 +54,14 @@ exports.list = async (req, res) => {
 
     if (req.query.id){
         let members = await getAllSuccessors(req.query.id, {}, true, false)
+        option[Op.or] = [
+            {
+                pscomern: (members.map(c=>c.psmbruid))
+            },
+            {
+                psmbruid: req.query.id
+            }
+        ]
         option.pscomern = (members.map(c=>c.psmbruid))
     }
     if (req.query.psprdcde){
