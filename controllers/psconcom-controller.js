@@ -72,7 +72,7 @@ exports.list = async (req, res) => {
     }
 
     if(req.query.psmbruid){
-        option.psmbruid = req.query.psmbruid
+        option.pscomern = req.query.psmbruid
     }
 
 
@@ -118,6 +118,10 @@ exports.list = async (req, res) => {
         if (contract) {
             obj.psprdcde = contract.psprdcde
             obj.psconamt = await common.formatDecimal(parseFloat(contract.psconamt))
+            obj.agentId = contract.psmbruid
+            let member = await psmbrprf.findOne({where:{psmbruid:contract.psmbruid},raw:true})
+
+            if(member) obj.agentName = member.psmbrnme
         }
         let member = await psmbrprf.findOne({ where: { psmbruid: obj.psmbruid }, raw: true })
         if (member) obj.psmbrnme = member.psmbrnme
