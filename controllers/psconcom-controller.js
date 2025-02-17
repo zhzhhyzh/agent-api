@@ -41,11 +41,13 @@ exports.list = async (req, res) => {
     else from = parseInt(req.query.page) * parseInt(limit);
 
     let option = {};
-
+    let option2 = {}
     if(req.query.month && req.query.year){
         let start = new Date(req.query.year,req.query.month-1,1)
         let end = new Date(req.query.year,req.query.month,0)
-       option.createdAt =  {[Op.and]: [{ [Op.gte]: start }, { [Op.lte]: end }],}
+       option2.pstrxdat =  {[Op.and]: [{ [Op.gte]: start }, { [Op.lte]: end }],}
+       let trans = await psmbrtrx.findAll({where:option2,raw:true})
+       option.psctxref = trans.map((t)=>t.psextref)
     }
 
     // if(req.query.psmbruid || req.query.psprdcde){
@@ -94,10 +96,15 @@ exports.list = async (req, res) => {
     const { count, rows } = await psconcom.findAndCountAll({
 
         where: { ...option, },
+        limit: parseInt(limit),
+        offset: from,
         raw: true
     });
 
     let newRows = [];
+    let onHold = 0
+    let personalCommission = 0
+    let groupCommission =  0
     for (var i = 0; i < rows.length; i++) {
         let obj = rows[i];
         let contract = await psconmas.findOne({ where: { psconuid: obj.psconuid }, raw: true })
@@ -111,6 +118,7 @@ exports.list = async (req, res) => {
         if (onhold) {
             obj.onhold = await common.formatDecimal(parseFloat(onhold.pscomamt))
             obj.paid = await common.formatDecimal(parseFloat(obj.pscomamt - onhold.pscomamt))
+            onHold += obj.onhold
         }
         else {
             obj.onhold = "0.00"
@@ -122,13 +130,16 @@ exports.list = async (req, res) => {
             obj.pstrxdat = await common.formatDate(transaction.pstrxdat,"-")
         }
 
+        if(obj.pscomtyp=="P"){
+            personalCommission+=obj.pscomamt
+        }else{
+            groupCommission+=obj.pscomamt
+        }
         newRows.push(obj);
     }
 
-    let personalCommission = await psconcom.count("pscomamt", { where: { pscomtyp: "P", ...option }, raw: true })
-    let groupCommission = await psconcom.count("pscomamt", { where: { pscomtyp: "O", ...option }, raw: true })
-    let onHold = await psconcmb.count("pscomamt", { where: { pscomtyp: "O", ...option }, raw: true })
-    let totalPaid = personalCommission + groupCommission - onHold
+   
+        let totalPaid = personalCommission + groupCommission - onHold
     if (newRows.length > 0) return returnSuccess(200, { total: count, data: newRows, extra: { file: 'psconcom', key: ['pscomref'], personalCommission: await common.formatDecimal(parseFloat(personalCommission)), groupCommission: await common.formatDecimal(parseFloat(groupCommission)), onHold: await common.formatDecimal(parseFloat(onHold)), totalPaid: await common.formatDecimal(parseFloat(totalPaid)) } }, res);
     else return returnSuccess(200, { total: 0, data: [] }, res);
 }
