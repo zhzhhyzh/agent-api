@@ -132,7 +132,7 @@ exports.list = async (req, res) => {
         }
         else {
             obj.onhold = "0.00"
-            obj.paid = parseFloat(obj.pscomamt)
+            obj.paid = await common.formatDecimal(parseFloat(parseFloat(obj.pscomamt)))
         }
 
         let transaction = await  psmbrtrx.findOne({where:{psextref:obj.pscomref},raw:true})
