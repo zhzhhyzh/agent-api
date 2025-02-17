@@ -67,7 +67,7 @@ exports.list = async (req, res) => {
         option.psmbruid = req.query.id
     }
     if (req.query.psprdcde){
-        let contracts = await psconmas.findAll({where:{psprdcde:req.req.query.psprdcde},raw:true})
+        let contracts = await psconmas.findAll({where:{psprdcde:req.query.psprdcde},raw:true})
         option.psconuid = (contracts.map(c=>c.psconuid))
     }
 
