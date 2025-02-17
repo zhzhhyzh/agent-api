@@ -9,12 +9,12 @@ module.exports = (sequelize, Sequelize) => {
       // General Type Code
     },
     prgtydsc: {
-      type: Sequelize.STRING(50),
+      type: Sequelize.STRING(255),
       allowNull: false
       // General Type Code Description
     },
     prgtylds: {
-      type: Sequelize.STRING(50)
+      type: Sequelize.STRING(255)
       // General Type Code Local Description
     },
     prgtylen: {

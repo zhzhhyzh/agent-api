@@ -15,12 +15,12 @@ module.exports = (sequelize, Sequelize) => {
       // General Code
     },
     prgedesc: {
-      type: Sequelize.STRING(50),
+      type: Sequelize.STRING(255),
       allowNull: false
       // General Code Description
     },
     prgeldes: {
-      type: Sequelize.STRING(50)
+      type: Sequelize.STRING(255)
       // General Code Local Description
     },
     crtuser : {
