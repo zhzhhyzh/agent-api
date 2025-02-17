@@ -45,6 +45,7 @@ exports.list = async (req, res) => {
     if(req.query.month && req.query.year){
         let start = new Date(req.query.year,req.query.month-1,1)
         let end = new Date(req.query.year,req.query.month,0)
+        end.setHours(23,59,59,999)
        option2.pstrxdat =  {[Op.and]: [{ [Op.gte]: start }, { [Op.lte]: end }],}
        let trans = await psmbrtrx.findAll({where:option2,raw:true})
        option.pscomref = trans.map((t)=>t.psextref)
@@ -327,9 +328,11 @@ exports.list_group_com = async (req, res) => {
                     getStartAndEndDate(year, month).endDate,
                 ],
             },
-            ...option,
+            ...option,  
         }, raw: true
     });
+
+    console.log("HAHAHAHAH",rows)
 
 
     // if (!_.isEmpty(req.query.search)) {

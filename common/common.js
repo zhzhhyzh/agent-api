@@ -3324,7 +3324,7 @@ function getMonthNumber(monthShort) {
   
   const monthIndex = months.indexOf(monthShort)+1;
   
-  if (monthIndex === -1) {
+  if (monthIndex === 0) {
     return "Invalid month abbreviation";
   }
 
