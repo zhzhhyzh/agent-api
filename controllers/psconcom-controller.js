@@ -109,9 +109,9 @@ exports.list = async (req, res) => {
         let obj = rows[i];
         
         if(obj.pscomtyp=="P"){
-            personalCommission+=obj.pscomamt
+            personalCommission+=obj.psconamt
         }else{
-            groupCommission+=obj.pscomamt
+            groupCommission+=obj.psconamt
         }
 
         let contract = await psconmas.findOne({ where: { psconuid: obj.psconuid }, raw: true })
