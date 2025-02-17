@@ -47,7 +47,7 @@ exports.list = async (req, res) => {
         let end = new Date(req.query.year,req.query.month,0)
        option2.pstrxdat =  {[Op.and]: [{ [Op.gte]: start }, { [Op.lte]: end }],}
        let trans = await psmbrtrx.findAll({where:option2,raw:true})
-       option.psctxref = trans.map((t)=>t.psextref)
+       option.pscomref = trans.map((t)=>t.psextref)
     }
 
     // if(req.query.psmbruid || req.query.psprdcde){
