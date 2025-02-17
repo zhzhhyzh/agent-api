@@ -121,7 +121,7 @@ exports.list = async (req, res) => {
         }
         let oriMember = await psmbrprf.findOne({where:{psmbruid:obj.pscomern},raw:true})
 
-        if(oriMember) obj.agentName = member.psmbrnme
+        if(oriMember) obj.agentName =oriMember.psmbrnme
         let member = await psmbrprf.findOne({ where: { psmbruid: obj.psmbruid }, raw: true })
         if (member) obj.psmbrnme = member.psmbrnme
         let onhold = await psconcmb.findOne({ where: { pscomref: obj.pscomref }, raw: true })
