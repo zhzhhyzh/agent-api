@@ -122,10 +122,12 @@ exports.list = async (req, res) => {
         if(obj.pscomtyp==="O"){
 
             let oriMember = await psmbrprf.findOne({where:{psmbruid:obj.pscomern},raw:true})
-    
+            obj.agentId = obj.pscomern
             if(oriMember) obj.agentName =oriMember.psmbrnme
         }else{
             let member = await psmbrprf.findOne({ where: { psmbruid: obj.psmbruid }, raw: true })
+            obj.agentId = obj.psmbruid
+
             if (member) obj.agentName = member.psmbrnme
 
         }
