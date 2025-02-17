@@ -217,7 +217,9 @@ exports.list_personal_com = async (req, res) => {
             [Sequelize.fn("MONTH", Sequelize.col("createdAt")), "ASC"],
         ],
         where: { ...option, pscomtyp: "P" },
-        raw: true
+        raw: true,
+        limit: parseInt(limit),
+        offset: from,
     });
 
     let newRows = [];
@@ -329,7 +331,10 @@ exports.list_group_com = async (req, res) => {
                 ],
             },
             ...option,  
-        }, raw: true
+            
+        }, raw: true,
+        limit: parseInt(limit),
+        offset: from,
     });
 
     console.log("HAHAHAHAH",rows)
