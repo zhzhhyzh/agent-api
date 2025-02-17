@@ -117,7 +117,7 @@ exports.list = async (req, res) => {
         let contract = await psconmas.findOne({ where: { psconuid: obj.psconuid }, raw: true })
         if (contract) {
             obj.psprdcde = contract.psprdcde
-            obj.psconamt = await common.formatDecimal(parseFloat(contract.psconamt))
+            obj.trans_amount = await common.formatDecimal(parseFloat(contract.psconamt))
         }
         let member = await psmbrprf.findOne({ where: { psmbruid: obj.psmbruid }, raw: true })
         if (member) obj.psmbrnme = member.psmbrnme
@@ -137,7 +137,7 @@ exports.list = async (req, res) => {
             obj.pstrxdat = await common.formatDate(transaction.pstrxdat,"-")
         }
 
-        obj.pscomamt = await common.formatDecimal(parseFloat( obj.pscomamt))
+        obj.psconamt = await common.formatDecimal(parseFloat( obj.psconamt))
         newRows.push(obj);
     }
 
