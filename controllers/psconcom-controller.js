@@ -216,7 +216,7 @@ exports.list_personal_com = async (req, res) => {
             [Sequelize.fn("YEAR", Sequelize.col("createdAt")), "ASC"],
             [Sequelize.fn("MONTH", Sequelize.col("createdAt")), "ASC"],
         ],
-        where: { ...option, pscomtyp: "P" },
+        where: { ...option,  },
         raw: true,
         limit: parseInt(limit),
         offset: from,
