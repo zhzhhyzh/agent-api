@@ -109,9 +109,9 @@ exports.list = async (req, res) => {
         let obj = rows[i];
         console.log(obj)
         if(obj.pscomtyp=="P"){
-            personalCommission+=obj.pscomamt
+            personalCommission+=parseFloat(obj.pscomamt)
         }else{
-            groupCommission+=obj.pscomamt
+            groupCommission+=parseFloat(obj.pscomamt)
         }
 
         let contract = await psconmas.findOne({ where: { psconuid: obj.psconuid }, raw: true })
@@ -125,11 +125,11 @@ exports.list = async (req, res) => {
         if (onhold) {
             obj.onhold = await common.formatDecimal(parseFloat(onhold.pscomamt))
             obj.paid = await common.formatDecimal(parseFloat(obj.pscomamt - onhold.pscomamt))
-            onHold += onhold.pscomamt
+            onHold += parseFloat(onhold.pscomamt)
         }
         else {
             obj.onhold = "0.00"
-            obj.paid = obj.pscomamt
+            obj.paid = parseFloat(obj.pscomamt)
         }
 
         let transaction = await  psmbrtrx.findOne({where:{psextref:obj.pscomref},raw:true})
