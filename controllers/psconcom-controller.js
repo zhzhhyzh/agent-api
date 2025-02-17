@@ -132,7 +132,7 @@ exports.list = async (req, res) => {
             if (member) obj.agentName = member.psmbrnme
 
         }
-        let onhold = await psconcmb.findOne({ where: { pscomref: obj.pscomref }, raw: true })
+        let onhold = await psconcmb.findOne({ where: { pscomref: obj.pscomref ,pscomsts:"P"}, raw: true })
         if (onhold) {
             obj.onhold = await common.formatDecimal(parseFloat(onhold.pscomamt))
             obj.paid = await common.formatDecimal(parseFloat(obj.pscomamt - onhold.pscomamt))
@@ -364,7 +364,7 @@ exports.list_group_com = async (req, res) => {
         obj.psmbrnme = member.psmbrnme
         obj.submission = contract.psconamt
         obj.commission_percentage = obj.pscompec
-        let hold = await psconcmb.findOne({where:{pscomref:obj.pscomref},raw:true})
+        let hold = await psconcmb.findOne({where:{pscomref:obj.pscomref,pscomsts:"P"},raw:true})
         if(hold){
             obj.comm_hold = parseFloat(hold.pscomamt)
         }else{
