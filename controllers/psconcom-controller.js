@@ -107,6 +107,13 @@ exports.list = async (req, res) => {
     let groupCommission =  0
     for (var i = 0; i < rows.length; i++) {
         let obj = rows[i];
+        
+        if(obj.pscomtyp=="P"){
+            personalCommission+=obj.pscomamt
+        }else{
+            groupCommission+=obj.pscomamt
+        }
+
         let contract = await psconmas.findOne({ where: { psconuid: obj.psconuid }, raw: true })
         if (contract) {
             obj.psprdcde = contract.psprdcde
@@ -128,12 +135,6 @@ exports.list = async (req, res) => {
         let transaction = await  psmbrtrx.findOne({where:{psextref:obj.pscomref},raw:true})
         if(transaction){
             obj.pstrxdat = await common.formatDate(transaction.pstrxdat,"-")
-        }
-
-        if(obj.pscomtyp=="P"){
-            personalCommission+=obj.pscomamt
-        }else{
-            groupCommission+=obj.pscomamt
         }
 
         obj.pscomamt = await common.formatDecimal(parseFloat( obj.pscomamt))
