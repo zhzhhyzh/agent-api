@@ -286,7 +286,7 @@ exports.list_personal_com = async (req, res) => {
         for (let key of Object.keys(row)) {
             const value = row[key];
 
-            if(value=="0"||value==0){
+            if(value=="0"||value==0||!value){
                 row[key] = "0.00"
                 continue
             }
