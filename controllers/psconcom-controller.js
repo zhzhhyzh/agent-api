@@ -244,6 +244,7 @@ exports.list_personal_com = async (req, res) => {
                     ],
                 },
                 ...option,
+                psmbruid: obj.psmbruid,
                 pscomtyp: "P",
 
             }, raw: true,
@@ -276,7 +277,7 @@ exports.list_personal_com = async (req, res) => {
             }, raw: true
         })
 
-        if(!obj.personal_total) obj.personal_total -"0.00"
+        if(!obj.personal_total) obj.personal_total = "0.00"
         let bank = await psmbrbnk.findOne({ where: { psaplref: member.psaplref }, raw: true })
         if (bank) {
             obj.psbnkacn = bank.psbnkacn
