@@ -187,6 +187,29 @@ exports.list_personal_com = async (req, res) => {
     const errors = validateDateInputs(req.query.fromYear, req.query.fromMonth, req.query.toYear, req.query.toMonth);
     if (Object.keys(errors).length > 0) return returnError(req, 400, errors, res)
 
+    if (req.query.fromYear && req.query.toYear) {
+        option.createdAt =
+        {
+            [Sequelize.Op.between]: [
+                getStartAndEndDate(req.query.fromYear, req.query.fromMonth).startDate,
+                getStartAndEndDate(req.query.toYear, req.query.toMonth).endDate,
+            ],
+        }
+    } else if (req.query.toYear) {
+        option.createdAt =
+        {
+            [Sequelize.Op.lte]:
+                getStartAndEndDate(req.query.toYear, req.query.toMonth).endDate,
+
+        }
+    } else if (req.query.fromYear) {
+        option.createdAt =
+        {
+            [Sequelize.Op.gte]:
+                getStartAndEndDate(req.query.toYear, req.query.toMonth).endDate,
+
+        }
+    }
     // if (!_.isEmpty(req.query.search)) {
     //     option = {
     //         [Op.or]: [
@@ -231,11 +254,20 @@ exports.list_personal_com = async (req, res) => {
         let appl = await psagtapl.findOne({ where: { psaplref: member.psaplref }, raw: true })
         obj.psaplidn = appl.psaplidn
         // let designation = await psdsgpar.findOne({ where: { psdsgcde: member.psmbrtyp }, raw: true })
-        let com = await psconcom.findOne({ where: { ...option, pscomtyp: "P" }, raw: true })
+        let com = await psconcom.findOne({
+            where: {
+                ...option, psmbruid: obj.psmbruid, pscomtyp: "P", createdAt:
+                {
+                    [Sequelize.Op.between]: [
+                        new Date(obj.year, obj.month - 1, 1), new Date(obj.year, obj.month, 0)
+                    ],
+                }
+            }, raw: true
+        })
         if (com) obj.pscompec = await common.formatDecimal(parseFloat(com.pscompec))
         else obj.pscompec = null
 
-        const { count:pCount, rows: pCom } = await psconcom.findAndCountAll({
+        const { count: pCount, rows: pCom } = await psconcom.findAndCountAll({
             where: {
                 createdAt: {
                     [Sequelize.Op.between]: [
@@ -248,7 +280,7 @@ exports.list_personal_com = async (req, res) => {
                 pscomtyp: "P",
 
             }, raw: true,
-            
+
         });
 
         let submission_personal = 0
@@ -272,12 +304,12 @@ exports.list_personal_com = async (req, res) => {
                     [Sequelize.Op.between]: [
                         getStartAndEndDate(obj.year, obj.month).startDate,
                         getStartAndEndDate(obj.year, obj.month).endDate,
-                    ], 
-                },pscomtyp:"P",
+                    ],
+                }, pscomtyp: "P",
             }, raw: true
         })
 
-        if(!obj.personal_total) obj.personal_total = "0.00"
+        if (!obj.personal_total) obj.personal_total = "0.00"
         let bank = await psmbrbnk.findOne({ where: { psaplref: member.psaplref }, raw: true })
         if (bank) {
             obj.psbnkacn = bank.psbnkacn
@@ -296,7 +328,7 @@ exports.list_personal_com = async (req, res) => {
                 pscomtyp: "O",
 
             }, raw: true,
-           
+
         });
 
         let submission_group = 0
