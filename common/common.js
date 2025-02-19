@@ -544,7 +544,7 @@ async function writeReport(
   header2,
   data2
 ) {
-  return new Promise(async (resolve, reject) => {
+  return new Promise(async (resolve, reject) => { 
     // console.log(fontSize)
     let path = "";
     path = RPTPath + filename; // + ".csv";
@@ -574,13 +574,17 @@ async function writeReport(
         append: false,
       });
     
-      const csvWriter2 = createCsvWriter({
+      const csvWriter2 = null
+      if(table2){
+
+     
+       csvWriter2 = createCsvWriter({
         path: `${path}.csv`,
         header: header2.map(h => ({ id: h.title, title: h.title })),
         alwaysQuote: true,
         append: true, // Append second table after the first
       });
-    
+    }
       // Write first table, add a blank line, then write second table
       csvWriter1.writeRecords(table1)
         .then(() => {
