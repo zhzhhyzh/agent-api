@@ -258,8 +258,8 @@ exports.list_personal_com = async (req, res) => {
         where: {
             createdAt: {
                 [Sequelize.Op.between]: [
-                    getStartAndEndDate(year, month).startDate,
-                    getStartAndEndDate(year, month).endDate,
+                    getStartAndEndDate(obj.year,obj.month).startDate,
+                    getStartAndEndDate(obj.year, obj.month).endDate,
                 ],
             },
             ...option,  
