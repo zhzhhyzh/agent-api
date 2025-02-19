@@ -564,7 +564,7 @@ async function writeReport(
       let table1 = data; // First table data
       let table2 = data2; // Second table data
       let header1 = header // First table headers
-      let header2 = header2; // Second table headers
+      // let header2 = header2; // Second table headers
     
       // Create CSV Writers for both tables
       const csvWriter1 = createCsvWriter({
