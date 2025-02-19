@@ -590,33 +590,33 @@ let filePath = path.join(basePath, `${filename}`);
       });
     }
       // Write first table, add a blank line, then write second table
-      csvWriter1.writeRecords(table1)
-        .then(() => {
-          if(table2){
-          fs.appendFileSync(`${filePath}`, "\n\n"); // Blank line between tables
-          return csvWriter2.writeRecords(table2);}
-        })
-        .then(async () => {
-          appendStart(req, filename, date, type);
+      // csvWriter1.writeRecords(table1)
+      //   .then(() => {
+      //     if(table2){
+      //     fs.appendFileSync(`${filePath}`, "\n\n"); // Blank line between tables
+      //     return csvWriter2.writeRecords(table2);}
+      //   })
+      //   .then(async () => {
+      //     appendStart(req, filename, date, type);
           
-          // Update to Report Table
-          await prrpthis.update(
-            { prrptsts: "C" },
-            { where: { id: rpthis.id } }
-          );
+      //     // Update to Report Table
+      //     await prrpthis.update(
+      //       { prrptsts: "C" },
+      //       { where: { id: rpthis.id } }
+      //     );
           
-          return resolve("");
-        })
-        .catch(async (err) => {
-          console.error("CSV Write Error:", err);
+      //     return resolve("");
+      //   })
+      //   .catch(async (err) => {
+      //     console.error("CSV Write Error:", err);
           
-          await prrpthis.update(
-            { prrptsts: "E" },
-            { where: { id: rpthis.id } }
-          );
+      //     await prrpthis.update(
+      //       { prrptsts: "E" },
+      //       { where: { id: rpthis.id } }
+      //     );
           
-          return reject(err);
-        });
+      //     return reject(err);
+      //   });
     }
     
     else {
