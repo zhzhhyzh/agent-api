@@ -381,7 +381,7 @@ exports.list_personal_com = async (req, res) => {
         for (let key of Object.keys(row)) {
             const value = row[key];
             // Check if the value is a number or a string that can be converted to a number
-            if (!isNaN(value) && typeof value !== 'string') {
+            if (!isNaN(value) && typeof value !== 'string' && value) {
                 row[key] = await common.formatDecimal(parseFloat(value)); // Apply parseFloat and formatDecimal
             }
         }
