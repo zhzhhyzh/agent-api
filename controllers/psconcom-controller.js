@@ -254,8 +254,31 @@ exports.list_personal_com = async (req, res) => {
         obj.psbnknme = bank.psbnknme
        }
 
-        const sum2 = await get_group_sales(obj.psmbruid, new Date(obj.year, obj.month - 1, 1), new Date(obj.year, obj.month, 0), null, false)
-        obj.submission_group = sum2 - sum
+       const { count, rows: groupCom } = await psconcom.findAndCountAll({
+        where: {
+            createdAt: {
+                [Sequelize.Op.between]: [
+                    getStartAndEndDate(year, month).startDate,
+                    getStartAndEndDate(year, month).endDate,
+                ],
+            },
+            ...option,  
+            pscomtyp:"O",
+            
+        }, raw: true,
+        limit: parseInt(limit),
+        offset: from,
+    });
+
+    let submission_group = 0
+
+    for(var k=0;k<groupCom.length;k++){
+            let com = await psconmas.findOne({where:{psconuid:groupCom[k].psconuid},raw:true})
+            if(com) submission_group += com.psconamts
+    }
+       
+        // const sum2 = await get_group_sales(obj.psmbruid, new Date(obj.year, obj.month - 1, 1), new Date(obj.year, obj.month, 0), null, false)
+        obj.submission_group = submission_group
 
         let downlines = await getAllSuccessors(obj.psmbruid, {}, false, req.user.psusrtyp === "ADM")
         obj.override_total = await psconcom.sum('pscomamt', { where: { psmbruid: obj.psmbruid, pscomtyp:"O" }, raw: true })

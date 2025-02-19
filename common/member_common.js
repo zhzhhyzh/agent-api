@@ -546,7 +546,7 @@ function get_personal_sales(member_id, from_date, to_date, sales_type) {
   })
 }
 
-function get_group_sales(member_id, from_date, to_date, sales_type, include_self) {
+function get_group_sales(member_id, from_date, to_date, sales_type) {
   return new Promise(async (resolve, reject) => {
     let direct_agents = await psmbrprf.findAll({
       where: {
@@ -566,16 +566,13 @@ function get_group_sales(member_id, from_date, to_date, sales_type, include_self
       total_sales = total_sales + parseFloat(sales);
     }
 
-    if(include_self){
+    let personal_sales = await get_personal_sales(member_id, from_date, to_date, sales_type).catch(err => {
+      console.log("Failed to get Personal Sales");
+      return 0;
+    });
 
-      let personal_sales = await get_personal_sales(member_id, from_date, to_date, sales_type).catch(err => {
-        console.log("Failed to get Personal Sales");
-        return 0;
-      });
-  
-      total_sales = total_sales + parseFloat(personal_sales);
-    }
-    
+    total_sales = total_sales + parseFloat(personal_sales);
+
     return resolve(total_sales);
   })
 }
