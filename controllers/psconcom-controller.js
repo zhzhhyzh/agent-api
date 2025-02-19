@@ -254,7 +254,7 @@ exports.list_personal_com = async (req, res) => {
         obj.psbnknme = bank.psbnknme
        }
 
-        const sum2 = await get_group_sales(obj.psmbruid, new Date(obj.year, obj.month - 1, 1), new Date(obj.year, obj.month, 0), null)
+        const sum2 = await get_group_sales(obj.psmbruid, new Date(obj.year, obj.month - 1, 1), new Date(obj.year, obj.month, 0), null, false)
         obj.submission_group = sum2 - sum
 
         let downlines = await getAllSuccessors(obj.psmbruid, {}, false, req.user.psusrtyp === "ADM")
