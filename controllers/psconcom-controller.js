@@ -255,7 +255,7 @@ exports.list_personal_com = async (req, res) => {
         obj.submission_group = sum2 - sum
 
         let downlines = await getAllSuccessors(obj.psmbruid, {}, false, req.user.psusrtyp === "ADM")
-        obj.override_total = await psconcom.sum('pscomamt', { where: { psmbruid: downlines.map(d => d.psmbruid) }, raw: true })
+        obj.override_total = await psconcom.sum('pscomamt', { where: { psmbruid: obj.psmbruid, pscomtyp:"O" }, raw: true })
 
         obj.netcom = obj.personal_total + obj.override_total
         let contracts = await psconmas.findAll({
