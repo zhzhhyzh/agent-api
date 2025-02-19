@@ -568,7 +568,7 @@ async function writeReport(
     
       // Create CSV Writers for both tables
       const csvWriter1 = createCsvWriter({
-        path: `${path}.csv`,
+        path: `${path}`,
         header: header1.map(h => ({ id: h.title, title: h.title })),
         alwaysQuote: true,
         append: false,
@@ -579,7 +579,7 @@ async function writeReport(
 
      
        csvWriter2 = createCsvWriter({
-        path: `${path}.csv`,
+        path: `${path}`,
         header: header2.map(h => ({ id: h.title, title: h.title })),
         alwaysQuote: true,
         append: true, // Append second table after the first
@@ -589,7 +589,7 @@ async function writeReport(
       csvWriter1.writeRecords(table1)
         .then(() => {
           if(table2){
-          fs.appendFileSync(`${path}.csv`, "\n\n"); // Blank line between tables
+          fs.appendFileSync(`${path}`, "\n\n"); // Blank line between tables
           return csvWriter2.writeRecords(table2);}
         })
         .then(async () => {
