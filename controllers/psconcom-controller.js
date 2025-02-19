@@ -274,7 +274,7 @@ exports.list_personal_com = async (req, res) => {
 
     for(var k=0;k<groupCom.length;k++){
             let com = await psconmas.findOne({where:{psconuid:groupCom[k].psconuid},raw:true})
-            if(com) submission_group += com.psconamts
+            if(com) submission_group += parseFloat(com.psconamt)
     }
        
         // const sum2 = await get_group_sales(obj.psmbruid, new Date(obj.year, obj.month - 1, 1), new Date(obj.year, obj.month, 0), null, false)
