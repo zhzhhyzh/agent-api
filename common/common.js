@@ -556,8 +556,8 @@ async function writeReport(
     //     path = RPTPath + filename + ".csv";
     //     break;
     // }
-    let basePath = path.join(__dirname, "documents/reports");  // Ensure correct path
-let filePath = path.join(basePath, `${filename}.csv`);
+    let basePath =  "/documents/reports";  // Ensure correct path
+let filePath = path.join(basePath, `${filename}`);
 
 
     if (format == "CSV") {
