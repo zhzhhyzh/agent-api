@@ -546,8 +546,8 @@ async function writeReport(
 ) {
   return new Promise(async (resolve, reject) => { 
     // console.log(fontSize)
-    let path = "";
-    path = RPTPath + filename; // + ".csv";
+    // let path = "";
+    // path = RPTPath + filename; // + ".csv";
     // switch (type) {
     //   case 'SRV':
     //     path = RPTPath + filename + ".csv";
@@ -556,6 +556,9 @@ async function writeReport(
     //     path = RPTPath + filename + ".csv";
     //     break;
     // }
+    let basePath = path.join(__dirname, "documents/reports");  // Ensure correct path
+let filePath = path.join(basePath, `${filename}.csv`);
+
 
     if (format == "CSV") {
    
@@ -566,6 +569,7 @@ async function writeReport(
       let header1 = header // First table headers
       // let header2 = header2; // Second table headers
     
+
       // Create CSV Writers for both tables
       const csvWriter1 = createCsvWriter({
         path: `${path}`,
