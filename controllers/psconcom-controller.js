@@ -234,8 +234,36 @@ exports.list_personal_com = async (req, res) => {
         let com = await psconcom.findOne({ where: { ...option, pscomtyp: "P" }, raw: true })
         if (com) obj.pscompec = await common.formatDecimal(parseFloat(com.pscompec))
         else obj.pscompec = null
-        const sum = await get_personal_sales(obj.psmbruid, new Date(obj.year, obj.month - 1, 1), new Date(obj.year, obj.month, 0), null)
-        obj.submission_personal = sum
+
+        const { count:pCount, rows: pCom } = await psconcom.findAndCountAll({
+            where: {
+                createdAt: {
+                    [Sequelize.Op.between]: [
+                        getStartAndEndDate(obj.year, obj.month).startDate,
+                        getStartAndEndDate(obj.year, obj.month).endDate,
+                    ],
+                },
+                ...option,
+                pscomtyp: "P",
+
+            }, raw: true,
+            
+        });
+
+        let submission_personal = 0
+
+        let done2 = []
+        for (var k = 0; k < pCom.length; k++) {
+            if (!done.find(d => d === pCom[k].psconuid)) {
+
+                let com = await psconmas.findOne({ where: { psconuid: pCom[k].psconuid }, raw: true })
+                if (com) {
+                    submission_personal += parseFloat(com.psconamt)
+                    done2.push(com.psconuid)
+                }
+            }
+        }
+        obj.submission_personal = submission_personal
 
         obj.personal_total = await psconcom.sum('pscomamt', {
             where: {
@@ -243,11 +271,12 @@ exports.list_personal_com = async (req, res) => {
                     [Sequelize.Op.between]: [
                         getStartAndEndDate(obj.year, obj.month).startDate,
                         getStartAndEndDate(obj.year, obj.month).endDate,
-                    ], pscomtyp:"P",
-                },
+                    ], 
+                },pscomtyp:"P",
             }, raw: true
         })
 
+        if(!obj.personal_total) obj.personal_total -"0.00"
         let bank = await psmbrbnk.findOne({ where: { psaplref: member.psaplref }, raw: true })
         if (bank) {
             obj.psbnkacn = bank.psbnkacn
@@ -266,8 +295,7 @@ exports.list_personal_com = async (req, res) => {
                 pscomtyp: "O",
 
             }, raw: true,
-            limit: parseInt(limit),
-            offset: from,
+           
         });
 
         let submission_group = 0
