@@ -572,7 +572,7 @@ let filePath = path.join(basePath, `${filename}.csv`);
 
       // Create CSV Writers for both tables
       const csvWriter1 = createCsvWriter({
-        path: `${path}`,
+        path: `${filePath}`,
         header: header1.map(h => ({ id: h.title, title: h.title })),
         alwaysQuote: true,
         append: false,
@@ -583,7 +583,7 @@ let filePath = path.join(basePath, `${filename}.csv`);
 
      
        csvWriter2 = createCsvWriter({
-        path: `${path}`,
+        path: `${filePath}`,
         header: header2.map(h => ({ id: h.title, title: h.title })),
         alwaysQuote: true,
         append: true, // Append second table after the first
@@ -593,7 +593,7 @@ let filePath = path.join(basePath, `${filename}.csv`);
       csvWriter1.writeRecords(table1)
         .then(() => {
           if(table2){
-          fs.appendFileSync(`${path}`, "\n\n"); // Blank line between tables
+          fs.appendFileSync(`${filePath}`, "\n\n"); // Blank line between tables
           return csvWriter2.writeRecords(table2);}
         })
         .then(async () => {
@@ -621,7 +621,7 @@ let filePath = path.join(basePath, `${filename}.csv`);
     
     else {
       // console.log("PATH",path)
-      await generatePdfTemplate(htmlCode, path);
+      await generatePdfTemplate(htmlCode, filePath);
 
       let rpt = await prrpthis.findOne({
         where: {
@@ -695,7 +695,7 @@ let filePath = path.join(basePath, `${filename}.csv`);
 
       // Download the PDF
       const pdf = await page.pdf({
-        path,
+        filePath,
         //  margin: { top: '100px', right: '50px', bottom: '100px', left: '50px' },
         printBackground: true,
         format: "A4",
