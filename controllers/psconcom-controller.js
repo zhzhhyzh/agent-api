@@ -230,7 +230,10 @@ exports.list_personal_com = async (req, res) => {
         obj.psmbrnme = member.psmbrnme
         let appl = await psagtapl.findOne({ where: { psaplref: member.psaplref }, raw: true })
         obj.psaplidn = appl.psaplidn
-        let designation = await psdsgpar.findOne({ where: { psdsgcde: member.psmbrtyp }, raw: true })
+        // let designation = await psdsgpar.findOne({ where: { psdsgcde: member.psmbrtyp }, raw: true })
+        let com = await psconcom.findOne({where:{...option,pscomtyp:"P"},raw:true})
+        if(com) obj.pscompec = await common.formatDecimal(parseFloat(com.pscompec))
+            else obj.pscompec = null
         const sum = await get_personal_sales(obj.psmbruid, new Date(obj.year, obj.month - 1, 1), new Date(obj.year, obj.month, 0), null)
         obj.submission_personal = sum
 
@@ -257,6 +260,7 @@ exports.list_personal_com = async (req, res) => {
         let downlines = await getAllSuccessors(obj.psmbruid, {}, false, req.user.psusrtyp === "ADM")
         obj.override_total = await psconcom.sum('pscomamt', { where: { psmbruid: obj.psmbruid, pscomtyp:"O" }, raw: true })
 
+        if(!obj.override_total) obj.override_total = "0.00"
         obj.netcom = obj.personal_total + obj.override_total
         let contracts = await psconmas.findAll({
             where: {
@@ -285,12 +289,6 @@ exports.list_personal_com = async (req, res) => {
     for (let row of newRows) {
         for (let key of Object.keys(row)) {
             const value = row[key];
-
-            if(value=="0"||value==0||!value){
-                row[key] = "0.00"
-                continue
-            }
-
             // Check if the value is a number or a string that can be converted to a number
             if (!isNaN(value) && typeof value !== 'string') {
                 row[key] = await common.formatDecimal(parseFloat(value)); // Apply parseFloat and formatDecimal
