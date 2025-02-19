@@ -243,7 +243,7 @@ exports.list_personal_com = async (req, res) => {
                     [Sequelize.Op.between]: [
                         getStartAndEndDate(obj.year, obj.month).startDate,
                         getStartAndEndDate(obj.year, obj.month).endDate,
-                    ],
+                    ], pscomtyp:"P",
                 },
             }, raw: true
         })
