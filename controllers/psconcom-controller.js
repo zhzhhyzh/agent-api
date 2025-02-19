@@ -417,7 +417,7 @@ exports.list_group_com = async (req, res) => {
             const value = row[key];
 
             // Check if the value is a number or a string that can be converted to a number
-            if (!isNaN(value) && typeof value !== 'string') {
+            if (!isNaN(parseFloat(value))) {
                 row[key] = await common.formatDecimal(parseFloat(value)); // Apply parseFloat and formatDecimal
             }
         }
