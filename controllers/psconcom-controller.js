@@ -254,7 +254,7 @@ exports.list_personal_com = async (req, res) => {
 
         let done2 = []
         for (var k = 0; k < pCom.length; k++) {
-            if (!done.find(d => d === pCom[k].psconuid)) {
+            if (!done2.find(d => d === pCom[k].psconuid)) {
 
                 let com = await psconmas.findOne({ where: { psconuid: pCom[k].psconuid }, raw: true })
                 if (com) {
