@@ -574,7 +574,7 @@ async function writeReport(
         append: false,
       });
     
-      const csvWriter2 = null
+      let csvWriter2 = null
       if(table2){
 
      
