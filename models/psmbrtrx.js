@@ -2,6 +2,12 @@ module.exports = (sequelize, Sequelize) => {
   const psmbrtrx = sequelize.define(
     "psmbrtrx",
     {
+      pstrxref: {
+        type: Sequelize.STRING(255),
+        allowNull: false,
+        unique: true,
+        defaultValue: Sequelize.UUIDV4,  // Transaction Reference (UUIDV4)
+      },
       psmbruid: {
         type: Sequelize.STRING(255),
         allowNull: false,
@@ -14,7 +20,7 @@ module.exports = (sequelize, Sequelize) => {
       },
       pstrxcbl: {
         type: Sequelize.DECIMAL(15, 2),
-        defaultValue: ""
+        defaultValue: 0
         // Current Balance
       },
       pstrxcde: {
@@ -43,7 +49,7 @@ module.exports = (sequelize, Sequelize) => {
       indexes: [
         {
           unique: false,
-          fields: ["psconuid"],  // Composite index on Agent UID and Contract UUID
+          fields: ["pstrxref"],  // Composite index on Agent UID and Contract UUID
         },
       ],
     }

@@ -2,8 +2,8 @@ const express = require('express');
 const router = express.Router();
 const _ = require("lodash");
 const db = require("../models");
-
-
+const PDFParser = require("pdf2json");
+const path = require('path');
 const constant = require('../constant/generalConfig');
 
 // -- Load Common Authentication -- //
@@ -14,6 +14,7 @@ const returnError = require("../common/error");
 
 const psusrprf = db.psusrprf;
 const psconmas = db.psconmas;
+const psconcmb = db.psconcmb;
 
 const common = require("../common/common");
 const notification_common = require("../common/notification_common");
@@ -154,6 +155,28 @@ router.post('/test_commission', async (req, res) => {
     console.log("Commission Processed");
 });
 
+router.post('/issue_half_commission', async (req, res) => {
+    res.status(204).json("Success");
+
+    let processing_date = new Date(req.body.processing_date);
+    processing_date.setDate(processing_date.getDate() - 1);
+    processing_date.setHours(23, 59, 59, 999);
+
+    let processing_start_date = new Date(processing_date);
+    processing_start_date.setDate(1);
+    processing_start_date.setHours(0, 0, 0, 0);
+
+    let commissions = await psconcmb.findAll({
+        where: {
+            pscomsts: "P"
+        }, raw: true
+    });
+
+    await contract_common.write_half_comm_issued(commissions);
+
+    console.log("Commission Processed");
+});
+
 router.post('/test_commission_sub', async (req, res) => {
     res.status(204).json("Success");
 
@@ -175,10 +198,144 @@ router.post('/test_commission_sub', async (req, res) => {
     });
 
     for (var i = 0; i < contracts.length; i++) {
-        await contract_common.calculate_commission(contracts[i], parseInt(contracts[i].psconcry) + 1, processing_date);
+        await contract_common.calculate_commission(contracts[i], parseInt(contracts[i].psconcry), processing_date);
     }
     console.log("Commission Processed");
 });
+
+router.post("/process_pdf", async (req, res) => {
+    try {
+        const pdfPath = path.join(__dirname, '../', 'sample_pdf.pdf');
+
+
+        const transactions = await extractTransactions(pdfPath);
+
+        if (transactions.length === 0) {
+            return res.json({ message: "No transactions found!" });
+        }
+        console.log(transactions);
+        //await saveToDatabase(transactions);
+        res.json({ message: "Transactions saved successfully!", transactions });
+    } catch (error) {
+        console.error("Error processing PDF:", error);
+        res.status(500).json({ error: "Internal Server Error" });
+    }
+});
+
+
+async function extractTransactions(pdfPath) {
+    return new Promise((resolve, reject) => {
+        const pdfParser = new PDFParser();
+        let transactions = [];
+        let foundFirstTablePage = false;
+        let firstTablePageIndex = null;
+
+        pdfParser.on("pdfParser_dataReady", (pdfData) => {
+            // console.log("PDF Data", pdfData);
+            pdfData.Pages.forEach((page, pageIndex) => {
+                let rows = [];
+                page.Texts.forEach(text => {
+                    let content = decodeURIComponent(text.R[0].T);
+                    rows.push({ text: content, x: text.x, y: text.y });
+                });
+
+                let groupedRows = groupBy(rows, "y");
+                let filteredRows = [];
+                let hasTransactions = false;
+                let foundTransactionDate = false;
+                let startRow = false;
+                let skipNextRow = false;
+
+                for (const y in groupedRows) {
+                    let columns = groupedRows[y].sort((a, b) => a.x - b.x).map(col => col.text);
+
+                    // Stop processing if "END OF STATEMENT" is encountered
+                    if (columns.some(col => col.includes("END OF STATEMENT"))) {
+                        break;
+                    }
+
+
+                    if (columns.includes("Transaction Date") && !foundTransactionDate) {
+                        foundTransactionDate = true;  // Mark when we find "Transaction Date"
+                        skipNextRow = true;
+                        continue;
+                    }
+
+                    // Skip the next row if flag is set
+                    if (skipNextRow) {
+                        skipNextRow = false;
+                        continue; // Skip the next row
+                    }
+
+                    // Start extracting rows after detecting "Transaction Date"
+                    if (foundTransactionDate) {
+                        if (columns.length >= 3) {
+                            // console.log("Columns", columns);
+                            let amount_index = columns.length - 1;
+
+                            // Assuming the first column is the Transaction Date, second is the Description, and third is the Amount
+                            let date = columns[0];
+                            // let description = columns.slice(1, columns.length - 1).join(" ").replace(/\s+/g, ' ').trim();
+                            let amount = columns[columns.length - 1].replace(/,/g, '').trim();  // Clean amount from commas
+
+                            // Check if amount ends with "CR", if not, append "DR"
+                            let isCredit = amount.endsWith("CR");
+                            if (isCredit) {
+                                amount = parseFloat(columns[columns.length - 2].replace(/,/g, '').trim())//parseFloat(amount.replace("CR", "").trim());  // Convert amount to positive
+                                amount_index = amount_index--;
+                            } else {
+                                amount = -parseFloat(amount.replace("DR", "").trim());  // Convert amount to negative
+                            }
+                            let description = columns.slice(1, amount_index).join(" ").replace(/\s+/g, ' ').trim();
+
+
+                            // console.log("Columns 1", date);
+                            // console.log("Columns 2", description);
+                            // console.log("Columns 3", amount);
+                            // Validate the Transaction Date format (DD/MM/YYYY)
+                            // if (date.match(/\d{2}\/\d{2}\/\d{4}/)) {
+                            filteredRows.push({ date, description, amount });
+                            // }
+                        }
+                    }
+
+                }
+
+                if (hasTransactions && !foundFirstTablePage) {
+                    foundFirstTablePage = true;
+                    firstTablePageIndex = pageIndex;
+                }
+                // console.log("filteredRows", filteredRows);
+                filteredRows.forEach(txn => {
+                    if (txn.amount && !_.isNaN(txn.amount)) {
+                        transactions.push({
+                            date: txn.date,
+                            description: txn.description,
+                            amount: txn.amount,
+                            page: pageIndex + 1,
+                        });
+                    }
+
+                });
+            });
+            console.log("Transactions", transactions);
+            resolve(transactions);
+        });
+
+
+        pdfParser.loadPDF(pdfPath);
+    });
+}
+
+
+// Helper Function to Group Rows by Y-Coordinate
+function groupBy(array, key) {
+    return array.reduce((result, item) => {
+        (result[item[key]] = result[item[key]] || []).push(item);
+        return result;
+    }, {});
+}
+
 
 
 module.exports = router;
