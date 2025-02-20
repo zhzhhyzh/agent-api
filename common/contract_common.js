@@ -122,8 +122,8 @@ function calculate_commission(contract, year, processing_date) {
       let total_commission_assigned = 0;
       let commission_balance = max_commission_perc;
       let to_issue = [];
+      let earned_from = "";
       for (var i = 0; i < formatted_person.length; i++) {
-        let earned_from = "";
         let person = formatted_person[i];
         let comm_entitled = 0;
         let perc_entitled = 0;
