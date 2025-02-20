@@ -23,7 +23,7 @@ const prgentyp = db.prgentyp;
 const prgencde = db.prgencde;
 const mntlogpf = db.mntlogpf;
 const syrnsqpf = db.syrnsqpf;
-const prrpthis = db.prrpthis; 
+const prrpthis = db.prrpthis;
 const psotppar = db.psotppar;
 const routelog = db.routelog;
 const prpwdpol = db.prpwdpol;
@@ -546,8 +546,8 @@ async function writeReport(
 ) {
   return new Promise(async (resolve, reject) => {
     // console.log(fontSize)
-    let path = "";
-    path = RPTPath + filename; // + ".csv";
+    // let path = "";
+    // path = RPTPath + filename; // + ".csv";
     // switch (type) {
     //   case 'SRV':
     //     path = RPTPath + filename + ".csv";
@@ -556,64 +556,73 @@ async function writeReport(
     //     path = RPTPath + filename + ".csv";
     //     break;
     // }
+    let basePath = path.join(__dirname, "../documents/reports");  // Ensure correct path
+    let filePath = path.join(basePath, `${filename}`);
+
 
     if (format == "CSV") {
-   
-    
+
+
       // Separate data and headers for both tables
       let table1 = data; // First table data
       let table2 = data2; // Second table data
       let header1 = header // First table headers
-      let header2 = header2; // Second table headers
-    
+      // let header2 = header2; // Second table headers
+
+
       // Create CSV Writers for both tables
       const csvWriter1 = createCsvWriter({
-        path: `${path}.csv`,
+        path: `${filePath}`,
         header: header1.map(h => ({ id: h.title, title: h.title })),
         alwaysQuote: true,
         append: false,
       });
-    
-      const csvWriter2 = createCsvWriter({
-        path: `${path}.csv`,
-        header: header2.map(h => ({ id: h.title, title: h.title })),
-        alwaysQuote: true,
-        append: true, // Append second table after the first
-      });
-    
+
+      let csvWriter2 = null
+      if (table2) {
+
+
+        csvWriter2 = createCsvWriter({
+          path: `${filePath}`,
+          header: header2.map(h => ({ id: h.title, title: h.title })),
+          alwaysQuote: true,
+          append: true, // Append second table after the first
+        });
+      }
       // Write first table, add a blank line, then write second table
       csvWriter1.writeRecords(table1)
         .then(() => {
-          if(table2){
-          fs.appendFileSync(`${path}.csv`, "\n\n"); // Blank line between tables
-          return csvWriter2.writeRecords(table2);}
+          // if (table2) {
+          //   fs.appendFileSync(`${filePath}`, "\n\n"); // Blank line between tables
+          //   return csvWriter2.writeRecords(table2);
+          // }
         })
         .then(async () => {
           appendStart(req, filename, date, type);
-          
+
           // Update to Report Table
           await prrpthis.update(
             { prrptsts: "C" },
             { where: { id: rpthis.id } }
           );
-          
+
           return resolve("");
         })
         .catch(async (err) => {
           console.error("CSV Write Error:", err);
-          
+
           await prrpthis.update(
             { prrptsts: "E" },
             { where: { id: rpthis.id } }
           );
-          
+
           return reject(err);
         });
     }
-    
+
     else {
       // console.log("PATH",path)
-      await generatePdfTemplate(htmlCode, path);
+      await generatePdfTemplate(htmlCode, filePath);
 
       let rpt = await prrpthis.findOne({
         where: {
@@ -687,7 +696,7 @@ async function writeReport(
 
       // Download the PDF
       const pdf = await page.pdf({
-        path,
+        filePath,
         //  margin: { top: '100px', right: '50px', bottom: '100px', left: '50px' },
         printBackground: true,
         format: "A4",
@@ -3165,8 +3174,8 @@ async function retrieveOriginalFilename(systemFilename) {
       })
       .then((file) => {
         if (file) {
-          
-          return resolve (file.psdoconm);
+
+          return resolve(file.psdoconm);
         } else resolve("");
       });
   });
@@ -3311,7 +3320,7 @@ async function getSysPar() {
 }
 function getMonthShortForm(monthNumber) {
   const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-  
+
   if (monthNumber < 1 || monthNumber > 12) {
     return "Invalid month number";
   }
@@ -3321,9 +3330,9 @@ function getMonthShortForm(monthNumber) {
 
 function getMonthNumber(monthShort) {
   const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-  
+
   const monthIndex = months.indexOf(monthShort);
-  
+
   if (monthIndex === -1) {
     return "Invalid month abbreviation";
   }

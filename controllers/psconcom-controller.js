@@ -42,19 +42,20 @@ exports.list = async (req, res) => {
 
     let option = {};
     let option2 = {}
-    if(req.query.month && req.query.year){
-        let start = new Date(req.query.year,req.query.month-1,1)
-        let end = new Date(req.query.year,req.query.month,0)
-       option2.pstrxdat =  {[Op.and]: [{ [Op.gte]: start }, { [Op.lte]: end }],}
-       let trans = await psmbrtrx.findAll({where:option2,raw:true})
-       option.psctxref = trans.map((t)=>t.psextref)
+    if (req.query.month && req.query.year) {
+        let start = new Date(req.query.year, req.query.month - 1, 1)
+        let end = new Date(req.query.year, req.query.month, 0)
+        end.setHours(23, 59, 59, 999)
+        option2.pstrxdat = { [Op.and]: [{ [Op.gte]: start }, { [Op.lte]: end }], }
+        let trans = await psmbrtrx.findAll({ where: option2, raw: true })
+        option.pscomref = trans.map((t) => t.psextref)
     }
 
     // if(req.query.psmbruid || req.query.psprdcde){
     //     option.psconuid = []
     // }
 
-    if (req.query.id){
+    if (req.query.id) {
         // let members = await getAllSuccessors(req.query.id, {}, true, false)
         // option[Op.or] = [
         //     {
@@ -66,12 +67,12 @@ exports.list = async (req, res) => {
         // ]
         option.psmbruid = req.query.id
     }
-    if (req.query.psprdcde){
-        let contracts = await psconmas.findAll({where:{psprdcde:req.query.psprdcde},raw:true})
-        option.psconuid = (contracts.map(c=>c.psconuid))
+    if (req.query.psprdcde) {
+        let contracts = await psconmas.findAll({ where: { psprdcde: req.query.psprdcde }, raw: true })
+        option.psconuid = (contracts.map(c => c.psconuid))
     }
 
-    if(req.query.psmbruid){
+    if (req.query.psmbruid) {
         option.pscomern = req.query.psmbruid
     }
 
@@ -97,35 +98,41 @@ exports.list = async (req, res) => {
 
         where: { ...option, },
         limit: parseInt(limit),
-        offset: from,   
+        offset: from,
         raw: true
     });
 
     let newRows = [];
     let onHold = 0
     let personalCommission = 0
-    let groupCommission =  0
+    let groupCommission = 0
     for (var i = 0; i < rows.length; i++) {
         let obj = rows[i];
         console.log(obj)
-        if(obj.pscomtyp=="P"){
-            personalCommission+=parseFloat(obj.pscomamt)
-        }else{
-            groupCommission+=parseFloat(obj.pscomamt)
+        if (obj.pscomtyp == "P") {
+            personalCommission += parseFloat(obj.pscomamt)
+        } else {
+            groupCommission += parseFloat(obj.pscomamt)
         }
 
         let contract = await psconmas.findOne({ where: { psconuid: obj.psconuid }, raw: true })
         if (contract) {
             obj.psprdcde = contract.psprdcde
             obj.psconamt = await common.formatDecimal(parseFloat(contract.psconamt))
-            obj.agentId = contract.psmbruid
-            let member = await psmbrprf.findOne({where:{psmbruid:contract.psmbruid},raw:true})
-
-            if(member) obj.agentName = member.psmbrnme
         }
-        let member = await psmbrprf.findOne({ where: { psmbruid: obj.psmbruid }, raw: true })
-        if (member) obj.psmbrnme = member.psmbrnme
-        let onhold = await psconcmb.findOne({ where: { psconuid: obj.psconuid }, raw: true })
+        if (obj.pscomtyp === "O") {
+
+            let oriMember = await psmbrprf.findOne({ where: { psmbruid: obj.pscomern }, raw: true })
+            obj.agentId = obj.pscomern
+            if (oriMember) obj.agentName = oriMember.psmbrnme
+        } else {
+            let member = await psmbrprf.findOne({ where: { psmbruid: obj.psmbruid }, raw: true })
+            obj.agentId = obj.psmbruid
+
+            if (member) obj.agentName = member.psmbrnme
+
+        }
+        let onhold = await psconcmb.findOne({ where: { pscomref: obj.pscomref, pscomsts: "P" }, raw: true })
         if (onhold) {
             obj.onhold = await common.formatDecimal(parseFloat(onhold.pscomamt))
             obj.paid = await common.formatDecimal(parseFloat(obj.pscomamt - onhold.pscomamt))
@@ -133,29 +140,29 @@ exports.list = async (req, res) => {
         }
         else {
             obj.onhold = "0.00"
-            obj.paid = parseFloat(obj.pscomamt)
+            obj.paid = await common.formatDecimal(parseFloat(parseFloat(obj.pscomamt)))
         }
 
-        let transaction = await  psmbrtrx.findOne({where:{psextref:obj.pscomref},raw:true})
-        if(transaction){
-            obj.pstrxdat = await common.formatDate(transaction.pstrxdat,"-")
+        let transaction = await psmbrtrx.findOne({ where: { psextref: obj.pscomref }, raw: true })
+        if (transaction) {
+            obj.pstrxdat = await common.formatDate(transaction.pstrxdat, "-")
         }
 
-        obj.pscomamt = await common.formatDecimal(parseFloat( obj.pscomamt))
+        obj.pscomamt = await common.formatDecimal(parseFloat(obj.pscomamt))
         newRows.push(obj);
     }
 
-    
-console.log(personalCommission)
-console.log(groupCommission)
-console.log(onHold)
-   
-        let totalPaid = personalCommission + groupCommission - onHold
-    console.log("HAHHAHAH",totalPaid)
+
+    console.log(personalCommission)
+    console.log(groupCommission)
+    console.log(onHold)
+
+    let totalPaid = personalCommission + groupCommission - onHold
+    console.log("HAHHAHAH", totalPaid)
 
 
     if (count > 0) return returnSuccess(200, { total: count, data: newRows, extra: { file: 'psconcom', key: ['pscomref'], personalCommission: await common.formatDecimal(parseFloat(personalCommission)), groupCommission: await common.formatDecimal(parseFloat(groupCommission)), onHold: await common.formatDecimal(parseFloat(onHold)), totalPaid: await common.formatDecimal(parseFloat(totalPaid)) } }, res);
-    else return returnSuccess(200, { total: 0, data: [], extra:{ personalCommission:"0.00", groupCommission: "0.00", onHold: "0.00", totalPaid: "0.00" }}, res);
+    else return returnSuccess(200, { total: 0, data: [], extra: { personalCommission: "0.00", groupCommission: "0.00", onHold: "0.00", totalPaid: "0.00" } }, res);
 }
 
 exports.list_personal_com = async (req, res) => {
@@ -180,6 +187,29 @@ exports.list_personal_com = async (req, res) => {
     const errors = validateDateInputs(req.query.fromYear, req.query.fromMonth, req.query.toYear, req.query.toMonth);
     if (Object.keys(errors).length > 0) return returnError(req, 400, errors, res)
 
+    if (req.query.fromYear && req.query.toYear) {
+        option.createdAt =
+        {
+            [Sequelize.Op.between]: [
+                getStartAndEndDate(req.query.fromYear, req.query.fromMonth).startDate,
+                getStartAndEndDate(req.query.toYear, req.query.toMonth).endDate,
+            ],
+        }
+    } else if (req.query.toYear) {
+        option.createdAt =
+        {
+            [Sequelize.Op.lte]:
+                getStartAndEndDate(req.query.toYear, req.query.toMonth).endDate,
+
+        }
+    } else if (req.query.fromYear) {
+        option.createdAt =
+        {
+            [Sequelize.Op.gte]:
+                getStartAndEndDate(req.query.toYear, req.query.toMonth).endDate,
+
+        }
+    }
     // if (!_.isEmpty(req.query.search)) {
     //     option = {
     //         [Op.or]: [
@@ -200,17 +230,20 @@ exports.list_personal_com = async (req, res) => {
             [Sequelize.fn("YEAR", Sequelize.col("createdAt")), "year"],
             [Sequelize.fn("SUM", Sequelize.col("pscomamt")), "totalCommission"],
             "psmbruid",
-            "pscompec"
+            // "pscompec"
         ],
-        group: [Sequelize.fn("YEAR", Sequelize.col("createdAt")), Sequelize.fn("MONTH", Sequelize.col("createdAt")), "psmbruid", "pscompec"
+        group: [Sequelize.fn("YEAR", Sequelize.col("createdAt")), Sequelize.fn("MONTH", Sequelize.col("createdAt")), "psmbruid"
+            // "pscompec"
 
         ],
         order: [
             [Sequelize.fn("YEAR", Sequelize.col("createdAt")), "ASC"],
             [Sequelize.fn("MONTH", Sequelize.col("createdAt")), "ASC"],
         ],
-        where: { ...option, pscomtyp: "P" },
-        raw: true
+        where: { ...option, },
+        raw: true,
+        limit: parseInt(limit),
+        offset: from,
     });
 
     let newRows = [];
@@ -220,9 +253,50 @@ exports.list_personal_com = async (req, res) => {
         obj.psmbrnme = member.psmbrnme
         let appl = await psagtapl.findOne({ where: { psaplref: member.psaplref }, raw: true })
         obj.psaplidn = appl.psaplidn
-        let designation = await psdsgpar.findOne({ where: { psdsgcde: member.psmbrtyp }, raw: true })
-        const sum = await get_personal_sales(obj.psmbruid, new Date(obj.year, obj.month - 1, 1), new Date(obj.year, obj.month, 0), null)
-        obj.submission_personal = sum
+        // let designation = await psdsgpar.findOne({ where: { psdsgcde: member.psmbrtyp }, raw: true })
+        let com = await psconcom.findOne({
+            where: {
+                ...option, psmbruid: obj.psmbruid, pscomtyp: "P", createdAt:
+                {
+                    [Sequelize.Op.between]: [
+                        new Date(obj.year, obj.month - 1, 1), new Date(obj.year, obj.month, 0)
+                    ],
+                }
+            }, raw: true
+        })
+        if (com) obj.pscompec = await common.formatDecimal(parseFloat(com.pscompec))
+        else obj.pscompec = null
+
+        const { count: pCount, rows: pCom } = await psconcom.findAndCountAll({
+            where: {
+                createdAt: {
+                    [Sequelize.Op.between]: [
+                        getStartAndEndDate(obj.year, obj.month).startDate,
+                        getStartAndEndDate(obj.year, obj.month).endDate,
+                    ],
+                },
+                ...option,
+                psmbruid: obj.psmbruid,
+                pscomtyp: "P",
+
+            }, raw: true,
+
+        });
+
+        let submission_personal = 0
+
+        let done2 = []
+        for (var k = 0; k < pCom.length; k++) {
+            if (!done2.find(d => d === pCom[k].psconuid)) {
+
+                let com = await psconmas.findOne({ where: { psconuid: pCom[k].psconuid }, raw: true })
+                if (com) {
+                    submission_personal += parseFloat(com.psconamt)
+                    done2.push(com.psconuid)
+                }
+            }
+        }
+        obj.submission_personal = submission_personal
 
         obj.personal_total = await psconcom.sum('pscomamt', {
             where: {
@@ -231,20 +305,53 @@ exports.list_personal_com = async (req, res) => {
                         getStartAndEndDate(obj.year, obj.month).startDate,
                         getStartAndEndDate(obj.year, obj.month).endDate,
                     ],
-                },
+                }, pscomtyp: "P",
             }, raw: true
         })
 
+        if (!obj.personal_total) obj.personal_total = "0.00"
         let bank = await psmbrbnk.findOne({ where: { psaplref: member.psaplref }, raw: true })
-        obj.psbnkacn = bank.psbnkacn
-        obj.psbnknme = bank.psbnknme
+        if (bank) {
+            obj.psbnkacn = bank.psbnkacn
+            obj.psbnknme = bank.psbnknme
+        }
 
-        const sum2 = await get_group_sales(obj.psmbruid, new Date(obj.year, obj.month - 1, 1), new Date(obj.year, obj.month, 0), null)
-        obj.submission_group = sum2 - sum
+        const { count, rows: groupCom } = await psconcom.findAndCountAll({
+            where: {
+                createdAt: {
+                    [Sequelize.Op.between]: [
+                        getStartAndEndDate(obj.year, obj.month).startDate,
+                        getStartAndEndDate(obj.year, obj.month).endDate,
+                    ],
+                },
+                ...option,
+                pscomtyp: "O",
+
+            }, raw: true,
+
+        });
+
+        let submission_group = 0
+
+        let done = []
+        for (var k = 0; k < groupCom.length; k++) {
+            if (!done.find(d => d === groupCom[k].psconuid)) {
+
+                let com = await psconmas.findOne({ where: { psconuid: groupCom[k].psconuid }, raw: true })
+                if (com) {
+                    submission_group += parseFloat(com.psconamt)
+                    done.push(com.psconuid)
+                }
+            }
+        }
+
+        // const sum2 = await get_group_sales(obj.psmbruid, new Date(obj.year, obj.month - 1, 1), new Date(obj.year, obj.month, 0), null, false)
+        obj.submission_group = submission_group
 
         let downlines = await getAllSuccessors(obj.psmbruid, {}, false, req.user.psusrtyp === "ADM")
-        obj.override_total = await psconcom.sum('pscomamt', { where: { psmbruid: downlines.map(d => d.psmbruid) }, raw: true })
+        obj.override_total = await psconcom.sum('pscomamt', { where: { psmbruid: obj.psmbruid, pscomtyp: "O" }, raw: true })
 
+        if (!obj.override_total) obj.override_total = "0.00"
         obj.netcom = obj.personal_total + obj.override_total
         let contracts = await psconmas.findAll({
             where: {
@@ -273,9 +380,8 @@ exports.list_personal_com = async (req, res) => {
     for (let row of newRows) {
         for (let key of Object.keys(row)) {
             const value = row[key];
-
             // Check if the value is a number or a string that can be converted to a number
-            if (!isNaN(value) && typeof value !== 'string') {
+            if (!isNaN(value) && typeof value !== 'string' && value) {
                 row[key] = await common.formatDecimal(parseFloat(value)); // Apply parseFloat and formatDecimal
             }
         }
@@ -297,6 +403,9 @@ exports.list_group_com = async (req, res) => {
 
     option.psmbruid = req.query.psmbruid
 
+    if (req.query.pscomern) {
+        option.pscomern = req.query.pscomern
+    }
     option.pscomtyp = "O"
     // if (!_.isEmpty(req.query.search)) {
     //     option = {
@@ -322,8 +431,13 @@ exports.list_group_com = async (req, res) => {
                 ],
             },
             ...option,
-        }, raw: true
+
+        }, raw: true,
+        limit: parseInt(limit),
+        offset: from,
     });
+
+    console.log("HAHAHAHAH", rows)
 
 
     // if (!_.isEmpty(req.query.search)) {
@@ -348,8 +462,13 @@ exports.list_group_com = async (req, res) => {
         obj.psmbrnme = member.psmbrnme
         obj.submission = contract.psconamt
         obj.commission_percentage = obj.pscompec
-        obj.comm_hold = await psconcmb.sum('pscomamt', { where: { pscomref: obj.pscomref, pscomsts: 'P' }, raw: true })
-        obj.comm_pay = obj.pscomamt - obj.comm_hold
+        let hold = await psconcmb.findOne({ where: { pscomref: obj.pscomref, pscomsts: "P" }, raw: true })
+        if (hold) {
+            obj.comm_hold = parseFloat(hold.pscomamt)
+        } else {
+            obj.comm_hold = 0
+        }
+        obj.comm_pay = parseFloat(obj.pscomamt) - parseFloat(obj.comm_hold)
         obj.month = common.getMonthShortForm(obj.month)
         obj.year = String(obj.year)
         newRows.push(obj);
@@ -359,7 +478,7 @@ exports.list_group_com = async (req, res) => {
             const value = row[key];
 
             // Check if the value is a number or a string that can be converted to a number
-            if (!isNaN(value) && typeof value !== 'string') {
+            if (!isNaN(parseFloat(value))) {
                 row[key] = await common.formatDecimal(parseFloat(value)); // Apply parseFloat and formatDecimal
             }
         }
