@@ -351,58 +351,6 @@ exports.generate = async (req, res) => {
         newRows.push(obj);
 
 
-        if (rpt_type === "COM") {
-
-            let option2 = {};
-
-            option2.psmbruid = (await getAllSuccessors(obj.psmbruid, {}, false, false)).map(mbr => mbr.psmbruid)
-
-            option2.pscomtyp = "G"
-
-            const rows2 = await psconcom.findAll({
-                where: {
-                    createdAt: {
-                        [Sequelize.Op.between]: [
-                            start_date,
-                            end_date,
-                        ],
-                    },
-                    ...option2,
-                }, raw: true
-            });
-            for (var j = 0; j < rows2.length; j++) {
-                let obj2 = rows2[j];
-
-                let newObj = {}
-                let member = await psmbrprf.findOne({ where: { psmbruid: obj2.psmbruid }, raw: true })
-                newObj.psmbrnme2 = member.psmbrnme
-                let contract = await psconmas.findOne({ where: { psconuid: obj2.psconuid }, raw: true })
-                newObj.submission = contract.psconamt
-                let commision = await psconcom.findOne({ where: { psconuid: obj2.psconuid, pscontyp: "P" }, raw: true })
-                newObj.commission_percentage = commision.pscompec
-                newObj.overriding = `${newObj.psmbrnme2} (${(newObj.commission_percentage.toFixed(2))}%)`
-                newObj.or_percentage = obj2.pscompec
-                newObj.or_amount = obj2.pscomamt
-                newObjewObj.comm_hold = await psconcmb.sum('pscomamt', { where: { pscomref: obj2.pscomref, pscomsts: 'P' }, raw: true })
-                newObj.comm_pay = obj2.pscomamt - newObj.comm_hold
-                // newObj.month = common.getMonthShortForm(obj2.month)
-                // newObj.year = String(obj2.year)
-                newRows.push(newObj);
-            }
-
-
-
-            for (let row of newRows) {
-                for (let key of Object.keys(row)) {
-                    const value = row[key];
-
-                    // Check if the value is a number or a string that can be converted to a number
-                    if (!isNaN(value) && typeof value !== 'string') {
-                        row[key] = await common.formatDecimal(parseFloat(value)); // Apply parseFloat and formatDecimal
-                    }
-                }
-            }
-        }
     }
 
 
