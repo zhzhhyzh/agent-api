@@ -233,21 +233,21 @@ exports.generate = async (req, res) => {
             // if (end_date) mbrOption[Op.and].push({ psmbrtad: { [Op.lte]: end_date } });
 
             try {
-                const mbr = await psmbrprf.findOne({
-                    where: { psmbruid: obj.psmbruid,},
-                    raw: true,
-                });
+                // const mbr = await psmbrprf.findOne({
+                //     where: { psmbruid: obj.psmbruid,},
+                //     raw: true,
+                // });
 
-                if (!mbr) {
-                    console.log(`No member found for UID: ${obj.psmbruid}`);
-                    continue; // Safe to use here since it's still in the same loop scope
-                }
+                // if (!mbr) {
+                //     console.log(`No member found for UID: ${obj.psmbruid}`);
+                //     continue; // Safe to use here since it's still in the same loop scope
+                // }
 
-                mbr.id = mbr.psmbruid;
-                let id = mbr.psaplref;
+                // mbr.id = mbr.psmbruid;
+                // let id = mbr.psaplref;
 
                 const application = await psagtapl.findOne({
-                    where: { psaplref: id, ...option },
+                    where: { psaplref: obj.psaplref },
                     raw: true,
                 });
 
@@ -257,17 +257,17 @@ exports.generate = async (req, res) => {
                 }
 
                 const psmbrbnkobj = await psmbrbnk.findOne({
-                    where: { psaplref: id },
+                    where: { psaplref: obj.psaplref },
                     raw: true,
                 });
 
                 const psmbradrobj = await psmbradr.findOne({
-                    where: { psaplref: id, psadrtyp: "REG" },
+                    where: { psaplref: obj.psaplref, psadrtyp: "REG" },
                     raw: true,
                 });
 
                 const psmbradrh = await psmbradr.findOne({
-                    where: { psaplref: id, psadrtyp: "HOME" },
+                    where: { psaplref: obj.psaplref, psadrtyp: "HOME" },
                     raw: true,
                 });
 
@@ -292,7 +292,7 @@ exports.generate = async (req, res) => {
                 }
 
                 // Format dates
-                mbr.psmbrtad = await common.formatDate(mbr.psmbrtad, "-");
+                obj.psmbrtad = await common.formatDate(obj.psmbrtad, "-");
                 application.psaplstd = await common.formatDate(application.psaplstd, "-");
 
                 let recruited_by = application.psaplrcb;
@@ -318,17 +318,17 @@ exports.generate = async (req, res) => {
                 }
 
                 // Additional user status logic
-                if (mbr.psmbrtyp) {
+                if (obj.psmbrtyp) {
                     const mbrtyp = await psdsgpar.findOne({
-                        where: { psdsgcde: mbr.psmbrtyp },
+                        where: { psdsgcde: obj.psmbrtyp },
                         raw: true,
                     });
-                    mbr.psmbrtypdsc = mbrtyp ? mbrtyp.psdsgdsc : mbr.psmbrtyp;
+                    obj.psmbrtypdsc = mbrtyp ? mbrtyp.psdsgdsc : mbr.psmbrtyp;
                 }
 
                 obj = {
                     recruited_by,
-                    ...mbr,
+                    ...obj,
                     ...obj,
                     ...application,
                     ...psmbrbnkobj,
