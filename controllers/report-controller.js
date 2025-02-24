@@ -373,9 +373,14 @@ exports.generate = async (req, res) => {
         } else if (rpt_type === "SUB") {
             obj.no = i + 1
             obj.agent = (await psmbrprf.findOne({ where: { psmbruid: obj.psmbruid }, raw: true }))?.psmbrnme
-            obj.client = await psconpsn.findOne({ where: { psconuid: obj.psconuid, pspsntyp: "CUS" }, raw: true })
-            obj.pscomtrc = await common.formatDate(obj.pscomtrc, "-")
-            obj.pscomtrn = await common.formatDate(obj.pscomtrn, "-")
+           let client = await pscifmas.findOne({ where: { pscifuid: obj.pscifuid}, raw: true })
+          if(obj.pscomtrc)  obj.pscomtrc = await common.formatDate(obj.pscomtrc, "-")
+         if(obj.pscomtrn)   obj.pscomtrn = await common.formatDate(obj.pscomtrn, "-")
+          if(obj.psconsbd)  obj.psconsbd = await common.formatDate(obj.psconsbd, "-")
+          if(obj.psconesd)  obj.psconsbd = await common.formatDate(obj.psconesd, "-")
+            
+       if(client)     obj.pscifnme = client.pscifnme
+           
         } else if (rpt_type === "COM") {
             obj.no = i + 1
             obj.pscompec = obj.pscompec.toFixed(2)
@@ -588,7 +593,7 @@ exports.generate = async (req, res) => {
             { id: 'psconsbd', title: 'Submission Date' },
             { id: 'psconesd', title: 'Deal Date' },
             { id: 'agent', title: 'Agent' },
-            { id: 'psconesd', title: 'Clients / Settlor' },
+            { id: 'pscifnme', title: 'Clients / Settlor' },
             { id: 'psconamt', title: 'Sales Amount' },
             { id: 'pscomtrc', title: 'Trust Deed (Courier) Received' },
             { id: 'pscomtrn', title: 'Trust Deed (Courier) Returned' },
