@@ -101,6 +101,7 @@ exports.generate = async (req, res) => {
         end_date.setHours(23, 59, 59, 999);
     }
 
+    console.log("ROWSSS",rows)
     if (rpt_type == "AGT") {
         rows = await getAllSuccessors(req.user.psmbruid, { createdAt: {[Op.gte]:start_date,[Op.lte]:end_date}}, true, req.user.psusrtyp === "ADM")
     } else if (rpt_type == "COM") {
