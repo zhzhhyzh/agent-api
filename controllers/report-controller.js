@@ -100,9 +100,13 @@ exports.generate = async (req, res) => {
         end_date = new Date()
         end_date.setHours(23, 59, 59, 999);
     }
+    
 
     if (rpt_type == "AGT") {
-        rows = await getAllSuccessors(req.user.psmbruid, { createdAt: {[Op.gte]:start_date,[Op.lte]:end_date}}, true, req.user.psusrtyp === "ADM")
+        let option = {}
+        if(req.body.psaplrcb) option.psaplrcb = req.body.psaplrcb
+        if(req.body.psmbrtyp) option.psmbrtyp = req.body.psmbrtyp
+        rows = await getAllSuccessors(req.user.psmbruid, { createdAt: {[Op.gte]:start_date,[Op.lte]:end_date, }}, true, req.user.psusrtyp === "ADM")
     } else if (rpt_type == "COM") {
 
         let option = {}
@@ -213,24 +217,24 @@ exports.generate = async (req, res) => {
         if (end_date) option[Op.and].push({ psconebd: { [Op.lte]: end_date } });
 
         rows = await psconcom.findAll({ where: { psmbruid: req.body.psmbruid }, raw: true })
-    }
+    }   
     console.log("ROWSSS",rows)
 
     let newRows = [];
     for (var i = 0; i < rows.length; i++) {
         let obj = rows[i];
         if (rpt_type === "AGT") {
-            let option = {};
-            let mbrOption = {}
-            if (req.body.psmbrtyp) mbrOption.psmbrtyp = req.body.psmbrtyp;
-            if (req.body.psaplrcb) option.psaplrcb = req.body.psaplrcb;
-            mbrOption[Op.and] = [];
-            if (start_date) mbrOption[Op.and].push({ psmbrtad: { [Op.gte]: start_date } });
-            if (end_date) mbrOption[Op.and].push({ psmbrtad: { [Op.lte]: end_date } });
+            // let option = {};
+            // let mbrOption = {}
+            // if (req.body.psmbrtyp) mbrOption.psmbrtyp = req.body.psmbrtyp;
+            // if (req.body.psaplrcb) option.psaplrcb = req.body.psaplrcb;
+            // mbrOption[Op.and] = [];
+            // if (start_date) mbrOption[Op.and].push({ psmbrtad: { [Op.gte]: start_date } });
+            // if (end_date) mbrOption[Op.and].push({ psmbrtad: { [Op.lte]: end_date } });
 
             try {
                 const mbr = await psmbrprf.findOne({
-                    where: { psmbruid: obj.psmbruid, ...mbrOption },
+                    where: { psmbruid: obj.psmbruid,},
                     raw: true,
                 });
 
