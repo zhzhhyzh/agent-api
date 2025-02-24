@@ -27,7 +27,7 @@ const psmbradr = db.psmbradr;
 const psagtapl = db.psagtapl
 const psdsgpar = db.psdsgpar
 const psprdpar = db.psprdpar
-const pscommas = db.pscommas
+const psconmas = db.psconmas
 const psconpsn = db.psconpsn
 const psconcom = db.psconcom
 const psconcmb = db.psconcmb
@@ -173,7 +173,7 @@ exports.generate = async (req, res) => {
         if (req.body.psprdcde) option.psprdcde = req.body.psprdcde
 
 
-        rows = await pscommas.findAll({ where: { psmbruid: members.map(mbr => mbr.psmbruid), ...option }, order: [['psprdcde', 'ASC'], ['psconesd', 'ASC'], ['psconsbd', 'ASC'], ['psmbruid', 'ASC']], raw: true })
+        rows = await psconmas.findAll({ where: { psmbruid: members.map(mbr => mbr.psmbruid), ...option }, order: [['psprdcde', 'ASC'], ['psconesd', 'ASC'], ['psconsbd', 'ASC'], ['psmbruid', 'ASC']], raw: true })
     } else if (rpt_type === "CLIENT") {
         let option = {}
         if (req.query.pscifuid) option.pscifuid = req.query.pscifuid
