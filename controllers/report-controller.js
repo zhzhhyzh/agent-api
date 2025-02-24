@@ -122,7 +122,7 @@ exports.generate = async (req, res) => {
                 "psmbruid",
                 "pscompec"
             ],
-            group: [, "psmbruid", "pscompec"
+            group: [ "psmbruid", "pscompec"
 
             ],
             order: [
@@ -377,7 +377,7 @@ exports.generate = async (req, res) => {
           if(obj.pscomtrc)  obj.pscomtrc = await common.formatDate(obj.pscomtrc, "-")
          if(obj.pscomtrn)   obj.pscomtrn = await common.formatDate(obj.pscomtrn, "-")
           if(obj.psconsbd)  obj.psconsbd = await common.formatDate(obj.psconsbd, "-")
-          if(obj.psconesd)  obj.psconsbd = await common.formatDate(obj.psconesd, "-")
+          if(obj.psconesd)  obj.psconesd = await common.formatDate(obj.psconesd, "-")
             
        if(client)     obj.pscifnme = client.pscifnme
            
