@@ -565,7 +565,7 @@ async function writeReport(
 
       // Separate data and headers for both tables
       let table1 = data; // First table data
-      let table2 = data2; // Second table data
+        let table2 = data2; // Second table data
       let header1 = header // First table headers
       // let header2 = header2; // Second table headers
 
@@ -579,6 +579,7 @@ async function writeReport(
       });
 
       let csvWriter2 = null
+      console.log("CSVVV",csvWriter1)
       if (table2) {
 
 
