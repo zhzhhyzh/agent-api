@@ -170,7 +170,7 @@ exports.generate = async (req, res) => {
         if (end_date2) andCon.push({ psconesd: { [Op.lte]: end_date2 } });
         if (req.body.psmbruid) option.psmbruid = req.body.psmbruid
         if (req.body.psprdcde) option.psprdcde = req.body.psprdcde
-        if (andCon.length > 0) option[Op.and] = andConditions;
+        if (andCon.length > 0) option[Op.and] = andCon;
 
 
         rows = await psconmas.findAll({ where: { psmbruid: members.map(mbr => mbr.psmbruid), ...option }, order: [['psprdcde', 'ASC'], ['psconesd', 'ASC'], ['psconsbd', 'ASC'], ['psmbruid', 'ASC']], raw: true })
