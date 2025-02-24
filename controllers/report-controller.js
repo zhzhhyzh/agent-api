@@ -674,6 +674,7 @@ exports.generate = async (req, res) => {
             yy_start + '/' + _.padStart(mm_start, '2', '0') + '/' + _.padStart(dd_start, '2', '0') + " - " +
             yy_end + '/' + _.padStart(mm_end, '2', '0') + '/' + _.padStart(dd_end, '2', '0');
 
+            console.log(newRows,"NEWRRROOOOWSSSSs")
     common.writeReport(req, header, newRows, rpthis, filename, type, date, "CSV",null, null,null).catch(err => {
         console.log(err);
     });
