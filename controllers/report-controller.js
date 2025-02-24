@@ -139,8 +139,8 @@ exports.generate = async (req, res) => {
         let members = await getAllSuccessors(req.user.psmbruid, {}, true, req.user.psusrtyp === "ADM")
         let option = {}
        andCon = [];
-        if (start_date) andCon.push({ psconsbd: { [Op.gte]: start_date } });
-        if (end_date) andCon.push({ psconsbd: { [Op.lte]: end_date } });
+        if (from) andCon.push({ psconsbd: { [Op.gte]: start_date } });
+        if (to) andCon.push({ psconsbd: { [Op.lte]: end_date } });
 
 
         // DEAL DATE FILTER
@@ -166,8 +166,8 @@ exports.generate = async (req, res) => {
             }
         }
 
-        if (start_date2) andCon.push({ psconesd: { [Op.gte]: start_date2 } });
-        if (end_date2) andCon.push({ psconesd: { [Op.lte]: end_date2 } });
+        if (from2) andCon.push({ psconesd: { [Op.gte]: start_date2 } });
+        if (to2) andCon.push({ psconesd: { [Op.lte]: end_date2 } });
         if (req.body.psmbruid) option.psmbruid = req.body.psmbruid
         if (req.body.psprdcde) option.psprdcde = req.body.psprdcde
         if (andCon.length > 0) option[Op.and] = andCon;
