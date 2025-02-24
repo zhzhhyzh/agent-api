@@ -129,7 +129,7 @@ exports.generate = async (req, res) => {
                 //    [Sequelize.fn("YEAR", Sequelize.col("createdAt")), "ASC"],
                 //    [Sequelize.fn("MONTH", Sequelize.col("createdAt")), "ASC"],
             ],
-            where: { ...option, pscomtyp: "P" },
+            where: { ...option, pscomtyp: req.body.sales_type==="P"?"P":"O" },
             raw: true
         });
 
