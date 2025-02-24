@@ -285,7 +285,7 @@ function generate_member_id(plan, category) {
 
 async function getAllSuccessors(memberId, option, includeSelf, adminInd) {
 
-  if (adminInd) return await psmbrprf.findAll({ raw: true });
+  if (adminInd) return await psmbrprf.findAll({where:option, raw: true, });
   // Fetch all members and applications in a single query for each.
   let members = await psmbrprf.findAll({ raw: true });
   let applications = await psagtapl.findAll({ raw: true });
