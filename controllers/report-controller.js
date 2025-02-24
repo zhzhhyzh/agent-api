@@ -138,9 +138,9 @@ exports.generate = async (req, res) => {
     } else if (rpt_type == "SUB") {
         let members = await getAllSuccessors(req.user.psmbruid, {}, true, req.user.psusrtyp === "ADM")
         let option = {}
-        option[Op.and] = [];
-        if (start_date) option[Op.and].push({ psconsbd: { [Op.gte]: start_date } });
-        if (end_date) option[Op.and].push({ psconsbd: { [Op.lte]: end_date } });
+       andCon = [];
+        if (start_date) andCon.push({ psconsbd: { [Op.gte]: start_date } });
+        if (end_date) andCon.push({ psconsbd: { [Op.lte]: end_date } });
 
 
         // DEAL DATE FILTER
@@ -153,7 +153,7 @@ exports.generate = async (req, res) => {
             start_date2.setHours(0, 0, 0, 0);
 
             if (to2 && !_.isEmpty('' + to2)) {
-                let end_date2 = new Date(to2);
+                end_date2 = new Date(to2);
                 end_date2.setHours(23, 59, 59, 999);
             } else end_date2 = false;
         } else {
@@ -166,10 +166,11 @@ exports.generate = async (req, res) => {
             }
         }
 
-        if (start_date2) option[Op.and].push({ psconesd: { [Op.gte]: start_date2 } });
-        if (end_date2) option[Op.and].push({ psconesd: { [Op.lte]: end_date2 } });
+        if (start_date2) andCon.push({ psconesd: { [Op.gte]: start_date2 } });
+        if (end_date2) andCon.push({ psconesd: { [Op.lte]: end_date2 } });
         if (req.body.psmbruid) option.psmbruid = req.body.psmbruid
         if (req.body.psprdcde) option.psprdcde = req.body.psprdcde
+        if (andCon.length > 0) option[Op.and] = andConditions;
 
 
         rows = await psconmas.findAll({ where: { psmbruid: members.map(mbr => mbr.psmbruid), ...option }, order: [['psprdcde', 'ASC'], ['psconesd', 'ASC'], ['psconsbd', 'ASC'], ['psmbruid', 'ASC']], raw: true })
