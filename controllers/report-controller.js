@@ -326,14 +326,8 @@ exports.generate = async (req, res) => {
                     obj.psmbrtypdsc = mbrtyp ? mbrtyp.psdsgdsc : mbr.psmbrtyp;
                 }
 
-                obj = {
-                    recruited_by,
-                    ...obj,
-                    ...obj,
-                    ...application,
-                    ...psmbrbnkobj,
-                    ...psmbradrobj,
-                }
+                obj = Object.assign({}, obj, application, psmbrbnkobj, psmbradrobj);
+
 
                 obj.psmbrtad = await common.formatDate(obj.psmbrtad, "-")
                 // returnSuccess(
