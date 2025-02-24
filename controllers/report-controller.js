@@ -346,13 +346,13 @@ exports.generate = async (req, res) => {
                         );
                         obj.psadradsdsc = gencode.prgedesc ? gencode.prgedesc : "";
                       }
-                  if (!_.isEmpty(obj.psmbrbnk)) {
+                  if (!_.isEmpty(obj.psbnknme)) {
                         let gencode = await common.retrieveSpecificGenCodes(
                           req,
                           "BANK",
-                          obj.psmbrbnk
+                          obj.psbnknme
                         );
-                        obj.psmbrbnkdsc = gencode.prgedesc ? gencode.prgedesc : "";
+                        obj.psbnknmedsc = gencode.prgedesc ? gencode.prgedesc : "";
                       }
                 // returnSuccess(
                 //     200,
@@ -552,7 +552,7 @@ exports.generate = async (req, res) => {
             { id: 'psaplnnm', title: 'Nick Name' },
             { id: 'psaplidt', title: 'ID Type' },
             { id: 'psaplidn', title: 'ID Number' },
-            { id: 'psapltypdsc', title: 'Agent Class' },
+            { id: 'psmbrtypdsc', title: 'Agent Class' },
             { id: 'psapldob', title: 'DOB / Incorporation' },
             { id: 'psaplacddsc', title: 'Academic Qualification' },
             { id: 'psaplcop', title: 'Current Occupation' },
