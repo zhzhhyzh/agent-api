@@ -593,11 +593,13 @@ async function writeReport(
       // Write first table, add a blank line, then write second table
       csvWriter1.writeRecords(table1)
         .then(() => {
+          console.log(table1,"TABLEEEEee1")
           // if (table2) {
           //   fs.appendFileSync(`${filePath}`, "\n\n"); // Blank line between tables
           //   return csvWriter2.writeRecords(table2);
           // }
         })
+        
         .then(async () => {
           appendStart(req, filename, date, type);
 
