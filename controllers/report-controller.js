@@ -459,6 +459,9 @@ exports.generate = async (req, res) => {
                 obj.paid = commission.pscomamt - balance.pscomamt
             }
         }
+
+
+        console.log("OBJJJJJJ",obj)
         newRows.push(obj);
 
 
