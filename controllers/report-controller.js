@@ -27,7 +27,6 @@ const psmbradr = db.psmbradr;
 const psagtapl = db.psagtapl
 const psdsgpar = db.psdsgpar
 const psprdpar = db.psprdpar
-const psconmas = db.psconmas
 const psconpsn = db.psconpsn
 const psconcom = db.psconcom
 const psconcmb = db.psconcmb
