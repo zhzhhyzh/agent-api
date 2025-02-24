@@ -91,7 +91,7 @@ exports.generate = async (req, res) => {
                 end_date = new Date(to);
                 end_date.setHours(23, 59, 59, 999);
             } else {
-                return returnError(req, 500, "DATERANGEISREQUIRED", res);
+                // return returnError(req, 500, "DATERANGEISREQUIRED", res);
             }
         }
     } else if (type == "L") {
@@ -192,7 +192,7 @@ exports.generate = async (req, res) => {
             start_date2.setHours(0, 0, 0, 0);
 
             if (to2 && !_.isEmpty('' + to2)) {
-                let end_date2 = new Date(to2);
+             end_date2 = new Date(to2);
                 end_date2.setHours(23, 59, 59, 999);
             } else end_date2 = false;
         } else {
