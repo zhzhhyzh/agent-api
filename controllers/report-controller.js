@@ -232,6 +232,144 @@ exports.generate = async (req, res) => {
             // if (start_date) mbrOption[Op.and].push({ psmbrtad: { [Op.gte]: start_date } });
             // if (end_date) mbrOption[Op.and].push({ psmbrtad: { [Op.lte]: end_date } });
 
+            try {
+                // const mbr = await psmbrprf.findOne({
+                //     where: { psmbruid: obj.psmbruid,},
+                //     raw: true,
+                // });
+
+                // if (!mbr) {
+                //     console.log(`No member found for UID: ${obj.psmbruid}`);
+                //     continue; // Safe to use here since it's still in the same loop scope
+                // }
+
+                // mbr.id = mbr.psmbruid;
+                // let id = mbr.psaplref;
+
+                const application = await psagtapl.findOne({
+                    where: { psaplref: obj.psaplref },
+                    raw: true,
+                });
+
+                if (!application) {
+                    console.log(`No application found for REF: ${id}`);
+                    continue; // Safe here as well
+                }
+
+                const psmbrbnkobj = await psmbrbnk.findOne({
+                    where: { psaplref: obj.psaplref },
+                    raw: true,
+                });
+
+                const psmbradrobj = await psmbradr.findOne({
+                    where: { psaplref: obj.psaplref, psadrtyp: "REG" },
+                    raw: true,
+                });
+
+                const psmbradrh = await psmbradr.findOne({
+                    where: { psaplref: obj.psaplref, psadrtyp: "HOME" },
+                    raw: true,
+                });
+
+
+                // Assign values or empty strings for the "HOME" address fields
+                if (psmbradrh) {
+                    obj.psadrad1h = psmbradrh.psadrad1 || "";
+                    obj.psadrad2h = psmbradrh.psadrad2 || "";
+                    obj.psadrad3h = psmbradrh.psadrad3 || "";
+                    obj.psadrad4h = psmbradrh.psadrad4 || "";
+                    obj.psadradph = psmbradrh.psadradp || "";
+                    obj.psadradch = psmbradrh.psadradc || "";
+                    obj.psadradsh = psmbradrh.psadrads || "";
+                } else {
+                    obj.psadrad1h = "";
+                    obj.psadrad2h = "";
+                    obj.psadrad3h = "";
+                    obj.psadrad4h = "";
+                    obj.psadradph = "";
+                    obj.psadradch = "";
+                    obj.psadradsh = "";
+                }
+
+                // Format dates
+                obj.psmbrtad = await common.formatDate(obj.psmbrtad, "-");
+                application.psaplstd = await common.formatDate(application.psaplstd, "-");
+
+                let recruited_by = application.psaplrcb;
+                const recruited_by_application = await psagtapl.findOne({
+                    where: { psaplidn: application.psaplrcb },
+                    raw: true,
+                });
+
+                if (recruited_by_application) {
+                    const member = await psmbrprf.findOne({
+                        where: { psaplref: recruited_by_application.psaplref },
+                        raw: true,
+                    });
+
+                    if (member) {
+                        let dsg = await psdsgpar.findOne({
+                            where: { psdsgcde: member.psmbrtyp },
+                            raw: true,
+                        });
+
+                        recruited_by = `${member.psmbruid} (${member.psmbrnme}) ${dsg ? dsg.psdsgdsc : member.psmbrtyp}`;
+                    }
+                }
+
+                // Additional user status logic
+                if (obj.psmbrtyp) {
+                    const mbrtyp = await psdsgpar.findOne({
+                        where: { psdsgcde: obj.psmbrtyp },
+                        raw: true,
+                    });
+                    obj.psmbrtypdsc = mbrtyp ? mbrtyp.psdsgdsc : mbr.psmbrtyp;
+                }
+
+              obj = Object.assign({},  application, psmbrbnkobj, psmbradrobj,obj);
+
+
+                obj.psmbrtad = await common.formatDate(obj.psmbrtad, "-")
+                  if (!_.isEmpty(obj.psaplacd)) {
+                        let gencode = await common.retrieveSpecificGenCodes(
+                          req,
+                          "ACADEMIC",
+                          obj.psaplacd
+                        );
+                        obj.psaplacddsc = gencode.prgedesc ? gencode.prgedesc : "";
+                      }
+                  if (!_.isEmpty(obj.psadrads)) {
+                        let gencode = await common.retrieveSpecificGenCodes(
+                          req,
+                          "STATE",
+                          obj.psadrads
+                        );
+                        obj.psadradsdsc = gencode.prgedesc ? gencode.prgedesc : "";
+                      }
+                  if (!_.isEmpty(obj.psmbrbnk)) {
+                        let gencode = await common.retrieveSpecificGenCodes(
+                          req,
+                          "BANK",
+                          obj.psmbrbnk
+                        );
+                        obj.psmbrbnkdsc = gencode.prgedesc ? gencode.prgedesc : "";
+                      }
+                // returnSuccess(
+                //     200,
+                //     {
+                //         recruited_by,
+                //         ...mbr,
+                //         ...obj,
+                //         ...application,
+                //         ...psmbrbnkobj,
+                //         ...psmbradrobj,
+                //     },
+                //     res
+                // );
+            } catch (err) {
+                console.error(err);
+                return returnError(req, 500, "UNEXPECTEDERROR", res);
+            }
         } else if (rpt_type === "SUB") {
             obj.no = i + 1
             obj.agent = (await psmbrprf.findOne({ where: { psmbruid: obj.psmbruid }, raw: true }))?.psmbrnme
