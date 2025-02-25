@@ -13,6 +13,7 @@ const fs = require('fs');
 const db_query = require('../common/db').sequelize;
 const sequelize = require("sequelize");
 const { getAllSuccessors, get_group_sales, get_personal_sales } = require("../common/member_common");
+const { psprdcde } = require("../constant/fieldNames");
 
 // Model
 const psmbrprf = db.psmbrprf;
@@ -111,16 +112,17 @@ exports.generate = async (req, res) => {
         let option = {}
         option[Op.and] = [];
         let { startDate: s, endDate: e } = getStartAndEndDate(parseInt(req.body.year), parseInt(req.body.month))
-        console.log("SSSSssssS")
         start_date = s
         end_date = e
-        option[Op.and].push({ createdAt: { [Op.lte]: end_date } })
-        option[Op.and].push({ createdAt: { [Op.gte]: start_date } })
+        if (req.body.year && req.body.month) {
 
+            option[Op.and].push({ createdAt: { [Op.lte]: end_date } })
+            option[Op.and].push({ createdAt: { [Op.gte]: start_date } })
+        }
         let members = []
-        if(req.user.psusrtyp==="ADM"){
-            members = await psmbrprf.findAll({raw:true})
-        }else{
+        if (req.user.psusrtyp === "ADM") {
+            members = await psmbrprf.findAll({ raw: true })
+        } else {
 
             if (req.body.sales_type === "P") {
                 members.push(await psmbrprf.findOne({ where: { psmbruid: req.user.psmbruid }, raw: true }))
@@ -138,7 +140,7 @@ exports.generate = async (req, res) => {
         option.psmbruid = members.map(mbr => mbr.psmbruid)
 
 
-     rows = await psconcom.findAll({
+        rows = await psconcom.findAll({
             attributes: [
                 [Sequelize.fn("MONTH", Sequelize.col("createdAt")), "month"],
                 [Sequelize.fn("YEAR", Sequelize.col("createdAt")), "year"],
@@ -160,7 +162,7 @@ exports.generate = async (req, res) => {
             // offset: from,
         });
 
-console.log("HIHIHAHA",rows)
+        console.log("HIHIHAHA", rows)
 
     } else if (rpt_type == "SUB") {
         let members = await getAllSuccessors(req.user.psmbruid, {}, true, req.user.psusrtyp === "ADM")
@@ -204,7 +206,7 @@ console.log("HIHIHAHA",rows)
     } else if (rpt_type === "CLIENT") {
         let option = {}
         if (req.query.pscifuid) option.pscifuid = req.query.pscifuid
-        if(req.user.psusrtyp==="AGT")option.psmbruid = req.user.psmbruid
+        if (req.user.psusrtyp === "AGT") option.psmbruid = req.user.psmbruid
         option[Op.and] = [];
         if (req.body.from) option[Op.and].push({ psconsbd: { [Op.gte]: start_date } });
         if (req.body.to) option[Op.and].push({ psconsbd: { [Op.lte]: end_date } });
@@ -244,6 +246,19 @@ console.log("HIHIHAHA",rows)
         if (end_date) option[Op.and].push({ psconebd: { [Op.lte]: end_date } });
 
         rows = await psconcom.findAll({ where: { psmbruid: req.body.psmbruid }, raw: true })
+    } else if (rpt_type === "SALES") {
+        let option = {}
+        option[Op.and] = [];
+        let { startDate: s, endDate: e } = getStartAndEndDate(parseInt(req.body.year), parseInt(req.body.month))
+        console.log("SSSSssssS")
+        start_date = s
+        end_date = e
+        if (req.body.year && req.body.month) {
+            option[Op.and].push({ psconsbd: { [Op.lte]: end_date } })
+            option[Op.and].push({ psconsbd: { [Op.gte]: start_date } })
+        }
+
+        rows = await psconmas.sum('psconamt', {}, { where: { ...option, pscomtyp: "P" }, raw: true })
     }
     console.log("ROWSSS", rows)
 
@@ -536,9 +551,9 @@ console.log("HIHIHAHA",rows)
                     },
                 }, raw: true
             })
-          obj.or_percentage = groupCom[0].pscompec
+            obj.or_percentage = groupCom[0].pscompec
 
-            obj.comm_hold = await psconcmb.sum('pscomamt', { where: { pscomref: commissions.map(c => c.pscomref), pscomsts: 'P' }, raw: true })
+            obj.comm_hold = await psconcmb.sum('pscomamt', { group: ["psmbruid"], where: { pscomref: commissions.map(c => c.pscomref), pscomsts: 'P' }, raw: true })
             if (obj.comm_hold == null) obj.comm_hold = 0
             obj.comm_pay = obj.netcom - obj.comm_hold
             obj.month = common.getMonthShortForm(obj.month)
@@ -589,6 +604,16 @@ console.log("HIHIHAHA",rows)
                 obj.totalOnHold = balance.pscomamt
                 obj.payAmount = commission.pscomamt - balance.pscomamt
                 obj.paid = commission.pscomamt - balance.pscomamt
+            }
+        } else if (rpt_type === "SALES") {
+            obj.no = i + 1
+            let member = await psmbrprf.findOne({ where: { psmbruid: obj.psmbruid }, raw: true })
+            obj.psmbrnme = member.psmbrnme
+            if(!obj.pscomamt) obj.pscomamt = "0.00"
+            else obj.pscomamt = await common.formatDecimal(parseFloat(obj.pscomamt))
+            let products = await psprdpar.findAll({raw:true})
+            for (var j = 0; j < products.length; j++) {
+                obj[products[j].psprdcde] = await psconmas.count('psconamt', { where: { psmbruid: obj.psmbruid, psprdcde: products[j].psprdcde, pscomtyp: "P", ...option  }, raw: true })
             }
         }
 
@@ -681,8 +706,8 @@ console.log("HIHIHAHA",rows)
         ]
     } else if (rpt_type === "VHCH") {
         header = [
-            { id: 'title', title: 'Title / Type' },
-            { id: 'psconesd', title: 'Deal Date' },
+            { id: 'no', title: 'No.' },
+            { id: 'psmbrnme', title: 'Name' },
             { id: 'client', title: 'Client / Sales Person' },
             { id: 'salesAmount', title: 'Sales Amount' },
             { id: 'pscompec', title: 'Comm % / Incentive %' },
@@ -694,6 +719,19 @@ console.log("HIHIHAHA",rows)
             { id: 'paid', title: 'Paid' },
 
         ]
+    } else if (rpt_type === "SALES") {
+        let products = await psprdpar.findAll({raw:true})
+        header = [
+            { id: 'no', title: 'No.' },
+            { id: 'psmbrnme', title: 'Name' },
+            { id: 'psconamt', title: 'Submission' },
+        ]
+
+        for (var j = 0; j < products.length; j++) {
+            header.push({ id: products[j].psprdcde, title: products[j].psprdcde })
+        }
+
+        header.push({ id: 'remarks', title: 'Remarks' })
     }
     // let report_type = await common.retrieveSpecificGenCodes(req, "RPTTYPE", rpt_type);
     let report_type = await common.retrieveSpecificGenCodes(null, 'RPTTYPE', rpt_type);
@@ -755,7 +793,7 @@ console.log("HIHIHAHA",rows)
             yy_start + '/' + _.padStart(mm_start, '2', '0') + '/' + _.padStart(dd_start, '2', '0') + " - " +
             yy_end + '/' + _.padStart(mm_end, '2', '0') + '/' + _.padStart(dd_end, '2', '0');
 
-            // DATE ISSUE
+    // DATE ISSUE
     console.log(newRows, "NEWRRROOOOWSSSSs")
     common.writeReport(req, header, newRows, rpthis, filename, type, date, "CSV", null, null, null).catch(err => {
         console.log(err);
