@@ -138,7 +138,7 @@ exports.generate = async (req, res) => {
         option.psmbruid = members.map(mbr => mbr.psmbruid)
 
 
-        const rows = await psconcom.findAll({
+     rows = await psconcom.findAll({
             attributes: [
                 [Sequelize.fn("MONTH", Sequelize.col("createdAt")), "month"],
                 [Sequelize.fn("YEAR", Sequelize.col("createdAt")), "year"],
