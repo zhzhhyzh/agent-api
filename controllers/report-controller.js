@@ -536,6 +536,7 @@ console.log("HIHIHAHA",rows)
                     },
                 }, raw: true
             })
+          obj.or_percentage = groupCom[0].pscompec
 
             obj.comm_hold = await psconcmb.sum('pscomamt', { where: { pscomref: commissions.map(c => c.pscomref), pscomsts: 'P' }, raw: true })
             if (obj.comm_hold == null) obj.comm_hold = 0
@@ -636,11 +637,11 @@ console.log("HIHIHAHA",rows)
             { id: 'submission_personal', title: 'Submission' },
             { id: 'pscompec', title: 'Level %' },
             { id: 'personal_total', title: 'Personal (RM)' },
-            { id: 'overriding', title: 'Over-Riding' },
-            { id: 'submission', title: 'Submission' },
+            // { id: 'overriding', title: 'Over-Riding' },
+            { id: 'submission_group', title: 'Submission' },
             { id: 'or_percentage', title: 'OR %' },
-            { id: 'or_amount', title: 'OR (RM)' },
-            { id: 'net_comm', title: 'Net Comm.' },
+            { id: 'overriding', title: 'OR (RM)' },
+            { id: 'submission_group', title: 'Net Comm.' },
             { id: 'comm_hold', title: 'Comm. Hold' },
             { id: 'comm_pay', title: 'Comm. Pay' },
         ]
