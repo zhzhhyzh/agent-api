@@ -233,8 +233,8 @@ console.log("HIHIHAHA",rows)
             }
         }
 
-        if (start_date2) option[Op.and].push({ psconesd: { [Op.gte]: start_date2 } });
-        if (end_date2) option[Op.and].push({ psconesd: { [Op.lte]: end_date2 } });
+        if (from2) option[Op.and].push({ psconesd: { [Op.gte]: start_date2 } });
+        if (to2) option[Op.and].push({ psconesd: { [Op.lte]: end_date2 } });
 
         rows = await psconmas.findAll({ where: option, raw: true })
     } else if (rpt_type === "VHCH") {
