@@ -204,10 +204,10 @@ console.log("HIHIHAHA",rows)
     } else if (rpt_type === "CLIENT") {
         let option = {}
         if (req.query.pscifuid) option.pscifuid = req.query.pscifuid
-        option.psmbruid = req.user.psmbruid
+        if(req.user.psusrtyp==="AGT")option.psmbruid = req.user.psmbruid
         option[Op.and] = [];
-        if (start_date) option[Op.and].push({ psconsbd: { [Op.gte]: start_date } });
-        if (end_date) option[Op.and].push({ psconsbd: { [Op.lte]: end_date } });
+        if (req.body.from) option[Op.and].push({ psconsbd: { [Op.gte]: start_date } });
+        if (req.body.to) option[Op.and].push({ psconsbd: { [Op.lte]: end_date } });
 
 
         // DEAL DATE FILTER
@@ -755,6 +755,7 @@ console.log("HIHIHAHA",rows)
             yy_start + '/' + _.padStart(mm_start, '2', '0') + '/' + _.padStart(dd_start, '2', '0') + " - " +
             yy_end + '/' + _.padStart(mm_end, '2', '0') + '/' + _.padStart(dd_end, '2', '0');
 
+            // DATE ISSUE
     console.log(newRows, "NEWRRROOOOWSSSSs")
     common.writeReport(req, header, newRows, rpthis, filename, type, date, "CSV", null, null, null).catch(err => {
         console.log(err);
