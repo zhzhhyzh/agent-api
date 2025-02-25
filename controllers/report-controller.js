@@ -118,12 +118,17 @@ exports.generate = async (req, res) => {
         option[Op.and].push({ createdAt: { [Op.gte]: start_date } })
 
         let members = []
-        if (req.body.sales_type === "P") {
-            members.push(await psmbrprf.findOne({ where: { psmbruid: req.user.psmbruid }, raw: true }))
-            // option.psmbruid = req.user.psmbruid
-        } else {
-            members = await getAllSuccessors(req.user.psmbruid, {}, true, req.user.psusrtyp === "ADM").map(m => m.psmbruid)
-            // option.psmbruid = await getAllSuccessors(req.user.psmbruid, {}, true, req.user.psusrtyp === "ADM").map(m=>m.psmbruid)
+        if(req.user.psusrtyp==="ADM"){
+            members = await psmbrprf.findAll({raw:true})
+        }else{
+
+            if (req.body.sales_type === "P") {
+                members.push(await psmbrprf.findOne({ where: { psmbruid: req.user.psmbruid }, raw: true }))
+                // option.psmbruid = req.user.psmbruid
+            } else {
+                members = await getAllSuccessors(req.user.psmbruid, {}, true, req.user.psusrtyp === "ADM")
+                // option.psmbruid = await getAllSuccessors(req.user.psmbruid, {}, true, req.user.psusrtyp === "ADM").map(m=>m.psmbruid)
+            }
         }
 
         if (req.body.psaplrcb) {
