@@ -490,7 +490,7 @@ console.log("HIHIHAHA",rows)
                             getStartAndEndDate(obj.year, obj.month).endDate,
                         ],
                     },
-                    ...option,
+                    // ...option,
                     pscomtyp: "O",
 
                 }, raw: true,
