@@ -434,7 +434,7 @@ console.log("HIHIHAHA",rows)
                             getStartAndEndDate(obj.year, obj.month).endDate,
                         ],
                     },
-                    ...option,
+                    // ...option,
                     psmbruid: obj.psmbruid,
                     pscomtyp: "P",
 
