@@ -424,7 +424,7 @@ console.log("HIHIHAHA",rows)
                 }, raw: true
             })
             if (com) obj.pscompec = await common.formatDecimal(parseFloat(com.pscompec))
-            else obj.pscompec = null
+            else obj.pscompec = "-"
 
             const { count: pCount, rows: pCom } = await psconcom.findAndCountAll({
                 where: {
