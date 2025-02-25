@@ -110,7 +110,9 @@ exports.generate = async (req, res) => {
 
         let option = {}
         option[Op.and] = [];
-        let { start_date, end_date } = getStartAndEndDate(req.body.year, req.body.month)
+        let { start_date: s, end_date: e } = getStartAndEndDate(req.body.year, req.body.month)
+        start_date = s
+        end_date = e
         option[Op.and].push({ createdAt: { [Op.lte]: end_date } })
         option[Op.and].push({ createdAt: { [Op.gte]: start_date } })
 
