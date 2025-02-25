@@ -156,8 +156,8 @@ exports.generate = async (req, res) => {
             ],
             where: { ...option, },
             raw: true,
-            limit: parseInt(limit),
-            offset: from,
+            // limit: parseInt(limit),
+            // offset: from,
         });
 
 
