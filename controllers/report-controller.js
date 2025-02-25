@@ -99,13 +99,13 @@ exports.generate = async (req, res) => {
         end_date = new Date()
         end_date.setHours(23, 59, 59, 999);
     }
-    
+
 
     if (rpt_type == "AGT") {
         let option = {}
-        if(req.body.psaplrcb) option.psaplrcb = req.body.psaplrcb
-        if(req.body.psmbrtyp) option.psmbrtyp = req.body.psmbrtyp
-        rows = await getAllSuccessors(req.user.psmbruid, { createdAt: {[Op.gte]:start_date,[Op.lte]:end_date, }}, true, req.user.psusrtyp === "ADM")
+        if (req.body.psaplrcb) option.psaplrcb = req.body.psaplrcb
+        if (req.body.psmbrtyp) option.psmbrtyp = req.body.psmbrtyp
+        rows = await getAllSuccessors(req.user.psmbruid, { createdAt: { [Op.gte]: start_date, [Op.lte]: end_date, } }, true, req.user.psusrtyp === "ADM")
     } else if (rpt_type == "COM") {
 
         let option = {}
@@ -117,23 +117,42 @@ exports.generate = async (req, res) => {
         option[Op.and].push({ createdAt: { [Op.lte]: end_date } })
         option[Op.and].push({ createdAt: { [Op.gte]: start_date } })
 
-        rows = await psconcom.findAll({
+        let members = []
+        if(req.body.sales_type==="P"){
+            members.push(await psmbrprf.findOne({where:{psmbruid:req.user.psmbruid},raw:true}))
+            // option.psmbruid = req.user.psmbruid
+        }else{
+           members = await getAllSuccessors(req.user.psmbruid, {}, true, req.user.psusrtyp === "ADM").map(m=>m.psmbruid)
+            // option.psmbruid = await getAllSuccessors(req.user.psmbruid, {}, true, req.user.psusrtyp === "ADM").map(m=>m.psmbruid)
+        }
+
+        if(req.body.psaplrcb){
+          members.filter(m=>m.psaplrcb===req.body.psaplrcb)
+        }
+
+        option.psmbruid = members.map(mbr=>mbr.psmbruid)
+
+        
+        const rows = await psconcom.findAll({
             attributes: [
-                //    [Sequelize.fn("MONTH", Sequelize.col("createdAt")), "month"],
-                //    [Sequelize.fn("YEAR", Sequelize.col("createdAt")), "year"],
+                [Sequelize.fn("MONTH", Sequelize.col("createdAt")), "month"],
+                [Sequelize.fn("YEAR", Sequelize.col("createdAt")), "year"],
                 [Sequelize.fn("SUM", Sequelize.col("pscomamt")), "totalCommission"],
                 "psmbruid",
-                "pscompec"
+                // "pscompec"
             ],
-            group: [ "psmbruid", "pscompec"
+            group: [Sequelize.fn("YEAR", Sequelize.col("createdAt")), Sequelize.fn("MONTH", Sequelize.col("createdAt")), "psmbruid"
+                // "pscompec"
 
             ],
             order: [
-                //    [Sequelize.fn("YEAR", Sequelize.col("createdAt")), "ASC"],
-                //    [Sequelize.fn("MONTH", Sequelize.col("createdAt")), "ASC"],
+                [Sequelize.fn("YEAR", Sequelize.col("createdAt")), "ASC"],
+                [Sequelize.fn("MONTH", Sequelize.col("createdAt")), "ASC"],
             ],
-            where: { ...option, pscomtyp: req.body.sales_type==="P"?"P":"O" },
-            raw: true
+            where: { ...option, },
+            raw: true,
+            limit: parseInt(limit),
+            offset: from,
         });
 
 
@@ -141,7 +160,7 @@ exports.generate = async (req, res) => {
     } else if (rpt_type == "SUB") {
         let members = await getAllSuccessors(req.user.psmbruid, {}, true, req.user.psusrtyp === "ADM")
         let option = {}
-       andCon = [];
+        andCon = [];
         if (from) andCon.push({ psconsbd: { [Op.gte]: start_date } });
         if (to) andCon.push({ psconsbd: { [Op.lte]: end_date } });
 
@@ -196,7 +215,7 @@ exports.generate = async (req, res) => {
             start_date2.setHours(0, 0, 0, 0);
 
             if (to2 && !_.isEmpty('' + to2)) {
-             end_date2 = new Date(to2);
+                end_date2 = new Date(to2);
                 end_date2.setHours(23, 59, 59, 999);
             } else end_date2 = false;
         } else {
@@ -220,8 +239,8 @@ exports.generate = async (req, res) => {
         if (end_date) option[Op.and].push({ psconebd: { [Op.lte]: end_date } });
 
         rows = await psconcom.findAll({ where: { psmbruid: req.body.psmbruid }, raw: true })
-    }   
-    console.log("ROWSSS",rows)
+    }
+    console.log("ROWSSS", rows)
 
     let newRows = [];
     for (var i = 0; i < rows.length; i++) {
@@ -329,34 +348,34 @@ exports.generate = async (req, res) => {
                     obj.psmbrtypdsc = mbrtyp ? mbrtyp.psdsgdsc : mbr.psmbrtyp;
                 }
 
-              obj = Object.assign({},  application, psmbrbnkobj, psmbradrobj,obj);
+                obj = Object.assign({}, application, psmbrbnkobj, psmbradrobj, obj);
 
 
                 obj.psmbrtad = await common.formatDate(obj.psmbrtad, "-")
-                  if (!_.isEmpty(obj.psaplacd)) {
-                        let gencode = await common.retrieveSpecificGenCodes(
-                          req,
-                          "ACADEMIC",
-                          obj.psaplacd
-                        );
-                        obj.psaplacddsc = gencode.prgedesc ? gencode.prgedesc : "";
-                      }
-                  if (!_.isEmpty(obj.psadrads)) {
-                        let gencode = await common.retrieveSpecificGenCodes(
-                          req,
-                          "STATE",
-                          obj.psadrads
-                        );
-                        obj.psadradsdsc = gencode.prgedesc ? gencode.prgedesc : "";
-                      }
-                  if (!_.isEmpty(obj.psbnknme)) {
-                        let gencode = await common.retrieveSpecificGenCodes(
-                          req,
-                          "BANK",
-                          obj.psbnknme
-                        );
-                        obj.psbnknmedsc = gencode.prgedesc ? gencode.prgedesc : "";
-                      }
+                if (!_.isEmpty(obj.psaplacd)) {
+                    let gencode = await common.retrieveSpecificGenCodes(
+                        req,
+                        "ACADEMIC",
+                        obj.psaplacd
+                    );
+                    obj.psaplacddsc = gencode.prgedesc ? gencode.prgedesc : "";
+                }
+                if (!_.isEmpty(obj.psadrads)) {
+                    let gencode = await common.retrieveSpecificGenCodes(
+                        req,
+                        "STATE",
+                        obj.psadrads
+                    );
+                    obj.psadradsdsc = gencode.prgedesc ? gencode.prgedesc : "";
+                }
+                if (!_.isEmpty(obj.psbnknme)) {
+                    let gencode = await common.retrieveSpecificGenCodes(
+                        req,
+                        "BANK",
+                        obj.psbnknme
+                    );
+                    obj.psbnknmedsc = gencode.prgedesc ? gencode.prgedesc : "";
+                }
                 // returnSuccess(
                 //     200,
                 //     {
@@ -376,14 +395,14 @@ exports.generate = async (req, res) => {
         } else if (rpt_type === "SUB") {
             obj.no = i + 1
             obj.agent = (await psmbrprf.findOne({ where: { psmbruid: obj.psmbruid }, raw: true }))?.psmbrnme
-           let client = await pscifmas.findOne({ where: { pscifuid: obj.pscifuid}, raw: true })
-          if(obj.pscomtrc)  obj.pscomtrc = await common.formatDate(obj.pscomtrc, "-")
-         if(obj.pscomtrn)   obj.pscomtrn = await common.formatDate(obj.pscomtrn, "-")
-          if(obj.psconsbd)  obj.psconsbd = await common.formatDate(obj.psconsbd, "-")
-          if(obj.psconesd)  obj.psconesd = await common.formatDate(obj.psconesd, "-")
-            
-       if(client)     obj.pscifnme = client.pscifnme
-           
+            let client = await pscifmas.findOne({ where: { pscifuid: obj.pscifuid }, raw: true })
+            if (obj.pscomtrc) obj.pscomtrc = await common.formatDate(obj.pscomtrc, "-")
+            if (obj.pscomtrn) obj.pscomtrn = await common.formatDate(obj.pscomtrn, "-")
+            if (obj.psconsbd) obj.psconsbd = await common.formatDate(obj.psconsbd, "-")
+            if (obj.psconesd) obj.psconesd = await common.formatDate(obj.psconesd, "-")
+
+            if (client) obj.pscifnme = client.pscifnme
+
         } else if (rpt_type === "COM") {
             obj.no = i + 1
             obj.pscompec = parseFloat(obj.pscompec).toFixed(2)
@@ -406,6 +425,66 @@ exports.generate = async (req, res) => {
                 }, raw: true
             })
 
+            //////
+
+            let com = await psconcom.findOne({
+                where: {
+                    ...option, psmbruid: obj.psmbruid, pscomtyp: "P", createdAt:
+                    {
+                        [Sequelize.Op.between]: [
+                            new Date(obj.year, obj.month - 1, 1), new Date(obj.year, obj.month, 0)
+                        ],
+                    }
+                }, raw: true
+            })
+            if (com) obj.pscompec = await common.formatDecimal(parseFloat(com.pscompec))
+            else obj.pscompec = null
+
+            const { count: pCount, rows: pCom } = await psconcom.findAndCountAll({
+                where: {
+                    createdAt: {
+                        [Sequelize.Op.between]: [
+                            getStartAndEndDate(obj.year, obj.month).startDate,
+                            getStartAndEndDate(obj.year, obj.month).endDate,
+                        ],
+                    },
+                    ...option,
+                    psmbruid: obj.psmbruid,
+                    pscomtyp: "P",
+
+                }, raw: true,
+
+            });
+
+            let submission_personal = 0
+
+            let done2 = []
+            for (var k = 0; k < pCom.length; k++) {
+                if (!done2.find(d => d === pCom[k].psconuid)) {
+
+                    let com = await psconmas.findOne({ where: { psconuid: pCom[k].psconuid }, raw: true })
+                    if (com) {
+                        submission_personal += parseFloat(com.psconamt)
+                        done2.push(com.psconuid)
+                    }
+                }
+            }
+            obj.submission_personal = submission_personal
+
+            obj.personal_total = await psconcom.sum('pscomamt', {
+                where: {
+                    psmbruid: obj.psmbruid, createdAt: {
+                        [Sequelize.Op.between]: [
+                            getStartAndEndDate(obj.year, obj.month).startDate,
+                            getStartAndEndDate(obj.year, obj.month).endDate,
+                        ],
+                    }, pscomtyp: "P",
+                }, raw: true
+            })
+
+            if (!obj.personal_total) obj.personal_total = "0.00"
+
+            ///////
             let bank = await psmbrbnk.findOne({ where: { psaplref: member.psaplref }, raw: true })
             obj.psbnkacn = bank.psbnkacn
             obj.psbnknme = bank.psbnknme
@@ -459,7 +538,7 @@ exports.generate = async (req, res) => {
             obj.psconstsdsc = status && status.prgedesc ? status.prgedesc : '';
             let product = await psprdpar.findOne({ where: { psprdcde: obj.psprdcde }, raw: true })
             obj.psprddsc = product && product.psprddsc ? product.psprddsc : '';
-      
+
         } else if (rpt_type === "VHCH") {
             let contract = await psconmas.findOne({ where: { psconuid: obj.psconuid }, raw: true })
             obj.psconesd = await common.formatDate(contract.psconesd, "-")
@@ -487,7 +566,7 @@ exports.generate = async (req, res) => {
         }
 
 
-        console.log("OBJJJJJJ",obj)
+        console.log("OBJJJJJJ", obj)
         newRows.push(obj);
 
 
@@ -700,8 +779,8 @@ exports.generate = async (req, res) => {
             yy_start + '/' + _.padStart(mm_start, '2', '0') + '/' + _.padStart(dd_start, '2', '0') + " - " +
             yy_end + '/' + _.padStart(mm_end, '2', '0') + '/' + _.padStart(dd_end, '2', '0');
 
-            console.log(newRows,"NEWRRROOOOWSSSSs")
-    common.writeReport(req, header, newRows, rpthis, filename, type, date, "CSV",null, null,null).catch(err => {
+    console.log(newRows, "NEWRRROOOOWSSSSs")
+    common.writeReport(req, header, newRows, rpthis, filename, type, date, "CSV", null, null, null).catch(err => {
         console.log(err);
     });
 
