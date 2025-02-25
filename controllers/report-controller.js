@@ -160,7 +160,7 @@ exports.generate = async (req, res) => {
             // offset: from,
         });
 
-
+console.log("HIHIHAHA",rows)
 
     } else if (rpt_type == "SUB") {
         let members = await getAllSuccessors(req.user.psmbruid, {}, true, req.user.psusrtyp === "ADM")
