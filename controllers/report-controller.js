@@ -386,7 +386,7 @@ exports.generate = async (req, res) => {
            
         } else if (rpt_type === "COM") {
             obj.no = i + 1
-            obj.pscompec = obj.pscompec.toFixed(2)
+            obj.pscompec = parseFloat(obj.pscompec).toFixed(2)
             let member = await psmbrprf.findOne({ where: { psmbruid: rows[i].psmbruid }, raw: true })
             obj.psmbrnme = member.psmbrnme
             let appl = await psagtapl.findOne({ where: { psaplref: member.psaplref }, raw: true })
