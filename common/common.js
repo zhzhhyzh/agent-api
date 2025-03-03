@@ -580,7 +580,7 @@ async function writeReport(
 
       let csvWriter2 = null
       console.log("CSVVV",csvWriter1)
-      if (table2) {
+      if (header2.length>0) {
 
 
         csvWriter2 = createCsvWriter({
@@ -594,10 +594,10 @@ async function writeReport(
       csvWriter1.writeRecords(table1)
         .then(() => {
           console.log(table1,"TABLEEEEee1")
-          // if (table2) {
-          //   fs.appendFileSync(`${filePath}`, "\n\n"); // Blank line between tables
-          //   return csvWriter2.writeRecords(table2);
-          // }
+          if (header2.length>0) {
+            fs.appendFileSync(`${filePath}`, "\n\n"); // Blank line between tables
+            return csvWriter2.writeRecords(table2);
+          }
         })
         
         .then(async () => {

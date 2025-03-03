@@ -242,10 +242,17 @@ exports.generate = async (req, res) => {
     } else if (rpt_type === "VHCH") {
         let option = {}
         option[Op.and] = [];
-        if (start_date) option[Op.and].push({ psconebd: { [Op.gte]: start_date } });
-        if (end_date) option[Op.and].push({ psconebd: { [Op.lte]: end_date } });
+        if (req.body.from) option[Op.and].push({ psconebd: { [Op.gte]: new Date(start_date) } });
+        if (req.body.to) option[Op.and].push({ psconebd: { [Op.lte]: new Date(end_date) } });
 
-        rows = await psconcom.findAll({ where: { psmbruid: req.body.psmbruid }, raw: true })
+
+        if(req.user.psusrtyp==="AGT"){
+            option.psmbruid = req.user.psmbruid
+        }
+        rows = await psconcom.findAll({ where: { ...option, pscomtyp: "P" }, raw: true })
+        rows2 = await psconcom.findAll({ where: {...option, pscomtyp: "O" }, raw: true })
+
+
     } else if (rpt_type === "SALES") {
         let option = {}
         option[Op.and] = [];
@@ -263,6 +270,7 @@ exports.generate = async (req, res) => {
     console.log("ROWSSS", rows)
 
     let newRows = [];
+    let newRows2 = []
     for (var i = 0; i < rows.length; i++) {
         let obj = rows[i];
         if (rpt_type === "AGT") {
@@ -584,51 +592,88 @@ exports.generate = async (req, res) => {
         } else if (rpt_type === "VHCH") {
             let contract = await psconmas.findOne({ where: { psconuid: obj.psconuid }, raw: true })
             obj.psconesd = await common.formatDate(contract.psconesd, "-")
-            if (obj.pscomtyp === "P") {
+            // if (obj.pscomtyp === "P") {
 
-                let member = await psmbrprf.findAll({ where: { psmbruid: obj.psmbruid }, raw: true })
-                obj.title = member.psmbrtyp
-                let client = await pscifmas.findOne({ where: { pscifuid: obj.pscifuid }, raw: true })
-                obj.client = client.pscifnme
-            } else if (obj.pscomtyp === "O") {
-                obj.title = "OR"
-                let salesPerson = await psmbrprf.findOne({ where: { psmbruid: contract.psmbruid }, raw: true })
-                obj.salesPerson = salesPerson.psmbrnme
-            }
+            let member = await psmbrprf.findOne({ where: { psmbruid: obj.psmbruid }, raw: true })
+            obj.title = member.psmbrtyp
+            let client = await pscifmas.findOne({ where: { pscifuid: obj.pscifuid }, raw: true })
+            obj.client = client.pscifnme
+            // } else if (obj.pscomtyp === "O") {
+            //     obj.title = "OR"
+            //     let salesPerson = await psmbrprf.findOne({ where: { psmbruid: contract.psmbruid }, raw: true })
+            //     obj.salesPerson = salesPerson.psmbrnme
+            // }
             obj.salesAmount = contract.psconamt
-            obj.pscompec = commission.pscompec
-            obj.pscomamt = commission.pscomamt
             let balance = await psconcmb.findOne({ where: { psconuid: obj.psconuid, }, raw: true })
             if (balance) {
-                obj.onHoldFreq = balance.pscompec
-                obj.totalOnHold = balance.pscomamt
+                obj.onHoldFreq = parseFloat(balance.pscompec)
+                obj.totalOnHold = parseFloat(balance.pscomamt)
                 obj.payAmount = commission.pscomamt - balance.pscomamt
                 obj.paid = commission.pscomamt - balance.pscomamt
             }
+
+            obj.psprdcde = contract.psprdcde
         } else if (rpt_type === "SALES") {
             obj.no = i + 1
             let member = await psmbrprf.findOne({ where: { psmbruid: obj.psmbruid }, raw: true })
             obj.psmbrnme = member.psmbrnme
-            if(!obj.pscomamt) obj.pscomamt = "0.00"
+            if (!obj.pscomamt) obj.pscomamt = "0.00"
             else obj.pscomamt = await common.formatDecimal(parseFloat(obj.pscomamt))
-            let products = await psprdpar.findAll({raw:true})
+            let products = await psprdpar.findAll({ raw: true })
             for (var j = 0; j < products.length; j++) {
-                obj[products[j].psprdcde] = await psconmas.count('psconamt', { where: { psmbruid: obj.psmbruid, psprdcde: products[j].psprdcde, pscomtyp: "P", ...option  }, raw: true })
+                obj[products[j].psprdcde] = await psconmas.count('psconamt', { where: { psmbruid: obj.psmbruid, psprdcde: products[j].psprdcde, pscomtyp: "P", ...option }, raw: true })
             }
         }
 
 
-        console.log("OBJJJJJJ", obj)
         newRows.push(obj);
+
 
 
 
     }
 
+    if (rpt_type === "VHCH") {
+        for (var i = 0; i < rows2.length; i++) {
 
+            let obj = {}
+            let contract = await psconmas.findOne({ where: { psconuid: obj.psconuid }, raw: true })
+            obj.psconesd = await common.formatDate(contract.psconesd, "-")
+            // if (obj.pscomtyp === "P") {
+
+            let member = await psmbrprf.findOne({ where: { psmbruid: obj.psmbruid }, raw: true })
+            obj.title = member.psmbrtyp
+
+            let salesMember = await psmbrprf.findOne({ where: { psmbruid: obj.psmbruid }, raw: true })
+
+            if(salesMember)obj.salesPerson = salesMember.psmbrnme
+
+            obj.pscompec = common.formatDecimal(parseFloat(obj.pscompec))
+            obj.pscomamt = common.formatDecimal(parseFloat(obj.pscomamt))
+            obj.psprdcde = contract.psprdcde
+
+            // } else if (obj.pscomtyp === "O") {
+            //     obj.title = "OR"
+            //     let salesPerson = await psmbrprf.findOne({ where: { psmbruid: contract.psmbruid }, raw: true })
+            //     obj.salesPerson = salesPerson.psmbrnme
+            // }
+            obj.salesAmount = contract.psconamt
+            let balance = await psconcmb.findOne({ where: { psconuid: obj.psconuid, }, raw: true })
+            if (balance) {
+                obj.onHoldFreq = parseFloat(balance.pscompec)
+                obj.totalOnHold = parseFloat(balance.pscomamt)
+                obj.payAmount = commission.pscomamt - balance.pscomamt
+                obj.paid = commission.pscomamt - balance.pscomamt
+            }
+
+            newRows2.push(obj)
+        }
+    }
     // Write to Excel
     let header = [
     ];
+
+    let header2 = []
 
     if (rpt_type == "AGT") {
         header = [
@@ -707,20 +752,38 @@ exports.generate = async (req, res) => {
     } else if (rpt_type === "VHCH") {
         header = [
             { id: 'no', title: 'No.' },
-            { id: 'psmbrnme', title: 'Name' },
-            { id: 'client', title: 'Client / Sales Person' },
+            { id: 'psmbrtyp', title: 'Title' },
+            { id: 'psconesd', title: 'Deal Date' },
+            { id: 'client', title: 'Client' },
             { id: 'salesAmount', title: 'Sales Amount' },
-            { id: 'pscompec', title: 'Comm % / Incentive %' },
-            { id: 'pscomamt', title: 'Comm Amount / Incentive Amt' },
-            { id: 'psprdpar', title: 'Comm Pay Details' },
+            { id: 'pscompec', title: 'Comm %' },
+            { id: 'pscomamt', title: 'Comm Amount' },
+            { id: 'psprdcde', title: 'Comm Pay Details' },
             { id: 'onHoldFreq', title: 'Comm On Hold Frequency' },
             { id: 'totalOnHold', title: 'Total On Hold' },
             { id: 'payAmount', title: 'Pay Amount' },
             { id: 'paid', title: 'Paid' },
 
         ]
+
+        header2 = [
+            { id: 'no', title: 'No.' },
+            { id: 'psmbrtyp', title: 'Title' },
+            { id: 'psconesd', title: 'Deal Date' },
+            { id: 'salesPerson', title: 'Sales Person' },
+            { id: 'salesAmount', title: 'Sales Amount' },
+            { id: 'pscompec', title: 'Incentive %' },
+            { id: 'pscomamt', title: 'Incentive Amt' },
+            { id: 'psprdcde', title: 'Incentive Pay Details' },
+            { id: 'onHoldFreq', title: 'Comm On Hold Frequency' },
+            { id: 'totalOnHold', title: 'Total On Hold' },
+            { id: 'payAmount', title: 'Pay Amount' },
+            { id: 'paid', title: 'Paid' },
+
+        ]
+
     } else if (rpt_type === "SALES") {
-        let products = await psprdpar.findAll({raw:true})
+        let products = await psprdpar.findAll({ raw: true })
         header = [
             { id: 'no', title: 'No.' },
             { id: 'psmbrnme', title: 'Name' },
@@ -794,8 +857,7 @@ exports.generate = async (req, res) => {
             yy_end + '/' + _.padStart(mm_end, '2', '0') + '/' + _.padStart(dd_end, '2', '0');
 
     // DATE ISSUE
-    console.log(newRows, "NEWRRROOOOWSSSSs")
-    common.writeReport(req, header, newRows, rpthis, filename, type, date, "CSV", null, null, null).catch(err => {
+    common.writeReport(req, header, newRows, rpthis, filename, type, date, "CSV", null, header2, data2).catch(err => {
         console.log(err);
     });
 
