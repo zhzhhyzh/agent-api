@@ -768,7 +768,7 @@ exports.generate = async (req, res) => {
 
         header2 = [
             { id: 'no', title: 'No.' },
-            { id: 'psmbrtyp', title: 'Title' },
+            { id: 'pscomtyp', title: 'Type' },
             { id: 'psconesd', title: 'Deal Date' },
             { id: 'salesPerson', title: 'Sales Person' },
             { id: 'salesAmount', title: 'Sales Amount' },
