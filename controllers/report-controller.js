@@ -862,7 +862,7 @@ exports.generate = async (req, res) => {
             yy_end + '/' + _.padStart(mm_end, '2', '0') + '/' + _.padStart(dd_end, '2', '0');
 
     // DATE ISSUE
-    common.writeReport(req, header, newRows, rpthis, filename, type, date, "CSV", null, header2, data2).catch(err => {
+    common.writeReport(req, header, newRows, rpthis, filename, type, date, "CSV", null, header2, newRows2).catch(err => {
         console.log(err);
     });
 
