@@ -104,9 +104,14 @@ exports.generate = async (req, res) => {
 
     if (rpt_type == "AGT") {
         let option = {}
+        let andCon = [];
+        if (from) andCon.push({ createdAt: { [Op.gte]: start_date } });
+        if (to) andCon.push({ createdAt: { [Op.lte]: end_date } });
+        if (andCon.length > 0) option[Op.and] = andCon;
+
         if (req.body.psaplrcb) option.psaplrcb = req.body.psaplrcb
         if (req.body.psmbrtyp) option.psmbrtyp = req.body.psmbrtyp
-        rows = await getAllSuccessors(req.user.psmbruid, { createdAt: { [Op.gte]: start_date, [Op.lte]: end_date, } }, true, req.user.psusrtyp === "ADM")
+        rows = await getAllSuccessors(req.user.psmbruid, { ...option  }, true, req.user.psusrtyp === "ADM")
     } else if (rpt_type == "COM") {
 
         let option = {}
