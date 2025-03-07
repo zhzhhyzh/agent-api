@@ -39,7 +39,7 @@ const RPTPath = config.reportPath;
 
 const { PDFDocument } = require('pdf-lib');
 
-async function fillPdfForm(id) {
+async function fillPdfForm(id,filename) {
     // Load the existing PDF
     const pdfBytes = fs.readFileSync( config.samplesPath+'cp58.pdf');
     const pdfDoc = await PDFDocument.load(pdfBytes);
@@ -70,7 +70,7 @@ async function fillPdfForm(id) {
 
     // Save the modified PDF
     const modifiedPdfBytes = await pdfDoc.save();
-    fs.writeFileSync(config.reportPath+'cp58.pdf', modifiedPdfBytes);
+    fs.writeFileSync(config.reportPath+filename, modifiedPdfBytes);
     // Update to Report Table
     await prrpthis.update(
         { prrptsts: "C" },
@@ -117,7 +117,7 @@ exports.generate = async (req, res) => {
             prrptusr: req.user.psusrunm
         }).then(data => {
             rpthis = data.get({ plain: true });
-            fillPdfForm(rpthis.id).catch(err => console.log(err))
+            fillPdfForm(rpthis.id, filename).catch(err => console.log(err))
         });
 
         return returnSuccessMessage(req, 200, "REQUESTSUBMITTED", res);
