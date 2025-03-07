@@ -44,26 +44,16 @@ async function fillPdfForm(id) {
     const pdfBytes = fs.readFileSync( config.samplesPath+'cp58.pdf');
     const pdfDoc = await PDFDocument.load(pdfBytes);
 
-    // Get the form fields
-    const form = pdfDoc.getForm();
+    console.log("Checking AcroForm...");
+    const acroForm = pdfDoc.catalog.get('AcroForm');
+    console.log("AcroForm:", acroForm ? "Exists" : "Not Found");
 
-    // Get specific fields and set values
-    console.log(form);
-    // nameField.setText('2025');
-    const fields = form.getFields();
-    fields.forEach(field => {
-        field.enableReadOnly();  // Force visibility
-        field.updateAppearances(); // Refresh rendering
-    });
-    
-if (fields.length === 0) {
-    console.log("No form fields found in the PDF.");
-} else {
-    fields.forEach(field => console.log("Field name:", field.getName()));
-}
+    console.log("Checking XFA...");
+    const xfaForm = pdfDoc.catalog.get('XFA');
+    console.log("XFA Form:", xfaForm ? "Exists" : "Not Found");
 
-console.log(pdfDoc.catalog.get('AcroForm')); // Should not be undefined
-
+    console.log("Checking PDF Objects...");
+    console.log(pdfDoc.getPages()[0].node.dict); // Prints page object
 
     // const emailField = form.getTextField('email');
     // emailField.setText('johndoe@example.com');
