@@ -38,7 +38,6 @@ const pscifmas = db.pscifmas
 const RPTPath = config.reportPath;
 
 const { PDFDocument } = require('pdf-lib');
-const fs = require('fs');
 
 async function fillPdfForm(id) {
     // Load the existing PDF
