@@ -84,18 +84,18 @@ exports.generate = async (req, res) => {
         filename = "" + report_type.prgedesc;
         let dup_check = await prrpthis.findOne({
             where: {
-                prrptnme: filename + "-" + running_number + ".csv"
+                prrptnme: filename + "-" + running_number + ".pdfs"
             }, raw: true
         });
         while (dup_check) {
             running_number++;
             dup_check = await prrpthis.findOne({
                 where: {
-                    prrptnme: filename + "-" + running_number + ".csv"
+                    prrptnme: filename + "-" + running_number + ".pdf"
                 }, raw: true
             });
         }
-        filename = filename + "-" + running_number + ".csv";
+        filename = filename + "-" + running_number + ".pdf";
         // // Write to Report Table
         await prrpthis.create({
             prrptnme: filename,
