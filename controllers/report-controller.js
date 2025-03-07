@@ -100,7 +100,7 @@ exports.generate = async (req, res) => {
         // // Write to Report Table
         await prrpthis.create({
             prrptnme: filename,
-            prrpttyp: req.body.rpt_type,
+            prrpttyp: req.body.prrpttyp,
             prrptgdt: new Date(),
             prrptsts: 'P',
             prrptusr: req.user.psusrunm
