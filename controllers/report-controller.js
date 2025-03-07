@@ -48,7 +48,7 @@ async function fillPdfForm(id) {
     const form = pdfDoc.getForm();
 
     // Get specific fields and set values
-    const nameField = form.getTextField('year');
+    console.log(form.getFields());
     nameField.setText('2025');
 
     // const emailField = form.getTextField('email');
