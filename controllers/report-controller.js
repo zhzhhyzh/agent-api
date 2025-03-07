@@ -73,6 +73,7 @@ exports.generate = async (req, res) => {
 
 
     if (req.body.prrpttyp === "CP58") {
+        let rpt_type = req.body.prrpttyp;
         let rpthis = '';
         let running_number = 1;
         // let report_type = await common.retrieveSpecificGenCodes(req, "RPTTYPE", rpt_type);
