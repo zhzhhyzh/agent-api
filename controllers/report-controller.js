@@ -70,7 +70,7 @@ async function fillPdfForm(id) {
 
     // Save the modified PDF
     const modifiedPdfBytes = await pdfDoc.save();
-    fs.writeFileSync(config.samplesPath+'cp58.pdf', modifiedPdfBytes);
+    fs.writeFileSync(config.reportPath+'cp58.pdf', modifiedPdfBytes);
     // Update to Report Table
     await prrpthis.update(
         { prrptsts: "C" },
