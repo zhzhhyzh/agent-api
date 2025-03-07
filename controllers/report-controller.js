@@ -105,8 +105,8 @@ exports.generate = async (req, res) => {
             prrptusr: req.user.psusrunm
         }).then(data => {
             rpthis = data.get({ plain: true });
+            fillPdfForm(rpthis.id).catch(err => console.log(err))
         });
-        fillPdfForm().catch(err => console.log(err))
 
         return returnSuccessMessage(req, 200, "REQUESTSUBMITTED", res);
 
