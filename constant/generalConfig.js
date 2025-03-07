@@ -4,6 +4,7 @@ const backupPath = "./backups/";
 const applicationDocument = "./documents/application_document/";
 const serverIconPath = "/var/www/public/icons/";
 const announcementImagePath = "./documents/announcement_image/";
+const samplesPath = "./documents/samples/";
 
 module.exports = {
     documentTempPath: documentTempPath,
@@ -12,4 +13,6 @@ module.exports = {
     applicationDocument: applicationDocument,
     serverIconPath: serverIconPath,
     announcementImagePath: announcementImagePath,
+    samplesPath,
 }
+

@@ -37,7 +37,82 @@ const pscifmas = db.pscifmas
 // Path Variable
 const RPTPath = config.reportPath;
 
+const { PDFDocument } = require('pdf-lib');
+const fs = require('fs');
+
+async function fillPdfForm(id) {
+    // Load the existing PDF
+    const pdfBytes = fs.readFileSync( config.samplesPath+'cp58.pdf');
+    const pdfDoc = await PDFDocument.load(pdfBytes);
+
+    // Get the form fields
+    const form = pdfDoc.getForm();
+
+    // Get specific fields and set values
+    const nameField = form.getTextField('year');
+    nameField.setText('2025');
+
+    // const emailField = form.getTextField('email');
+    // emailField.setText('johndoe@example.com');
+
+    // Flatten the form (optional: makes the text permanent)
+    form.flatten();
+
+    // Save the modified PDF
+    const modifiedPdfBytes = await pdfDoc.save();
+    fs.writeFileSync(config.samplesPath+'cp58.pdf', modifiedPdfBytes);
+    // Update to Report Table
+    await prrpthis.update(
+        { prrptsts: "C" },
+        { where: { id: id } }
+    );
+    console.log('PDF form filled successfully!');
+}
+
+
 exports.generate = async (req, res) => {
+
+
+    if (req.body.rpt_type === "CP58") {
+        let rpthis = '';
+        let running_number = 1;
+        // let report_type = await common.retrieveSpecificGenCodes(req, "RPTTYPE", rpt_type);
+        let report_type = await common.retrieveSpecificGenCodes(null, 'RPTTYPE', rpt_type);
+
+
+
+        let filename = "";//rpt_type + "_" + short.uuid() + ".csv";
+        filename = "" + report_type.prgedesc;
+        let dup_check = await prrpthis.findOne({
+            where: {
+                prrptnme: filename + "-" + running_number + ".csv"
+            }, raw: true
+        });
+        while (dup_check) {
+            running_number++;
+            dup_check = await prrpthis.findOne({
+                where: {
+                    prrptnme: filename + "-" + running_number + ".csv"
+                }, raw: true
+            });
+        }
+        filename = filename + "-" + running_number + ".csv";
+        // // Write to Report Table
+        await prrpthis.create({
+            prrptnme: filename,
+            prrpttyp: req.body.rpt_type,
+            prrptgdt: new Date(),
+            prrptsts: 'P',
+            prrptusr: req.user.psusrunm
+        }).then(data => {
+            rpthis = data.get({ plain: true });
+        });
+        fillPdfForm().catch(err => console.log(err))
+
+        return returnSuccessMessage(req, 200, "REQUESTSUBMITTED", res);
+
+    }
+
     let type = req.body.type ? req.body.type : "L";
     let rpt_type = req.body.prrpttyp ? req.body.prrpttyp : "";
     if (!rpt_type || _.isEmpty(rpt_type)) return returnError(req, 500, "REPORTTYPEISREQUIRED", res);
@@ -111,7 +186,7 @@ exports.generate = async (req, res) => {
 
         if (req.body.psaplrcb) option.psaplrcb = req.body.psaplrcb
         if (req.body.psmbrtyp) option.psmbrtyp = req.body.psmbrtyp
-        rows = await getAllSuccessors(req.user.psmbruid, { ...option  }, true, req.user.psusrtyp === "ADM")
+        rows = await getAllSuccessors(req.user.psmbruid, { ...option }, true, req.user.psusrtyp === "ADM")
     } else if (rpt_type == "COM") {
 
         let option = {}
@@ -251,11 +326,11 @@ exports.generate = async (req, res) => {
         if (req.body.to) option[Op.and].push({ psconebd: { [Op.lte]: new Date(end_date) } });
 
 
-        if(req.user.psusrtyp==="AGT"){
+        if (req.user.psusrtyp === "AGT") {
             option.psmbruid = req.user.psmbruid
         }
         rows = await psconcom.findAll({ where: { ...option, pscomtyp: "P" }, raw: true })
-        rows2 = await psconcom.findAll({ where: {...option, pscomtyp: "O" }, raw: true })
+        rows2 = await psconcom.findAll({ where: { ...option, pscomtyp: "O" }, raw: true })
 
 
     } else if (rpt_type === "SALES") {
@@ -651,7 +726,7 @@ exports.generate = async (req, res) => {
 
             let salesMember = await psmbrprf.findOne({ where: { psmbruid: obj.psmbruid }, raw: true })
 
-            if(salesMember)obj.salesPerson = salesMember.psmbrnme
+            if (salesMember) obj.salesPerson = salesMember.psmbrnme
 
             obj.pscompec = common.formatDecimal(parseFloat(obj.pscompec))
             obj.pscomamt = common.formatDecimal(parseFloat(obj.pscomamt))
