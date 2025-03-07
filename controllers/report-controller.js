@@ -50,6 +50,20 @@ async function fillPdfForm(id) {
     // Get specific fields and set values
     console.log(form);
     // nameField.setText('2025');
+    const fields = form.getFields();
+    fields.forEach(field => {
+        field.enableReadOnly();  // Force visibility
+        field.updateAppearances(); // Refresh rendering
+    });
+    
+if (fields.length === 0) {
+    console.log("No form fields found in the PDF.");
+} else {
+    fields.forEach(field => console.log("Field name:", field.getName()));
+}
+
+console.log(pdfDoc.catalog.get('AcroForm')); // Should not be undefined
+
 
     // const emailField = form.getTextField('email');
     // emailField.setText('johndoe@example.com');
