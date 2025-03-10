@@ -107,7 +107,7 @@ async function fillPdfForm(id, filename, req, agentId, year) {
     const others_1_field = form.getTextField('others_1');
     others_1_field.setText("INCENTIVE");
 
-    const totalIncentive = await psagtinc.sum("psagtinc", {
+    const totalIncentive = await psagtinc.sum("psincamt", {
         where: {
             psinctyp:{[Op.notIn]:["VEHICLE","HOUSE","TOUR","OTHERS"]},
             psmbruid: psmbruid,
@@ -121,7 +121,7 @@ async function fillPdfForm(id, filename, req, agentId, year) {
     value_2_field.setText(await common.formatDecimal(parseFloat(totalIncentive) || "0.00"));
 
 
-    const totalIncentive3 = await psagtinc.sum("psagtinc", {
+    const totalIncentive3 = await psagtinc.sum("psincamt", {
         where: {
             psinctyp:"VEHICLE",
             psmbruid: psmbruid,
@@ -133,7 +133,7 @@ async function fillPdfForm(id, filename, req, agentId, year) {
     const value_3_field = form.getTextField('value_3');
     value_3_field.setText(await common.formatDecimal(parseFloat(totalIncentive3) || "0.00"));
 
-    const totalIncentive4 = await psagtinc.sum("psagtinc", {
+    const totalIncentive4 = await psagtinc.sum("psincamt", {
         where: {
             psinctyp:"HOUSE",
             psmbruid: psmbruid,
@@ -146,7 +146,7 @@ async function fillPdfForm(id, filename, req, agentId, year) {
     value_4_field.setText(await common.formatDecimal(parseFloat(totalIncentive4) || 0));
 
     
-    const totalIncentive5 = await psagtinc.sum("psagtinc", {
+    const totalIncentive5 = await psagtinc.sum("psincamt", {
         where: {
             psinctyp:"OTHERS",
             psmbruid: psmbruid,
