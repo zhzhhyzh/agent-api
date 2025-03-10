@@ -49,8 +49,8 @@ async function fillPdfForm(id, filename, req, agentId, year) {
     const form = pdfDoc.getForm();
 
 
-    const year = form.getTextField("year");
-    year.setText(year);
+    const yearField = form.getTextField("year");
+    yearField.setText(year);
 
     // PART A
     let c_name = await common.retrieveSpecificGenCodes(req, 'COMPANY', "NAME") || {};
