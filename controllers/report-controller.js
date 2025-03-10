@@ -142,7 +142,7 @@ async function fillPdfForm(id, filename, req, agentId, year) {
         const totalIncentive4 = await psagtinc.sum("psincamt", {
             where: {
                 psinctyp: "HOUSE",
-                psmbruid: psmbagentIdruid,
+                psmbruid: agentId,
                 createdAt: {
                     [Op.between]: [startDate, endDate], // Filter within the year
                 },
