@@ -95,7 +95,7 @@ async function fillPdfForm(id, filename, req, agentId, year) {
 
         const totalCommission = await psconcom.sum("pscomamt", {
             where: {
-                psmbruid: psmbruid,
+                psmbruid: agentId,
                 createdAt: {
                     [Op.between]: [startDate, endDate], // Filter within the year
                 },
@@ -113,7 +113,7 @@ async function fillPdfForm(id, filename, req, agentId, year) {
         const totalIncentive = await psagtinc.sum("psincamt", {
             where: {
                 psinctyp: { [Op.notIn]: ["VEHICLE", "HOUSE", "TOUR", "OTHERS"] },
-                psmbruid: psmbruid,
+                psmbruid: agentId,
                 createdAt: {
                     [Op.between]: [startDate, endDate], // Filter within the year
                 },
@@ -129,7 +129,7 @@ async function fillPdfForm(id, filename, req, agentId, year) {
         const totalIncentive3 = await psagtinc.sum("psincamt", {
             where: {
                 psinctyp: "VEHICLE",
-                psmbruid: psmbruid,
+                psmbruid: agentId,
                 createdAt: {
                     [Op.between]: [startDate, endDate], // Filter within the year
                 },
@@ -142,7 +142,7 @@ async function fillPdfForm(id, filename, req, agentId, year) {
         const totalIncentive4 = await psagtinc.sum("psincamt", {
             where: {
                 psinctyp: "HOUSE",
-                psmbruid: psmbruid,
+                psmbruid: psmbagentIdruid,
                 createdAt: {
                     [Op.between]: [startDate, endDate], // Filter within the year
                 },
@@ -156,7 +156,7 @@ async function fillPdfForm(id, filename, req, agentId, year) {
         const totalIncentive5 = await psagtinc.sum("psincamt", {
             where: {
                 psinctyp: "OTHERS",
-                psmbruid: psmbruid,
+                psmbruid: agentId,
                 createdAt: {
                     [Op.between]: [startDate, endDate], // Filter within the year
                 },
