@@ -195,6 +195,7 @@ exports.generate = async (req, res) => {
     if (req.body.prrpttyp === "CP58") {
 
         if (!req.body.psmbruid) return returnError(req, 400, { psmbruid: "FIELDISREQUIRED" }, res)
+        if (!req.body.year) return returnError(req, 400, { year: "FIELDISREQUIRED" }, res)
         let rpt_type = req.body.prrpttyp;
         let rpthis = '';
         let running_number = 1;
@@ -228,7 +229,7 @@ exports.generate = async (req, res) => {
             prrptusr: req.user.psusrunm
         }).then(data => {
             rpthis = data.get({ plain: true });
-            fillPdfForm(rpthis.id, filename, req, req.body.psmbruid).catch(err => console.log(err))
+            fillPdfForm(rpthis.id, filename, req, req.body.psmbruid, req.body.year).catch(err => console.log(err))
         });
 
         return returnSuccessMessage(req, 200, "REQUESTSUBMITTED", res);
