@@ -68,7 +68,7 @@ async function fillPdfForm(id, filename, req, agentId, year) {
     c_incomeTaxNoField.setText(c_incomeTaxNo.prgedesc || '');
 
     // PART B
-    let agent = await psmbruid.findOne({ where: { psmbruid: agentId }, raw: true }) || {};
+    let agent = await psmbrprf.findOne({ where: { psmbruid: agentId }, raw: true }) || {};
     let recipient_name = agent.psmbrnme || '';
     let address = await psmbradr.findOne({ where: { psmbruid: agentId, psadrtyp: "REG" }, raw: true }) || {};
     let agentAppl = await psagtapl.findOne({ where: { psaplref: agent.psaplref }, raw: true }) || {};
