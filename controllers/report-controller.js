@@ -173,6 +173,8 @@ async function fillPdfForm(id, filename, req, agentId, year) {
 
     const designation_field = form.getTextField('designation');
     designation_field.setText(d_designation.prgedesc || '');
+    const date_field = form.getTextField('date');
+    date.setText(await common.formatDate(new Date(),""));
 
     // Flatten the form (optional: makes the text permanent)
     form.flatten();
