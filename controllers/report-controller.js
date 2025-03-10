@@ -13,7 +13,6 @@ const fs = require('fs');
 const db_query = require('../common/db').sequelize;
 const sequelize = require("sequelize");
 const { getAllSuccessors, get_group_sales, get_personal_sales } = require("../common/member_common");
-const { psprdcde, psmbruid } = require("../constant/fieldNames");
 
 // Model
 const psmbrprf = db.psmbrprf;
@@ -38,7 +37,7 @@ const psagtinc = db.psagtinc
 // Path Variable
 const RPTPath = config.reportPath;
 
-const { PDFDocument } = require('pdf-lib');
+const { PDFDocument, PDFName } = require('pdf-lib');
 
 async function fillPdfForm(id, filename, req, agentId, year) {
 
@@ -106,6 +105,8 @@ async function fillPdfForm(id, filename, req, agentId, year) {
         const value_1_field = form.getTextField('value_1');
         value_1_field.setText(await common.formatDecimal(parseFloat(totalCommission) || "0.00"));
 
+         // Set text alignment to right (Justification: Q = 2)
+         value_1_field.acroField.dict.set(PDFName.of('Q'), pdfDoc.context.obj(2));
         const others_1_field = form.getTextField('others_1');
         others_1_field.setText("INCENTIVE");
 
@@ -122,6 +123,8 @@ async function fillPdfForm(id, filename, req, agentId, year) {
         const value_2_field = form.getTextField('value_2');
         value_2_field.setText(await common.formatDecimal(parseFloat(totalIncentive) || "0.00"));
 
+         // Set text alignment to right (Justification: Q = 2)
+         value_2_field.acroField.dict.set(PDFName.of('Q'), pdfDoc.context.obj(2));
 
         const totalIncentive3 = await psagtinc.sum("psincamt", {
             where: {
@@ -134,6 +137,7 @@ async function fillPdfForm(id, filename, req, agentId, year) {
         }) || 0;
         const value_3_field = form.getTextField('value_3');
         value_3_field.setText(await common.formatDecimal(parseFloat(totalIncentive3) || "0.00"));
+        value_3_field.acroField.dict.set(PDFName.of('Q'), pdfDoc.context.obj(2));
 
         const totalIncentive4 = await psagtinc.sum("psincamt", {
             where: {
@@ -146,6 +150,7 @@ async function fillPdfForm(id, filename, req, agentId, year) {
         }) || 0;
         const value_4_field = form.getTextField('value_4');
         value_4_field.setText(await common.formatDecimal(parseFloat(totalIncentive4) || 0));
+        value_4_field.acroField.dict.set(PDFName.of('Q'), pdfDoc.context.obj(2));
 
 
         const totalIncentive5 = await psagtinc.sum("psincamt", {
@@ -159,8 +164,11 @@ async function fillPdfForm(id, filename, req, agentId, year) {
         }) || 0;
         const value_5_field = form.getTextField('value_5');
         value_5_field.setText(await common.formatDecimal(parseFloat(totalIncentive5) || 0));
+        value_5_field.acroField.dict.set(PDFName.of('Q'), pdfDoc.context.obj(2));
+
         const total_field = form.getTextField('total');
         total_field.setText(await common.formatDecimal(parseFloat(totalIncentive) + parseFloat(totalIncentive3) + parseFloat(totalIncentive4) + parseFloat(totalIncentive5) || 0));
+        total_field.acroField.dict.set(PDFName.of('Q'), pdfDoc.context.obj(2));
 
         // PART D
         let d_name = await common.retrieveSpecificGenCodes(req, 'DECLARATION', "NAME") || {};
