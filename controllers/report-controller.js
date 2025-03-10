@@ -13,7 +13,7 @@ const fs = require('fs');
 const db_query = require('../common/db').sequelize;
 const sequelize = require("sequelize");
 const { getAllSuccessors, get_group_sales, get_personal_sales } = require("../common/member_common");
-const { psprdcde } = require("../constant/fieldNames");
+const { psprdcde, psmbruid } = require("../constant/fieldNames");
 
 // Model
 const psmbrprf = db.psmbrprf;
@@ -33,44 +33,153 @@ const psconcom = db.psconcom
 const psconcmb = db.psconcmb
 const psconmas = db.psconmas
 const pscifmas = db.pscifmas
+const psagtinc = db.psagtinc
 
 // Path Variable
 const RPTPath = config.reportPath;
 
 const { PDFDocument } = require('pdf-lib');
 
-async function fillPdfForm(id,filename) {
+async function fillPdfForm(id, filename, req, agentId, year) {
     // Load the existing PDF
-    const pdfBytes = fs.readFileSync( config.samplesPath+'cp58.pdf');
+    const pdfBytes = fs.readFileSync(config.samplesPath + 'cp58.pdf');
     const pdfDoc = await PDFDocument.load(pdfBytes);
 
     // Get the form fields
     const form = pdfDoc.getForm();
 
-    // Get specific fields and set values
-    console.log(form);
-    // nameField.setText('2025');
+
     const year = form.getTextField("year");
-        year.setText('2025');
-// if (fields.length === 0) {    // emailField.setText('johndoe@example.com');
+    year.setText(year);
 
-//     console.log("No form fields found in the PDF.");
-// } else {
-//     fields.forEach(field => console.log("Field name:", field.getName()));
-// }
+    // PART A
+    let c_name = await common.retrieveSpecificGenCodes(req, 'COMPANY', "NAME") || {};
+    let c_address = await common.retrieveSpecificGenCodes(req, 'COMPANY', "ADDRESS") || {};
+    let c_refNo = await common.retrieveSpecificGenCodes(req, 'COMPANY', "REFNO") || {};
+    let c_incomeTaxNo = await common.retrieveSpecificGenCodes(req, 'COMPANY', "ITAXNO") || {};
 
-// console.log(pdfDoc.catalog.get('AcroForm')); // Should not be undefined
+    const c_nameField = form.getTextField('payer_name');
+    c_nameField.setText(c_name.prgedesc || '');
+    const c_addressField = form.getTextField('payer_address');
+    c_addressField.setText(c_address.prgedesc || '');
+    const c_refNoField = form.getTextField('payer_ref_no');
+    c_refNoField.setText(c_refNo.prgedesc || '');
+    const c_incomeTaxNoField = form.getTextField('payer_income_tax_no');
+    c_incomeTaxNoField.setText(c_incomeTaxNo.prgedesc || '');
+
+    // PART B
+    let agent = await psmbruid.findOne({ where: { psmbruid: agentId }, raw: true }) || {};
+    let recipient_name = agent.psmbrnme || '';
+    let address = await psmbradr.findOne({ where: { psmbruid: agentId, psadrtyp: "REG" }, raw: true }) || {};
+    let agentAppl = await psagtapl.findOne({ where: { psaplref: agent.psaplref }, raw: true }) || {};
+    let recipient_ic_no = agentAppl.psaplicn || '';
+
+    const recipient_name_field = form.getTextField('recipient_name');
+    recipient_name_field.setText(recipient_name);
+    const recipient_address_field = form.getTextField('recipient_address');
+    recipient_address_field.setText(`${address.psadrad1 || ''}, ${address.psadrad2 || ''} ${address.psadradp || ''} ${address.psadradc || ''}, ${address.psadrads || ''}`);
+    const recipient_ic_no_field = form.getTextField('recipient_ic_no');
+    recipient_ic_no_field.setText(agentAppl.psaplidn || '');
+    const recipient_income_tax_no_1_field = form.getTextField('recipient_income_tax_no_1');
+    recipient_income_tax_no_1_field.setText("SG");
+    const recipient_income_tax_no_2_field = form.getTextField('recipient_income_tax_no_2');
+    recipient_income_tax_no_2_field.setText(recipient_ic_no);
+
+    const recipient_residence_field = form.getTextField('recipient_residence');
+    recipient_residence_field.setText("1");
+
+    // PART C
+    const startDate = new Date(year, 0, 1); // January 1st of the given year
+    const endDate = new Date(year, 11, 31, 23, 59, 59); // December 31st of the given year
+
+    const totalCommission = await psconcom.sum("pscomamt", {
+        where: {
+            psmbruid: psmbruid,
+            createdAt: {
+                [Op.between]: [startDate, endDate], // Filter within the year
+            },
+        },
+    }) || 0;
+
+    const value_1_field = form.getTextField('value_1');
+    value_1_field.setText(await common.formatDecimal(parseFloat(totalCommission) || "0.00"));
+
+    const others_1_field = form.getTextField('others_1');
+    others_1_field.setText("INCENTIVE");
+
+    const totalIncentive = await psagtinc.sum("psagtinc", {
+        where: {
+            psinctyp:{[Op.notIn]:["VEHICLE","HOUSE","TOUR","OTHERS"]},
+            psmbruid: psmbruid,
+            createdAt: {
+                [Op.between]: [startDate, endDate], // Filter within the year
+            },
+        },
+    }) || 0;
+
+    const value_2_field = form.getTextField('value_2');
+    value_2_field.setText(await common.formatDecimal(parseFloat(totalIncentive) || "0.00"));
 
 
-    // const emailField = form.getTextField('email');
-    // emailField.setText('johndoe@example.com');
+    const totalIncentive3 = await psagtinc.sum("psagtinc", {
+        where: {
+            psinctyp:"VEHICLE",
+            psmbruid: psmbruid,
+            createdAt: {
+                [Op.between]: [startDate, endDate], // Filter within the year
+            },
+        },
+    }) || 0;
+    const value_3_field = form.getTextField('value_3');
+    value_3_field.setText(await common.formatDecimal(parseFloat(totalIncentive3) || "0.00"));
+
+    const totalIncentive4 = await psagtinc.sum("psagtinc", {
+        where: {
+            psinctyp:"HOUSE",
+            psmbruid: psmbruid,
+            createdAt: {    
+                [Op.between]: [startDate, endDate], // Filter within the year
+            },
+        },
+    }) || 0;
+    const value_4_field = form.getTextField('value_4');
+    value_4_field.setText(await common.formatDecimal(parseFloat(totalIncentive4) || 0));
+
+    
+    const totalIncentive5 = await psagtinc.sum("psagtinc", {
+        where: {
+            psinctyp:"OTHERS",
+            psmbruid: psmbruid,
+            createdAt: {    
+                [Op.between]: [startDate, endDate], // Filter within the year
+            },
+        },
+    }) || 0;
+    const value_5_field = form.getTextField('value_5');
+    value_5_field.setText(await common.formatDecimal(parseFloat(totalIncentive5) || 0));
+    const total_field = form.getTextField('total');
+    total_field.setText(await common.formatDecimal(parseFloat(totalIncentive) + parseFloat(totalIncentive3) + parseFloat(totalIncentive4) + parseFloat(totalIncentive5) || 0));
+
+    // PART D
+    let d_name = await common.retrieveSpecificGenCodes(req, 'DECLARATION', "NAME") || {};
+    let d_reg_no = await common.retrieveSpecificGenCodes(req, 'DECLARATION', "ICNO") || {};
+    let d_designation = await common.retrieveSpecificGenCodes(req, 'DECLARATION', "DESIGNATION") || {};
+
+    const d_name_field = form.getTextField('d_name');
+    d_name_field.setText(d_name.prgedesc || '');
+
+    const d_reg_no_field = form.getTextField('d_reg_no');
+    d_reg_no_field.setText(d_reg_no.prgedesc || '');
+
+    const designation_field = form.getTextField('designation');
+    designation_field.setText(d_designation.prgedesc || '');
 
     // Flatten the form (optional: makes the text permanent)
     form.flatten();
 
     // Save the modified PDF
     const modifiedPdfBytes = await pdfDoc.save();
-    fs.writeFileSync(config.reportPath+filename, modifiedPdfBytes);
+    fs.writeFileSync(config.reportPath + filename, modifiedPdfBytes);
     // Update to Report Table
     await prrpthis.update(
         { prrptsts: "C" },
@@ -84,11 +193,13 @@ exports.generate = async (req, res) => {
 
 
     if (req.body.prrpttyp === "CP58") {
+
+        if (!req.body.psmbruid) return returnError(req, 400, { psmbruid: "FIELDISREQUIRED" }, res)
         let rpt_type = req.body.prrpttyp;
         let rpthis = '';
         let running_number = 1;
         // let report_type = await common.retrieveSpecificGenCodes(req, "RPTTYPE", rpt_type);
-        let report_type = await common.retrieveSpecificGenCodes(null, 'RPTTYPE', rpt_type);
+        let report_type = await common.retrieveSpecificGenCodes(req, 'RPTTYPE', rpt_type);
 
 
 
@@ -117,7 +228,7 @@ exports.generate = async (req, res) => {
             prrptusr: req.user.psusrunm
         }).then(data => {
             rpthis = data.get({ plain: true });
-            fillPdfForm(rpthis.id, filename).catch(err => console.log(err))
+            fillPdfForm(rpthis.id, filename, req, req.body.psmbruid).catch(err => console.log(err))
         });
 
         return returnSuccessMessage(req, 200, "REQUESTSUBMITTED", res);
