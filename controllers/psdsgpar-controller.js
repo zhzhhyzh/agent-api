@@ -43,7 +43,7 @@ exports.list = async (req, res) => {
         where: option,
         order: [['id', 'ASC']],
         raw: true,
-        attributes: [['psdsgcde', 'id'], 'psdsgcde', 'psdsgdsc', 'psdsgsqn', 'psdsgsts', 'psdsgstd', 'psdsgtue', 'psdsgvfq', 'psdsgvfv', 'psdsgagf', 'psdsgmid']
+        attributes: [['psdsgcde', 'id'], 'psdsgcde', 'psdsgpre', 'psdsgdsc', 'psdsgsqn', 'psdsgsts', 'psdsgstd', 'psdsgtue', 'psdsgvfq', 'psdsgvfv', 'psdsgagf', 'psdsgmid']
     });
 
     let newRows = [];
@@ -133,7 +133,7 @@ exports.findOne = async (req, res) => {
                     obj.psdsgaftdsc = gencode.prgedesc ? gencode.prgedesc : '';
                 }
 
-             
+
 
                 if (!_.isEmpty(obj.psdsgvfv)) {
                     let gencode = await common.retrieveSpecificGenCodes(req, 'TERMS', obj.psdsgvfv);
@@ -168,9 +168,9 @@ exports.findOne = async (req, res) => {
                     obj.psdsgmprdsc = gencode.psdsgdsc ? gencode.psdsgdsc : '';
                 }
 
-             
 
-              
+
+
 
                 return returnSuccess(200, obj, res);
             } else return returnError(req, 500, "NORECORDFOUND", res);
@@ -274,12 +274,12 @@ exports.create = async (req, res) => {
                 return returnError(req, 400, { psdsgaft: "INVALIDDATAVALUE" }, res);
             }
         }
-       
 
 
-       
 
-       
+
+
+
 
         if (!_.isEmpty(req.body.psdsgsst)) {
             let description = await common.retrieveSpecificGenCodes(
@@ -374,6 +374,7 @@ exports.create = async (req, res) => {
                 psdsgagf: req.body.psdsgagf,
                 psdsgaft: req.body.psdsgaft,
                 psdsgmts: req.body.psdsgmts,
+                psdsgpre: req.body.psdsgpre,
 
                 //Uplevel
                 psdsgugs: req.body.psdsgtue == 'Y' ? req.body.psdsgugs : 0,
@@ -484,7 +485,7 @@ exports.update = async (req, res) => {
                 return returnError(req, 400, { psdsgaft: "INVALIDDATAVALUE" }, res);
             }
         }
-       
+
 
         if (!_.isEmpty(req.body.psdsgvfv)) {
             let description = await common.retrieveSpecificGenCodes(
@@ -523,8 +524,8 @@ exports.update = async (req, res) => {
         }
 
 
-      
-       
+
+
 
         if (!_.isEmpty(req.body.psdsgsst)) {
             let description = await common.retrieveSpecificGenCodes(
@@ -597,6 +598,8 @@ exports.update = async (req, res) => {
                     psdsgmts: req.body.psdsgmts,
                     psdsgtue: req.body.psdsgtue,
                     psdsgmid: req.body.psdsgmid,
+                    psdsgpre: req.body.psdsgpre,
+
                     //Uplevel
                     psdsgugs: req.body.psdsgtue == 'Y' ? req.body.psdsgugs : 0,
                     psdsgups: req.body.psdsgtue == 'Y' ? req.body.psdsgups : 0,

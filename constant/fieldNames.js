@@ -531,6 +531,7 @@ const pscomstd = "Status Date";
 
 //psdsgpar
 const psdsgtue = "Tier Up eligibility - YESORNO"
+const psdsgpre = "Designation Prefix"
 const psdsgcde = "Designation Code";
 const psdsgsqn = "Sequence";
 const psdsgdsc = "Designation Description";
@@ -1165,7 +1166,7 @@ module.exports = {
   pscomstd: pscomstd,
 
   //psdsgpar
-  psdsgstd, psdsgmgs, psdsgmps, psdsgmmt, psdsgtue,
+  psdsgstd, psdsgmgs, psdsgmps, psdsgmmt, psdsgtue,psdsgpre,
   psdsgmnt, psdsgmsd, psdsgmnr, psdsgmst, psdsgmss, psdsgmdr, psdsgmdt,
   psdsgmpn,
   psdsgmpr, psdsgmpd, psdsgmpt, psdsgmid,
