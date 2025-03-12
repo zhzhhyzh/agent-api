@@ -145,6 +145,8 @@ exports.list = async (req, res) => {
       else obj.psmbrtypdsc = obj.psmbrtyp;
     }
 
+    obj.user_tag = await member_common.get_member_tag(obj);
+
     newRows.push(obj);
   }
 
@@ -189,10 +191,10 @@ function getDateRangeCondition(fromDate, toDate) {
 async function getMemberOptions(req) {
   const option = {};
   if (req.user.psusrtyp === "AGT") {
-   let members = await member_common.getAllSuccessors(req.query.id,{},true)
-   let contracts = await psconpsn.findAll({where:{pspsntyp:"AGT",pspsnuid:members.map((mbr)=>mbr.psmbruid)},raw:true})
-  
-  option.psconuid = contracts.map((c)=>c.psconuid)
+    let members = await member_common.getAllSuccessors(req.query.id, {}, true)
+    let contracts = await psconpsn.findAll({ where: { pspsntyp: "AGT", pspsnuid: members.map((mbr) => mbr.psmbruid) }, raw: true })
+
+    option.psconuid = contracts.map((c) => c.psconuid)
   }
   return option;
 }
@@ -227,7 +229,7 @@ exports.sales = async (req, res) => {
     // }
     if (fromDate || toDate) {
       const dateCondition = getDateRangeCondition(fromDate, toDate);
-      psconmas.psconsbd = dateCondition 
+      psconmas.psconsbd = dateCondition
     } else {
     }
 
@@ -274,14 +276,14 @@ async function summarizeSalesData(req, rows) {
 
 
     const newObj = {
-      trans_date: await common.formatDate(row?.psconsbd,"-"),
+      trans_date: await common.formatDate(row?.psconsbd, "-"),
       sales_type: row.pssaltyp,
       product_code: row.psprdcde,
       product_desc: product?.psprddsc || "",
-      trans_amount:await common.formatDecimal( parseFloat(row.psconamt)) ,
+      trans_amount: await common.formatDecimal(parseFloat(row.psconamt)),
     };
 
-    let agent = await psconpsn.findOne({where:{psconuid:row.psconuid,pspsntyp:"AGT"},raw:true})
+    let agent = await psconpsn.findOne({ where: { psconuid: row.psconuid, pspsntyp: "AGT" }, raw: true })
     if (agent.pspsnuid === req.query.psmbruid) {
       personal_sales_by_search += row?.psconamt || 0;
     } else {
@@ -336,10 +338,10 @@ async function summarizeSalesData(req, rows) {
 // Get personal sales for the last 3 and 6 months
 async function getPersonalSales(req) {
   let contractIds = await psconpsn.findAll({
-    where:{pspsnuid:req.query.id}, raw:true
+    where: { pspsnuid: req.query.id }, raw: true
   })
   const personalContracts = await psconmas.findAll({
-    where: { psconuid: contractIds.map(contract=>contract.psconuid) },
+    where: { psconuid: contractIds.map(contract => contract.psconuid) },
     raw: true,
   });
   const threeMonthsAgo = new Date();
@@ -348,12 +350,12 @@ async function getPersonalSales(req) {
   sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 6);
 
   const personal_3_month_sales = await getSalesDataWithinRange(
-  personalContracts.map((con)=>con.psconuid),
+    personalContracts.map((con) => con.psconuid),
     // personalContracts.map((c) => c.psconuid),
     threeMonthsAgo, new Date()
   );
   const personal_6_month_sales = await getSalesDataWithinRange(
-    personalContracts.map((con)=>con.psconuid),
+    personalContracts.map((con) => con.psconuid),
     // personalContracts.map((c) => c.psconuid),
     sixMonthsAgo, new Date()
   );
@@ -491,6 +493,8 @@ exports.findOne = async (req, res) => {
             else mbr.psmbrstsdsc = "";
           }
 
+          mbr.user_tag = await member_common.get_member_tag(mbr);
+
           return returnSuccess(
             200,
             {
@@ -529,6 +533,16 @@ exports.update = async (req, res) => {
     })
     .then(async (mbr) => {
       if (mbr) {
+        if (req.body.psmbrcom && !_.isEmpty('' + req.body.psmbrcom)) {
+          // Validate Company
+          let company = await psmbrcom.findOne({
+            where: {
+              pscomuid: req.body.psmbrcom
+            }, raw: true
+          });
+          if (!company) return returnError(req, 400, { psmbrcom: "INVALIDDATAVALUE" }, res);
+        }
+
         // Find User Profile
         let user = {
           psmbrnme: req.body.psmbrnme,
@@ -820,7 +834,7 @@ exports.update_profile = async (req, res) => {
       application.address.newData,
 
       application.application.oldData.psaplref +
-        application.address.oldData.psadrtyp,
+      application.address.oldData.psadrtyp,
       "A",
       req.user.psusrunm,
       "Member Address Information" // Actually Useless
@@ -831,7 +845,7 @@ exports.update_profile = async (req, res) => {
       application.address_home.oldData,
       application.address_home.newData,
       application.application.oldData.psaplref +
-        application.address_home.oldData.psadrtyp,
+      application.address_home.oldData.psadrtyp,
       "C",
       req.user.psusrunm,
       "Member Address Information" // Actually Useless
@@ -1007,6 +1021,8 @@ exports.profile = async (req, res) => {
             }
           }
 
+          mbr.user_tag = await member_common.get_member_tag(mbr);
+
           return returnSuccess(
             200,
             {
@@ -1028,6 +1044,7 @@ exports.profile = async (req, res) => {
       });
   }
 };
+
 exports.home = async (req, res) => {
   let member = await psmbrprf.findOne({
     where: {

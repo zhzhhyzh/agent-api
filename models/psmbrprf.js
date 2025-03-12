@@ -85,6 +85,11 @@ module.exports = (sequelize, Sequelize) => {
         defaultValue: 0
         // Agent Pending Balance
       },
+      psmbrcom: {
+        type: Sequelize.STRING(255),
+        defaultValue: ""
+        // Member Company -- Link to psmbrcom
+      },
       crtuser: {
         type: Sequelize.STRING(255),
         defaultValue: "",

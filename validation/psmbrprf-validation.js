@@ -14,6 +14,7 @@ module.exports = function validatePsmbrprfInput(data, action) {
   data.psmbrpwd = !isEmpty(data.psmbrpwd) ? data.psmbrpwd : '';
   data.psmbrpwd2 = !isEmpty(data.psmbrpwd2) ? data.psmbrpwd2 : '';
   data.psmbrdob = !isEmpty(data.psmbrdob) ? data.psmbrdob : '';
+  data.psmbrcom = !isEmpty(data.psmbrcom) ? data.psmbrcom : '';
   data.id = !isEmpty('' + data.id) ? data.id : '';
 
   if (Validator.isEmpty('' + data.id) && action != 'A') {
@@ -51,6 +52,10 @@ module.exports = function validatePsmbrprfInput(data, action) {
       if (data.psmbrpwd2.length > 50) errors.psmbrpwd2 = 'INVALIDVALUELENGTH&50';
       if (data.psmbrpwd2 != data.psmbrpwd) errors.psmbrpwd2 = 'PASSWORDMISMATCH';
     }
+  }
+
+  if (Validator.isEmpty('' + data.psmbrcom)) {
+    errors.psmbrcom = "FIELDISREQUIRED";
   }
 
   return {
