@@ -285,7 +285,7 @@ function generate_member_id(plan, category) {
 
 async function getAllSuccessors(memberId, option, includeSelf, adminInd) {
 
-  if (adminInd) return await psmbrprf.findAll({where:option, raw: true, });
+  if (adminInd) return await psmbrprf.findAll({ where: option, raw: true, });
   // Fetch all members and applications in a single query for each.
   let members = await psmbrprf.findAll({ raw: true });
   let applications = await psagtapl.findAll({ raw: true });
@@ -384,9 +384,9 @@ async function getDirector(memberId) {
     currentMember = parentMember;
   }
 
-  if(highestMember.psmbrtyp==="DR"){
+  if (highestMember.psmbrtyp === "DR") {
     return highestMember
-  }else{
+  } else {
     return null
   }
 
@@ -542,7 +542,7 @@ function get_personal_sales(member_id, from_date, to_date, sales_type) {
       console.log("Error Calculating Sales", err);
       return resolve(0);
     })
-    return resolve(sales?sales:0)
+    return resolve(sales ? sales : 0)
   })
 }
 
@@ -557,12 +557,12 @@ function get_group_sales(member_id, from_date, to_date, sales_type) {
     let total_sales = 0;
     for (var i = 0; i < direct_agents.length; i++) {
       let agt = direct_agents[i];
-      console.log(agt,"AGENT")
+      console.log(agt, "AGENT")
       let sales = await get_personal_sales(agt.psmbruid, from_date, to_date, sales_type).catch(err => {
         console.log("Failed to get Sales for Download: " + agt.psmbruid);
         return 0;
       });
-      console.log(sales,"SALES")
+      console.log(sales, "SALES")
       total_sales = total_sales + parseFloat(sales);
     }
 
@@ -693,6 +693,37 @@ function get_member_contract_count(member_id, from_date, to_date, sales_type) {
     return resolve(sales_count ? parseInt(sales_count) : 0)
   })
 }
+
+function get_member_tag(member) {
+  return new Promise(async (resolve, reject) => {
+    // Find Company
+    let company = await psmbrcom.findOne({
+      where: {
+        pscomuid: member.psmbrcom
+      }, raw: true
+    });
+    if (!company) return resolve("");
+
+    // Find Designation
+    let designation = await psdsgpar.findOne({
+      where: {
+        psdsgcde: member.psmbrtyp
+      }, raw: true
+    });
+    if (!designation) return resolve("");
+
+    let user_tag = company.pscompre ? company.pscompre : "";
+    if (user_tag && !_.isEmpty('' + user_tag)) {
+      if (designation.pscompre && !_.isEmpty('' + designation.pscompre)) user_tag = user_tag + "-" + designation.pscompre
+    }
+    if (user_tag && !_.isEmpty('' + user_tag)) {
+      user_tag = user_tag + "-" + member.psmbruid
+    } else user_tag = member.psmbruid;
+
+    return resolve(user_tag);
+  })
+}
+
 module.exports = {
   member_current_tier,
   member_appointment,
@@ -709,4 +740,5 @@ module.exports = {
   get_member_details,
   get_member_contract_count,
   getDirector,
+  get_member_tag
 };

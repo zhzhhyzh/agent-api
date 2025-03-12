@@ -160,6 +160,11 @@ module.exports = (sequelize, Sequelize) => {
             default: 'Y'
             //Maintaining Level Eligibility Rules
         },
+        psdsgpre: {
+            type: Sequelize.STRING(10),
+            defaultValue: ""
+            // Designation Prefix
+        },
         crtuser: {
             type: Sequelize.STRING(25),
             allowNull: false
