@@ -17,6 +17,7 @@ module.exports = function validatePsdsgpar(data, type) {
     data.psdsgagf = !isEmpty(data.psdsgagf) ? data.psdsgagf : 0;
     data.psdsgaft = !isEmpty(data.psdsgaft) ? data.psdsgaft : "";
     data.psdsgmts = !isEmpty(data.psdsgmts) ? data.psdsgmts : 0;
+    data.psdsgpre = !isEmpty(data.psdsgpre) ? data.psdsgpre : "";
 
     //Uplevel
     data.psdsgugs = !isEmpty(data.psdsgugs) ? data.psdsgugs : 0;
@@ -48,6 +49,9 @@ module.exports = function validatePsdsgpar(data, type) {
     } else {
         if (data.psdsgcde.length > 10) errors.psdsgcde = "INVALIDVALUELENGTH&10";
     }
+
+    if (data.psdsgpre.length > 10) errors.psdsgpre = "INVALIDVALUELENGTH&10";
+
 
     if (!Validator.isEmpty("" + data.psdsgsqn) && isNaN(parseInt(data.psdsgsqn)))
         errors.psdsgsqn = "INVALIDDATAVALUE";
@@ -130,72 +134,72 @@ module.exports = function validatePsdsgpar(data, type) {
         } else if (data.psdsgsst.length > 10) {
             errors.psdsgsst = "INVALIDVALUELENGTH&10";
         }
-    
+
         // Validate psdsgnst
         if (Validator.isEmpty(data.psdsgnst)) {
             errors.psdsgnst = "FIELDISREQUIRED";
         } else if (data.psdsgnst.length > 10) {
             errors.psdsgnst = "INVALIDVALUELENGTH&10";
         }
-    
+
         // Validate psdsgugs
         if (Validator.isEmpty("" + data.psdsgugs)) {
             errors.psdsgugs = "FIELDISREQUIRED";
         } else if (isNaN(parseInt(data.psdsgugs))) {
             errors.psdsgugs = "INVALIDDATAVALUE";
         }
-    
+
         // Validate psdsgups
         if (Validator.isEmpty("" + data.psdsgups)) {
             errors.psdsgups = "FIELDISREQUIRED";
         } else if (isNaN(parseInt(data.psdsgups))) {
             errors.psdsgups = "INVALIDDATAVALUE";
         }
-    
+
         // Validate psdsgusd
         if (Validator.isEmpty("" + data.psdsgusd)) {
             errors.psdsgusd = "FIELDISREQUIRED";
         } else if (isNaN(parseInt(data.psdsgusd))) {
             errors.psdsgusd = "INVALIDDATAVALUE";
         }
-    
-       
-    
+
+
+
         // Validate psdsgunr
         if (Validator.isEmpty("" + data.psdsgunr)) {
             errors.psdsgunr = "FIELDISREQUIRED";
         } else if (isNaN(parseInt(data.psdsgunr))) {
             errors.psdsgunr = "INVALIDDATAVALUE";
         }
-    
+
         // Validate psdsguss
         if (Validator.isEmpty("" + data.psdsguss)) {
             errors.psdsguss = "FIELDISREQUIRED";
         } else if (isNaN(parseInt(data.psdsguss))) {
             errors.psdsguss = "INVALIDDATAVALUE";
         }
-    
-        
-      
+
+
+
         // Validate psdsgupn
         if (Validator.isEmpty("" + data.psdsgupn)) {
             errors.psdsgupn = "FIELDISREQUIRED";
         } else if (isNaN(parseInt(data.psdsgupn))) {
             errors.psdsgupn = "INVALIDDATAVALUE";
         }
-    
+
         // Validate psdsgupr
         if (Validator.isEmpty(data.psdsgupr)) {
             errors.psdsgupr = "FIELDISREQUIRED";
         } else if (data.psdsgupr.length > 10) {
             errors.psdsgupr = "INVALIDVALUELENGTH&10";
         }
-    
-       
-    
-   
+
+
+
+
     }
-    
+
 
     //Maintain
     if (data.psdsgmid === "Y") {
@@ -205,80 +209,80 @@ module.exports = function validatePsdsgpar(data, type) {
         } else if (data.psdsgmmt.length > 10) {
             errors.psdsgmmt = "INVALIDVALUELENGTH&10";
         }
-    
+
         // Validate psdsgmnt
         if (Validator.isEmpty(data.psdsgmnt)) {
             errors.psdsgmnt = "FIELDISREQUIRED";
         } else if (data.psdsgmnt.length > 10) {
             errors.psdsgmnt = "INVALIDVALUELENGTH&10";
         }
-    
+
         // Validate psdsgmgs
         if (Validator.isEmpty("" + data.psdsgmgs)) {
             errors.psdsgmgs = "FIELDISREQUIRED";
         } else if (isNaN(parseInt(data.psdsgmgs))) {
             errors.psdsgmgs = "INVALIDDATAVALUE";
         }
-    
+
         // Validate psdsgmps
         if (Validator.isEmpty("" + data.psdsgmps)) {
             errors.psdsgmps = "FIELDISREQUIRED";
         } else if (isNaN(parseInt(data.psdsgmps))) {
             errors.psdsgmps = "INVALIDDATAVALUE";
         }
-    
+
         // Validate psdsgmsd
         if (Validator.isEmpty("" + data.psdsgmsd)) {
             errors.psdsgmsd = "FIELDISREQUIRED";
         } else if (isNaN(parseInt(data.psdsgmsd))) {
             errors.psdsgmsd = "INVALIDDATAVALUE";
         }
-    
+
         // Validate psdsgmnr
         if (Validator.isEmpty("" + data.psdsgmnr)) {
             errors.psdsgmnr = "FIELDISREQUIRED";
         } else if (isNaN(parseInt(data.psdsgmnr))) {
             errors.psdsgmnr = "INVALIDDATAVALUE";
         }
-    
+
         // Validate psdsgmss
         if (Validator.isEmpty("" + data.psdsgmss)) {
             errors.psdsgmss = "FIELDISREQUIRED";
         } else if (isNaN(parseInt(data.psdsgmss))) {
             errors.psdsgmss = "INVALIDDATAVALUE";
         }
-    
+
         // Validate psdsgmdr
         if (Validator.isEmpty("" + data.psdsgmdr)) {
             errors.psdsgmdr = "FIELDISREQUIRED";
         } else if (isNaN(parseInt(data.psdsgmdr))) {
             errors.psdsgmdr = "INVALIDDATAVALUE";
         }
-    
+
         // Validate psdsgmpn
         if (Validator.isEmpty("" + data.psdsgmpn)) {
             errors.psdsgmpn = "FIELDISREQUIRED";
         } else if (isNaN(parseInt(data.psdsgmpn))) {
             errors.psdsgmpn = "INVALIDDATAVALUE";
         }
-    
+
         // Validate psdsgmpr
         if (Validator.isEmpty(data.psdsgmpr)) {
             errors.psdsgmpr = "FIELDISREQUIRED";
         } else if (data.psdsgmpr.length > 10) {
             errors.psdsgmpr = "INVALIDVALUELENGTH&10";
         }
-    
+
         // Validate psdsgmpd
         if (Validator.isEmpty("" + data.psdsgmpd)) {
             errors.psdsgmpd = "FIELDISREQUIRED";
         } else if (isNaN(parseInt(data.psdsgmpd))) {
             errors.psdsgmpd = "INVALIDDATAVALUE";
         }
-    
-        
+
+
     }
-    
+
 
     return {
         errors,
