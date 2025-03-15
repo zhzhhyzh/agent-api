@@ -2,7 +2,7 @@ const db = require("../models");
 const _ = require("lodash");
 const multer = require("multer");
 const { parse } = require("csv-parse");
-
+const decimal = require("decimal.js");
 const fs = require("fs");
 const { v4: uuidv4 } = require("uuid");
 const createCsvWriter = require("csv-writer").createObjectCsvWriter;
@@ -565,7 +565,7 @@ async function writeReport(
 
       // Separate data and headers for both tables
       let table1 = data; // First table data
-        let table2 = data2; // Second table data
+      let table2 = data2; // Second table data
       let header1 = header // First table headers
       // let header2 = header2; // Second table headers
 
@@ -579,8 +579,8 @@ async function writeReport(
       });
 
       let csvWriter2 = null
-      console.log("CSVVV",csvWriter1)
-      if (header2.length>0) {
+      console.log("CSVVV", csvWriter1)
+      if (header2.length > 0) {
 
 
         csvWriter2 = createCsvWriter({
@@ -593,13 +593,13 @@ async function writeReport(
       // Write first table, add a blank line, then write second table
       csvWriter1.writeRecords(table1)
         .then(() => {
-          console.log(table1,"TABLEEEEee1")
-          if (header2.length>0) {
+          console.log(table1, "TABLEEEEee1")
+          if (header2.length > 0) {
             fs.appendFileSync(`${filePath}`, "\n\n"); // Blank line between tables
             return csvWriter2.writeRecords(table2);
           }
         })
-        
+
         .then(async () => {
           appendStart(req, filename, date, type);
 
@@ -3343,6 +3343,24 @@ function getMonthNumber(monthShort) {
   return monthIndex + 1;
 }
 
+function convert_to_myr(amount, currency) {
+  return new Promise(async (resolve, reject) => {
+    let conversion_rate = await pscurrat.findOne({
+      where: {
+        pscurcde: currency
+      }, raw: true
+    });
+
+    if (!conversion_rate || _.isEmpty('' + conversion_rate.pscurrat)) return resolve(false);
+    else {
+      const rate = new decimal(conversion_rate.pscurrat);
+      let converted_value = rate.times(parseFloat(amount));
+      if (!_.isNaN(converted_value)) return resolve(converted_value);
+      else return resolve(false);
+    }
+  })
+}
+
 module.exports = {
   retrieveGenCodes,
   retrieveSpecificGenCodes,
@@ -3405,5 +3423,6 @@ module.exports = {
   retrieveOriginalFilename,
   getMonthShortForm,
   getMonthNumber,
+  convert_to_myr
 };
 
