@@ -187,9 +187,9 @@ async function fillPdfForm(id, filename, req, agentId, year) {
         total_field.acroField.dict.set(PDFName.of('Q'), pdfDoc.context.obj(2));
 
         // PART D
-        let d_name = await common.retrieveSpecificGenCodes(req, 'DECLARATION', "NAME") || {};
-        let d_reg_no = await common.retrieveSpecificGenCodes(req, 'DECLARATION', "ICNO") || {};
-        let d_designation = await common.retrieveSpecificGenCodes(req, 'DECLARATION', "DESIGNATION") || {};
+        let d_name = await common.retrieveSpecificGenCodes(req, 'DLCR', "NAME") || {};
+        let d_reg_no = await common.retrieveSpecificGenCodes(req, 'DLCR', "ICNO") || {};
+        let d_designation = await common.retrieveSpecificGenCodes(req, 'DLCR', "DSG") || {};
 
         const d_name_field = form.getTextField('d_name');
         d_name_field.setText(d_name.prgedesc || '');
