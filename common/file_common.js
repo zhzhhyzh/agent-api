@@ -149,10 +149,10 @@ function retrieve_document_cloud(docfnm) {
     let file_name = docfnm
     let file_path = await cloud_path_mapping(parseInt(doc.psdoctyp));
     if (file_path && !_.isEmpty('' + file_path)) {
-      const [exists] = await storage.bucket(bucketName).file(file_path + file_name).exists();
+      const [exists] = await storage.bucket(bucketName).file(file_path + docfnm).exists();
       if (exists) {
         // Generate the temporary public access link (signed URL)
-        const [url] = await storage.bucket(bucketName).file(file_path + file_name).getSignedUrl({
+        const [url] = await storage.bucket(bucketName).file(file_path + docfnm).getSignedUrl({
           action: 'read', // Read access
           expires: Date.now() + 3600 * 1000, // URL expires in 1 hour
         });
@@ -176,8 +176,8 @@ function  upload_document_cloud(file_name, file_type) {
     let local_file_path = await get_document_path(parseInt(doc.psdoctyp));
     if (!local_file_path) return resolve(false);
 
-    let exists = fs.existsSync(local_file_path + file_name);
-    if (!exists) return resolve(false); 
+    let exists = fs.existsSync(local_file_path + doc.psdocfnm);
+    if (!exists) return resolve(false);
 
     // Format Cloud Path
     let file_path = await cloud_path_mapping(file_type);
@@ -233,6 +233,7 @@ function delete_document_cloud(file_name) {
 function cloud_path_mapping(file_type) {
   return new Promise(async (resolve, reject) => {
     let folder_name = "";
+    file_type = parseInt(file_type);
     switch (file_type) {
       case 6:
         folder_name = "agents/";

@@ -17,6 +17,7 @@ const psagtapl = db.psagtapl;
 const psconmas = db.psconmas;
 const psdsgpar = db.psdsgpar;
 const psmbrprm = db.psmbrprm;
+const psmbrcom = db.psmbrcom;
 
 // Constant
 
