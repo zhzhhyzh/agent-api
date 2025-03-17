@@ -40,7 +40,7 @@ const { errors } = require("puppeteer");
 const { query } = require("express");
 const { adjust_member_tier } = require("../common/member_common");
 const { psmbruid } = require("../constant/fieldNames");
-const { move_document, upload_document_cloud, remove_document } = require("../common/file_common");
+const { move_document, upload_document_cloud, remove_document, retrieve_document_cloud } = require("../common/file_common");
 
 exports.list = async (req, res) => {
   let limit = 10;
