@@ -1126,9 +1126,10 @@ exports.document_detail = async (req, res) => {
         //   data.psdocnme
         // );
         data.psdocnme = await retrieve_document_cloud(data.psdocnme)
-        // data.original_filename = await common.retrieveOriginalFilename(
-        //   data.psdocnme
-        // );
+        data.document_link = await retrieve_document_cloud(data.psdocnme)
+        data.original_filename = await common.retrieveOriginalFilename(
+          data.psdocnme
+        );
         return returnSuccess(200, data, res);
       } else return returnError(req, 400, "NORECORDFOUND", res);
     })
