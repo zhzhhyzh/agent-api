@@ -168,7 +168,7 @@ function upload_document_cloud(file_name, file_type) {
     let doc = await psdocmas.findOne({
       where: {
         psdocfnm: file_name
-      }, raw: trueno
+      }, raw: true
     });
     if (!doc) return resolve(false);
 
