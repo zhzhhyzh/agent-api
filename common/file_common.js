@@ -163,7 +163,7 @@ function retrieve_document_cloud(docfnm) {
   })
 }
 
-function upload_document_cloud(file_name, file_type) {
+function  upload_document_cloud(file_name, file_type) {
   return new Promise(async (resolve, reject) => {
     let doc = await psdocmas.findOne({
       where: {
