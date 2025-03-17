@@ -104,15 +104,7 @@ module.exports = function validatePsprdcom(data, type) {
             errors.pscomott = "FIELDISREQUIRED";
         } else {
             if (data.pscomott.length > 25) errors.pscomott = "INVALIDVALUELENGTH&25";
-            if (!Validator.isEmpty("" + data.pscombbp) && isNaN(parseInt(data.pscombbp)))
-                errors.pscombbp = "INVALIDDATAVALUE";
-            else if (data.pscombbp <= 0) errors.pscombbp = "Amount must be grater than 0";
-            if (Validator.isEmpty(data.pscombbt)) {
-                errors.pscombbt = "FIELDISREQUIRED";
-            } else {
-                if (data.pscombbt.length > 25) errors.pscombbt = "INVALIDVALUELENGTH&25";
 
-            }
         }
     }
 
@@ -127,7 +119,17 @@ module.exports = function validatePsprdcom(data, type) {
         errors.pscombbn = "FIELDISREQUIRED";
     } else {
         if (data.pscombbn.length > 10) errors.pscombbn = "INVALIDVALUELENGTH&10";
+        if (data.pscombbn == 'Y') {
+            if (!Validator.isEmpty("" + data.pscombbp) && isNaN(parseInt(data.pscombbp)))
+                errors.pscombbp = "INVALIDDATAVALUE";
+            else if (data.pscombbp <= 0) errors.pscombbp = "Amount must be grater than 0";
+            if (Validator.isEmpty(data.pscombbt)) {
+                errors.pscombbt = "FIELDISREQUIRED";
+            } else {
+                if (data.pscombbt.length > 25) errors.pscombbt = "INVALIDVALUELENGTH&25";
 
+            }
+        }
     }
 
     if (!Validator.isEmpty('' + data.pscomefd)) {
