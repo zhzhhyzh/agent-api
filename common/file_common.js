@@ -114,7 +114,7 @@ function remove_document(docfnm) {
     });
 
     if (doc) {
-      let dir = await get_document_path(doc.psdoctyp);
+      let dir = await get_document_path(parseInt(doc.psdoctyp));
       dir = dir + doc.psdocfnm;
 
       // Check Document Existence
@@ -177,7 +177,7 @@ function upload_document_cloud(file_name, file_type) {
     if (!local_file_path) return resolve(false);
 
     let exists = fs.existsSync(local_file_path + file_name);
-    if (!exists) return resolve(false);
+    if (!exists) return resolve(false); 
 
     // Format Cloud Path
     let file_path = await cloud_path_mapping(file_type);
