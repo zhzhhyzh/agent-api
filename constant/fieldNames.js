@@ -531,7 +531,15 @@ const pscomoty = "Overriding Third Year Commission";
 const pscomefd = "Effective Date";
 const pscomsts = "Commission Status";
 const pscomstd = "Status Date";
-
+const pscombbn = "Builder Bonus";
+const pscombbp = "Builder Bonus Percentage";
+const pscombbt = "Builder Bonus Transaction Code";
+const pscomftc = "First Year Commission Transaction Code"
+const pscomstc = "Second Year Commission Transaction Code"
+const pscomttc = "Third Year Commission Transaction Code"
+const pscomoct = "Overriding First Year Commission Transaction Code";
+const pscomost = "Overriding Second Year Commission Transaction Code";
+const pscomott = "Overriding Third Year Commission Transaction Code";
 //psdsgpar
 const psdsgtue = "Tier Up eligibility - YESORNO"
 const psdsgpre = "Designation Prefix"
@@ -648,7 +656,7 @@ const psincdsc = "Incentive Description"
 const psincrmk = "Incentive Remarks";
 module.exports = {
   //psagtinc
-  psincref, psinctyp, psincsts, psincamt, psincdat, psincrmk,psincdsc,
+  psincref, psinctyp, psincsts, psincamt, psincdat, psincrmk, psincdsc,
   //psholpar
   psholcde, psholdsc, pshollds, psholtyp, psholdat,
   psholdat, psholday, psholsts, psholstd,
@@ -1169,9 +1177,9 @@ module.exports = {
   pscomefd: pscomefd,
   pscomsts: pscomsts,
   pscomstd: pscomstd,
-
+  pscombbn, pscombbt, pscombbp, pscomftc, pscomstc, pscomttc, pscomoct, pscomost, pscomott,
   //psdsgpar
-  psdsgstd, psdsgmgs, psdsgmps, psdsgmmt, psdsgtue,psdsgpre,
+  psdsgstd, psdsgmgs, psdsgmps, psdsgmmt, psdsgtue, psdsgpre,
   psdsgmnt, psdsgmsd, psdsgmnr, psdsgmst, psdsgmss, psdsgmdr, psdsgmdt,
   psdsgmpn,
   psdsgmpr, psdsgmpd, psdsgmpt, psdsgmid,
