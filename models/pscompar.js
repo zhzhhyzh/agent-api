@@ -14,7 +14,7 @@ module.exports = (sequelize, Sequelize) => {
       },
       pscomnme: {
         type: Sequelize.STRING(255),
-        allowNull: false,
+        allowNull: false, 
         // Company Name
       },
       pscomsts: {
