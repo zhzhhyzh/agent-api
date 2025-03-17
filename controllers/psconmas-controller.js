@@ -9,6 +9,7 @@ const psconpsn = db.psconpsn;
 const pscifmas = db.pscifmas;
 const psmbrprf = db.psmbrprf;
 const psprdpar = db.psprdpar;
+const pscondoc = db.pscondoc;
 
 // Common Function
 const Op = db.Sequelize.Op;
@@ -24,6 +25,7 @@ const validatePsconmasInput = require("../validation/psconmas-validation");
 const validateCifmasInput = require("../validation/pscifmas-validation");
 const { calculate_closing_date } = require("../common/contract_common");
 const { psmbruid } = require("../constant/fieldNames");
+const { retrieve_document_cloud, upload_document_cloud, remove_document } = require("../common/file_common");
 
 exports.list = async (req, res) => {
   let limit = 10;
@@ -753,6 +755,274 @@ exports.delete = (req, res) => {
     .catch((err) => {
       console.log(err);
       return returnError(req, 500, "UNEXPECTEDERROR", res);
+    });
+};
+
+
+
+exports.upload_document = async (req, res) => {
+  let isValid = true;
+  let err = {};
+  if (!req.body.psdocnme) {
+    isValid = false;
+    err.psdocnme = "FIELDISREQUIRED";
+  }
+  // if (!req.body.psdoctyp)
+  //   { isValid = false; err.psdoctyp = "FIELDISREQUIRED"}
+
+  if (!isValid) return returnError(req, 400, err, res);
+  const t = await connection.sequelize.transaction();
+
+  let all = await pscondoc.findAll({
+    where: { psconuid: req.body.psconuid },
+    raw: true,
+  });
+  await pscondoc
+    .create(
+      {
+        psdocsqn: String(all.length + 1),
+        psdoctyp: "",
+        psconuid: req.body.psconuid,
+        psdocnme: req.body.psdocnme,
+        psdocdsc: req.body.psdocdsc,
+        crtuser: req.user.psusrunm,
+        mntuser: req.user.psusrunm,
+      },
+      { transaction: t }
+    )
+    .then(async (createdDoc) => {
+      let created = createdDoc.get({ plain: true });
+
+      try {
+        await upload_document_cloud(req.body.psdocnme,7)
+
+      } catch (err) {
+        await t.rollback();
+        console.log(err);
+        return returnError(req, 500, "UNEXPECTEDERROR", res);
+      }
+
+      await t.commit();
+
+      // let created = data.get({ plain: true });
+
+      common.writeMntLog(
+        "pscondoc",
+        null,
+        null,
+        created.psconuid + "-" + created.psdocnme,
+        "A",
+        req.user.psusrunm,
+        "Contract Document",
+        created.psconuid + "-" + created.psdocnme
+      );
+
+      return returnSuccessMessage(req, 200, "RECORDCREATED", res);
+    })
+    .catch(async (err) => {
+      await t.rollback();
+      console.log(err);
+      return returnError(req, 500, "UNEXPECTEDERROR", res);
+    });
+};
+
+exports.document_detail = async (req, res) => {
+  const id = req.query.id;
+  if (!id) return returnError(req, 400, { id: "RECORDIDISREQUIRED" }, res);
+  pscondoc
+    .findOne({
+      where: {
+        psdocnme: id,
+      },
+      raw: true,
+    })
+    .then(async (data) => {
+      if (data) {
+        // data.original_filename = await common.retrieveOriginalFilename(
+        //   data.psdocnme
+        // );
+        // data.psdocnme = await retrieve_document_cloud(data.psdocnme)
+        data.document_link = await retrieve_document_cloud(data.psdocnme)
+        data.original_filename = await common.retrieveOriginalFilename(
+          data.psdocnme
+        );
+        return returnSuccess(200, data, res);
+      } else return returnError(req, 400, "NORECORDFOUND", res);
+    })
+    .catch((err) => {
+      console.log(err);
+      return returnError(req, 500, "UNEXPECTEDERROR", res);
+    });
+};
+
+exports.list_documents = async (req, res) => {
+  let limit = 10;
+  if (req.query.limit) limit = req.query.limit;
+
+  let from = 0;
+  if (!req.query.page) from = 0;
+  else from = parseInt(req.query.page) * parseInt(limit);
+
+  let option = {};
+  if (!_.isEmpty(req.query.search)) {
+    option = {
+      [Op.or]: [
+        { psdocnme: { [Op.like]: "%" + req.query.search + "%" } },
+        { psdocnme: req.query.search },
+      ],
+    };
+  }
+  if (!_.isEmpty(req.query.psconuid)) {
+    option.psconuid = req.query.psconuid;
+  }
+
+  const { count, rows } = await pscondoc.findAndCountAll({
+    limit: parseInt(limit),
+    offset: from,
+    where: option,
+    order: [["id", "ASC"]],
+    raw: true,
+    attributes: [
+      "psconuid",
+      "psdocnme",
+      "psdocdsc",
+      "psdoctyp",
+      "psdocsqn",
+      "createdAt",
+    ],
+  });
+
+  let newRows = [];
+  for (var i = 0; i < rows.length; i++) {
+    let obj = rows[i];
+    obj.createdAt = await common.formatDate(obj.createdAt, "-");
+    obj.original_filename = await common.retrieveOriginalFilename(obj.psdocnme);
+    newRows.push(obj);
+  }
+
+  if (count > 0)
+    return returnSuccess(
+      200,
+      {
+        total: count,
+        data: newRows,
+        extra: { file: "pscondoc", key: ["psconuid"] },
+      },
+      res
+    );
+  else return returnSuccess(200, { total: 0, data: [] }, res);
+};
+
+exports.update_document = async (req, res) => {
+  // //Validation
+  // const { errors, isValid } = validatePslondocInput(req.body, "C");
+  // if (!isValid) return returnError(req, 400, errors, res);
+
+  await pscondoc
+    .findOne({
+      where: {
+        psdocnme: req.body.id,
+      },
+      raw: true,
+      attributes: { exclude: ["mntuser", "createdAt"] },
+    })
+    .then(async (doc) => {
+      if (doc) {
+        // if (
+        //   isNaN(new Date(req.body.updatedAt)) ||
+        //   new Date(doc.updatedAt).getTime() !==
+        //     new Date(req.body.updatedAt).getTime()
+        // )
+        //   return returnError(req, 500, "RECORDOUTOFSYNC", res);
+        const t = await connection.sequelize.transaction();
+
+        req.body.mntuser = req.user.psusrunm;
+
+        const new_doc = {
+          psdocdsc: req.body.psdocdsc,
+          psdocnme: req.body.psdocnme,
+          mntuser: req.user.psusrunm,
+        };
+
+        await pscondoc
+          .update(new_doc, {
+            where: {
+              id: doc.id,
+            },
+            transaction: t,
+            returning: true,
+            plain: true,
+          })
+          .then(async () => {
+            if (doc.psdocnme !== req.body.psdocnme) {
+              
+              try {
+                await remove_document(req.body.psdocnme)
+                await upload_document_cloud(req.body.psdocnme,6)
+              } catch (err) {
+                await t.rollback();
+                console.log(err);
+                return returnError(req, 500, "UNEXPECTEDERROR", res);
+              }
+            }
+            await t.commit();
+            common.writeMntLog(
+              "pscondoc",
+              doc,
+              await pscondoc.findByPk(doc.id, { raw: true }),
+              doc.psdocnme,
+              "C",
+              req.user.psusrunm,
+              "Contract Document",
+              doc.psdocnme
+            );
+            return returnSuccessMessage(req, 200, "RECORDUPDATED", res);
+          })
+          .catch(async (err) => {
+            await t.rollback();
+            console.log(err);
+            return returnError(req, 500, "UNEXPECTEDERROR", res);
+          });
+      } else return returnError(req, 500, "NORECORDFOUND", res);
+    });
+};
+
+exports.delete_document = (req, res) => {
+  const id = req.body.id;
+  if (!id) return returnError(req, 400, { id: "RECORDIDISREQUIRED" }, res);
+
+  pscondoc
+    .findOne({
+      where: {
+        psdocnme: id,
+      },
+      raw: true,
+    })
+    .then((obj) => {
+      if (obj) {
+        pscondoc
+          .destroy({
+            where: { id: obj.id },
+          })
+          .then(async () => {
+          await remove_document(obj.psdocnme)
+            common.writeMntLog(
+              "pscondoc",
+              null,
+              null,
+              obj.psdocnme,
+              "D",
+              req.user.psusrunm,
+              "Application Document",
+              obj.psdocnme
+            );
+            return returnSuccessMessage(req, 200, "RECORDDELETED", res);
+          })
+          .catch((err) => {
+            console.log(err);
+            return returnError(req, 500, "UNEXPECTEDERROR", res);
+          });
+      } else return returnError(req, 400, { id: "NORECORDFOUND" }, res);
     });
 };
 function generateMaturityDate(startDate, yearsToAdd) {

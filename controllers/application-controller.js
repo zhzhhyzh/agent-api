@@ -41,6 +41,7 @@ const { errors } = require("puppeteer");
 const { query } = require("express");
 const { adjust_member_tier } = require("../common/member_common");
 const { psmbruid } = require("../constant/fieldNames");
+const { move_document, upload_document_cloud, remove_document, retrieve_document_cloud } = require("../common/file_common");
 
 exports.list = async (req, res) => {
   let limit = 10;
@@ -1100,14 +1101,8 @@ exports.upload_document = async (req, res) => {
       let created = createdDoc.get({ plain: true });
 
       try {
-        await common.writeImage(
-          generalConfig.documentTempPath,
-          generalConfig.applicationDocument,
-          // req.body.psdocnme,
-          req.body.psdocnme,
-          req.user.psusrunm,
-          "3"
-        );
+        await upload_document_cloud(req.body.psdocnme,6)
+
       } catch (err) {
         await t.rollback();
         console.log(err);
@@ -1150,6 +1145,10 @@ exports.document_detail = async (req, res) => {
     })
     .then(async (data) => {
       if (data) {
+        // data.original_filename = await common.retrieveOriginalFilename(
+        //   data.psdocnme
+        // );
+        data.document_link = await retrieve_document_cloud(data.psdocnme)
         data.original_filename = await common.retrieveOriginalFilename(
           data.psdocnme
         );
@@ -1262,29 +1261,10 @@ exports.update_document = async (req, res) => {
           })
           .then(async () => {
             if (doc.psdocnme !== req.body.psdocnme) {
-              if (
-                fs.existsSync(generalConfig.applicationDocument + doc.psdocnme)
-              ) {
-                fs.unlink(
-                  generalConfig.applicationDocument + doc.psdocnme,
-                  (err) => {
-                    if (err) {
-                      console.log(err);
-                      return returnError(req, 500, "UNEXPECTEDERROR", res);
-                    }
-                  }
-                );
-              }
-
+              
               try {
-                await common.writeImage(
-                  generalConfig.documentTempPath,
-                  generalConfig.applicationDocument,
-                  // req.body.psdocnme,
-                  req.body.psdocnme,
-                  req.user.psusurnm,
-                  "3"
-                );
+                await remove_document(doc.psdocnme)
+                await upload_document_cloud(req.body.psdocnme,6)
               } catch (err) {
                 await t.rollback();
                 console.log(err);
@@ -1330,20 +1310,9 @@ exports.delete_document = (req, res) => {
           .destroy({
             where: { id: obj.id },
           })
-          .then(() => {
-            if (
-              fs.existsSync(generalConfig.applicationDocument + obj.psdocnme)
-            ) {
-              fs.unlinkSync(
-                generalConfig.applicationDocument + obj.psdocnme,
-                (err) => {
-                  if (err) {
-                    console.log(err);
-                    return returnError(req, 500, "UNEXPECTEDERROR", res);
-                  }
-                }
-              );
-            }
+          .then(async () => {
+            await remove_document(obj.psdocnme)
+
             common.writeMntLog(
               "psapldoc",
               null,

@@ -31,6 +31,7 @@ const psdsgpar = db.psdsgpar;
 const pscifmas = db.pscifmas;
 const psagtapl = db.psagtapl;
 const psconmas = db.psconmas;
+const psmbrcom = db.psmbrcom;
 const psconpsn = db.psconpsn;
 
 
@@ -732,6 +733,23 @@ router.get("/psdsgpar", async (req, res) => {
       raw: true,
       attributes: ["psdsgcde", "psdsgdsc"],
       order: [["psdsgcde", "ASC"]],
+    })
+    .then((carmke) => {
+      if (carmke) return returnSuccess(200, { data: carmke }, res);
+      else return returnSuccess(200, { data: [] }, res);
+    })
+    .catch((err) => {
+      console.log(err);
+      return returnError(req, 500, "UNEXPECTEDERROR", res);
+
+    });
+});
+router.get("/psmbrcom", async (req, res) => {
+  await psmbrcom
+    .findAll({
+      raw: true,
+      attributes: ["pscomuid","pscomcde", "pscomnme"],
+      order: [["pscomcde", "ASC"]],
     })
     .then((carmke) => {
       if (carmke) return returnSuccess(200, { data: carmke }, res);

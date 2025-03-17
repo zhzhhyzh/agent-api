@@ -114,7 +114,7 @@ function remove_document(docfnm) {
     });
 
     if (doc) {
-      let dir = await get_document_path(doc.psdoctyp);
+      let dir = await get_document_path(parseInt(doc.psdoctyp));
       dir = dir + doc.psdocfnm;
 
       // Check Document Existence
@@ -146,7 +146,8 @@ function retrieve_document_cloud(docfnm) {
     if (!doc) return resolve(false);
 
     // Format Path
-    let file_path = await cloud_path_mapping(doc.psdoctyp);
+    let file_name = docfnm
+    let file_path = await cloud_path_mapping(parseInt(doc.psdoctyp));
     if (file_path && !_.isEmpty('' + file_path)) {
       const [exists] = await storage.bucket(bucketName).file(file_path + docfnm).exists();
       if (exists) {
@@ -162,7 +163,7 @@ function retrieve_document_cloud(docfnm) {
   })
 }
 
-function upload_document_cloud(file_name, file_type) {
+function  upload_document_cloud(file_name, file_type) {
   return new Promise(async (resolve, reject) => {
     let doc = await psdocmas.findOne({
       where: {
@@ -172,7 +173,7 @@ function upload_document_cloud(file_name, file_type) {
     if (!doc) return resolve(false);
 
     // Check Local File Existence
-    let local_file_path = await get_document_path(doc.psdoctyp);
+    let local_file_path = await get_document_path(parseInt(doc.psdoctyp));
     if (!local_file_path) return resolve(false);
 
     let exists = fs.existsSync(local_file_path + doc.psdocfnm);

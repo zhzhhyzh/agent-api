@@ -135,6 +135,13 @@ async function fillPdfForm(id, filename, req, agentId, year) {
                 },
             },
         }) || 0;
+
+
+
+        const total_a_field = form.getTextField('total_a');
+        total_a_field.setText(await common.formatDecimal(parseFloat(totalCommission + totalIncentive) || "0.00"));
+        total_a_field.acroField.dict.set(PDFName.of('Q'), pdfDoc.context.obj(2));
+
         const value_3_field = form.getTextField('value_3');
         value_3_field.setText(await common.formatDecimal(parseFloat(totalIncentive3) || "0.00"));
         value_3_field.acroField.dict.set(PDFName.of('Q'), pdfDoc.context.obj(2));
@@ -166,14 +173,23 @@ async function fillPdfForm(id, filename, req, agentId, year) {
         value_5_field.setText(await common.formatDecimal(parseFloat(totalIncentive5) || 0));
         value_5_field.acroField.dict.set(PDFName.of('Q'), pdfDoc.context.obj(2));
 
+
+        const total_b_field = form.getTextField('total_b');
+        total_b_field.setText(await common.formatDecimal(parseFloat(totalIncentive3 + totalIncentive4 + totalIncentive5) || "0.00"));
+        total_b_field.acroField.dict.set(PDFName.of('Q'), pdfDoc.context.obj(2));
+        
+        const tax_deduction_field = form.getTextField('tax_deduction');
+        tax_deduction_field.setText(await common.formatDecimal(parseFloat((totalIncentive + totalCommission) * 0.02).toFixed(2) || "0.00"));
+        tax_deduction_field.acroField.dict.set(PDFName.of('Q'), pdfDoc.context.obj(2));
+        
         const total_field = form.getTextField('total');
         total_field.setText(await common.formatDecimal(parseFloat(totalIncentive) + parseFloat(totalIncentive3) + parseFloat(totalIncentive4) + parseFloat(totalIncentive5) || 0));
         total_field.acroField.dict.set(PDFName.of('Q'), pdfDoc.context.obj(2));
 
         // PART D
-        let d_name = await common.retrieveSpecificGenCodes(req, 'DECLARATION', "NAME") || {};
-        let d_reg_no = await common.retrieveSpecificGenCodes(req, 'DECLARATION', "ICNO") || {};
-        let d_designation = await common.retrieveSpecificGenCodes(req, 'DECLARATION', "DESIGNATION") || {};
+        let d_name = await common.retrieveSpecificGenCodes(req, 'DLCR', "NAME") || {};
+        let d_reg_no = await common.retrieveSpecificGenCodes(req, 'DLCR', "ICNO") || {};
+        let d_designation = await common.retrieveSpecificGenCodes(req, 'DLCR', "DSG") || {};
 
         const d_name_field = form.getTextField('d_name');
         d_name_field.setText(d_name.prgedesc || '');

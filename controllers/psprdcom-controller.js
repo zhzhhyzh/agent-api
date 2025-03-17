@@ -4,7 +4,9 @@ const _ = require("lodash");
 
 // Table File
 const psprdcom = db.psprdcom;
+const pstrnscd = db.pstrnscd;
 const psdsgpar = db.psdsgpar;
+
 
 // Common Function
 const Op = db.Sequelize.Op;
@@ -46,7 +48,7 @@ exports.list = async (req, res) => {
             where: option,
             order: [['pscomdsg', 'ASC'], ['pscomstp', 'ASC']],
             raw: true,
-            attributes: ['id', 'psprdcde', 'pscomdsg', 'pscomstp', 'pscomfyr', 'pscomsyr', 'pscomtyr', 'pscomofy','pscomosy','pscomoty', 'pscomefd', 'pscomsts', 'pscomstd']
+            attributes: ['id', 'psprdcde', 'pscomdsg', 'pscomstp', 'pscomfyr', 'pscomsyr', 'pscomtyr', 'pscomofy', 'pscomosy', 'pscomoty', 'pscomefd', 'pscomsts', 'pscomstd']
         });
 
         let newRows = [];
@@ -139,10 +141,42 @@ exports.findOne = async (req, res) => {
                     let gencode = await psdsgpar.findOne({ where: { psdsgcde: obj.pscomdsg }, raw: true });
                     obj.pscomdsgdsc = gencode.psdsgdsc ? gencode.psdsgdsc : '';
                 }
+                if (!_.isEmpty(obj.pscomftc)) {
+                    let gencode = await pstrnscd.findOne({ where: { pstrnscd: obj.pscomftc }, raw: true });
+                    obj.pscomftcdsc = gencode.pstrndsc ? gencode.pstrndsc : '';
+                }
+                if (!_.isEmpty(obj.pscomstc)) {
+                    let gencode = await pstrnscd.findOne({ where: { pstrnscd: obj.pscomstc }, raw: true });
+                    obj.pscomstcdsc = gencode.pstrndsc ? gencode.pstrndsc : '';
+                }
+                if (!_.isEmpty(obj.pscomttc)) {
+                    let gencode = await pstrnscd.findOne({ where: { pstrnscd: obj.pscomttc }, raw: true });
+                    obj.pscomttcdsc = gencode.pstrndsc ? gencode.pstrndsc : '';
+                }
+                if (!_.isEmpty(obj.pscomoct)) {
+                    let gencode = await pstrnscd.findOne({ where: { pstrnscd: obj.pscomoct }, raw: true });
+                    obj.pscomoctdsc = gencode.pstrndsc ? gencode.pstrndsc : '';
+                }
+                if (!_.isEmpty(obj.pscomost)) {
+                    let gencode = await pstrnscd.findOne({ where: { pstrnscd: obj.pscomost }, raw: true });
+                    obj.pscomostdsc = gencode.pstrndsc ? gencode.pstrndsc : '';
+                }
+                if (!_.isEmpty(obj.pscomott)) {
+                    let gencode = await pstrnscd.findOne({ where: { pstrnscd: obj.pscomott }, raw: true });
+                    obj.pscomottdsc = gencode.pstrndsc ? gencode.pstrndsc : '';
+                }
+                if (!_.isEmpty(obj.pscombbt)) {
+                    let gencode = await pstrnscd.findOne({ where: { pstrnscd: obj.pscombbt }, raw: true });
+                    obj.pscombbtdsc = gencode.pstrndsc ? gencode.pstrndsc : '';
+                }
 
                 if (!_.isEmpty(obj.pscomsts)) {
                     let gencode = await common.retrieveSpecificGenCodes(req, 'YESORNO', obj.pscomsts);
                     obj.pscomstsdsc = gencode.prgedesc ? gencode.prgedesc : '';
+                }
+                if (!_.isEmpty(obj.pscombbn)) {
+                    let gencode = await common.retrieveSpecificGenCodes(req, 'YESORNO', obj.pscombbn);
+                    obj.pscombbndsc = gencode.prgedesc ? gencode.prgedesc : '';
                 }
 
 
@@ -185,6 +219,101 @@ exports.create = async (req, res) => {
                 return returnError(req, 400, { pscomdsg: "INVALIDDATAVALUE" }, res);
             }
         }
+        if (!_.isEmpty(req.body.pscomftc)) {
+            const description = await pstrnscd.findOne({
+                where: {
+                    pstrnscd: req.body.pscomftc
+                },
+                raw: true
+            });
+
+            if (!description || _.isEmpty(description.pstrndsc)) {
+                return returnError(req, 400, { pscomftc: "INVALIDDATAVALUE" }, res);
+            }
+        }
+        if (!_.isEmpty(req.body.pscomstc)) {
+            const description = await pstrnscd.findOne({
+                where: {
+                    pstrnscd: req.body.pscomstc
+                },
+                raw: true
+            });
+
+            if (!description || _.isEmpty(description.pstrndsc)) {
+                return returnError(req, 400, { pscomstc: "INVALIDDATAVALUE" }, res);
+            }
+        }
+        if (!_.isEmpty(req.body.pscomttc)) {
+            const description = await pstrnscd.findOne({
+                where: {
+                    pstrnscd: req.body.pscomttc
+                },
+                raw: true
+            });
+
+            if (!description || _.isEmpty(description.pstrndsc)) {
+                return returnError(req, 400, { pscomttc: "INVALIDDATAVALUE" }, res);
+            }
+        }
+        if (!_.isEmpty(req.body.pscomoct)) {
+            const description = await pstrnscd.findOne({
+                where: {
+                    pstrnscd: req.body.pscomoct
+                },
+                raw: true
+            });
+
+            if (!description || _.isEmpty(description.pstrndsc)) {
+                return returnError(req, 400, { pscomoct: "INVALIDDATAVALUE" }, res);
+            }
+        }
+        if (!_.isEmpty(req.body.pscomost)) {
+            const description = await pstrnscd.findOne({
+                where: {
+                    pstrnscd: req.body.pscomost
+                },
+                raw: true
+            });
+
+            if (!description || _.isEmpty(description.pstrndsc)) {
+                return returnError(req, 400, { pscomost: "INVALIDDATAVALUE" }, res);
+            }
+        }
+        if (!_.isEmpty(req.body.pscomott)) {
+            const description = await pstrnscd.findOne({
+                where: {
+                    pstrnscd: req.body.pscomott
+                },
+                raw: true
+            });
+
+            if (!description || _.isEmpty(description.pstrndsc)) {
+                return returnError(req, 400, { pscomott: "INVALIDDATAVALUE" }, res);
+            }
+        }
+        if (!_.isEmpty(req.body.pscombbt)) {
+            const description = await pstrnscd.findOne({
+                where: {
+                    pstrnscd: req.body.pscombbt
+                },
+                raw: true
+            });
+
+            if (!description || _.isEmpty(description.pstrndsc)) {
+                return returnError(req, 400, { pscombbt: "INVALIDDATAVALUE" }, res);
+            }
+        }
+        if (!_.isEmpty(req.body.pscombbn)) {
+            let description = await common.retrieveSpecificGenCodes(
+                req,
+                "YESORNO",
+                req.body.pscombbn
+            );
+
+            if (!description || _.isEmpty(description.prgedesc)) {
+                return returnError(req, 400, { pscombbn: "INVALIDDATAVALUE" }, res);
+            }
+        }
         if (!_.isEmpty(req.body.pscomsts)) {
             let description = await common.retrieveSpecificGenCodes(
                 req,
@@ -204,7 +333,7 @@ exports.create = async (req, res) => {
                 pscomdsg: req.body.pscomdsg,
             }, raw: true
         }).then(async data => {
-            if (data) return returnError(req, 400,[{psprdcde:  "RECORDEXISTS"}, {pscomstp:  "RECORDEXISTS"},{pscomdsg: "RECORDEXISTS"}], res);
+            if (data) return returnError(req, 400, [{ psprdcde: "RECORDEXISTS" }, { pscomstp: "RECORDEXISTS" }, { pscomdsg: "RECORDEXISTS" }], res);
 
             const new_prd = {
                 psprdcde: req.body.psprdcde,
@@ -216,6 +345,15 @@ exports.create = async (req, res) => {
                 pscomofy: req.body.pscomofy,
                 pscomosy: req.body.pscomosy,
                 pscomoty: req.body.pscomoty,
+                pscomftc: req.body.pscomftc,
+                pscomstc: req.body.pscomstc,
+                pscomttc: req.body.pscomttc,
+                pscomoct: req.body.pscomoct,
+                pscomost: req.body.pscomost,
+                pscomott: req.body.pscomott,
+                pscombbp: req.body.pscombbp,
+                pscombbt: req.body.pscombbt,
+                pscombbn: req.body.pscombbn || "N",
                 pscomefd: req.body.pscomefd || new Date(),
                 pscomsts: req.body.pscomsts || "Y",
                 pscomstd: new Date(),
@@ -255,7 +393,101 @@ exports.update = async (req, res) => {
                 return returnError(req, 400, { pscomstp: "INVALIDDATAVALUE" }, res);
             }
         }
+        if (!_.isEmpty(req.body.pscomftc)) {
+            const description = await pstrnscd.findOne({
+                where: {
+                    pstrnscd: req.body.pscomftc
+                },
+                raw: true
+            });
 
+            if (!description || _.isEmpty(description.pstrndsc)) {
+                return returnError(req, 400, { pscomftc: "INVALIDDATAVALUE" }, res);
+            }
+        }
+        if (!_.isEmpty(req.body.pscomstc)) {
+            const description = await pstrnscd.findOne({
+                where: {
+                    pstrnscd: req.body.pscomstc
+                },
+                raw: true
+            });
+
+            if (!description || _.isEmpty(description.pstrndsc)) {
+                return returnError(req, 400, { pscomstc: "INVALIDDATAVALUE" }, res);
+            }
+        }
+        if (!_.isEmpty(req.body.pscombbt)) {
+            const description = await pstrnscd.findOne({
+                where: {
+                    pstrnscd: req.body.pscombbt
+                },
+                raw: true
+            });
+
+            if (!description || _.isEmpty(description.pstrndsc)) {
+                return returnError(req, 400, { pscombbt: "INVALIDDATAVALUE" }, res);
+            }
+        }
+        if (!_.isEmpty(req.body.pscomttc)) {
+            const description = await pstrnscd.findOne({
+                where: {
+                    pstrnscd: req.body.pscomttc
+                },
+                raw: true
+            });
+
+            if (!description || _.isEmpty(description.pstrndsc)) {
+                return returnError(req, 400, { pscomttc: "INVALIDDATAVALUE" }, res);
+            }
+        }
+        if (!_.isEmpty(req.body.pscomoct)) {
+            const description = await pstrnscd.findOne({
+                where: {
+                    pstrnscd: req.body.pscomoct
+                },
+                raw: true
+            });
+
+            if (!description || _.isEmpty(description.pstrndsc)) {
+                return returnError(req, 400, { pscomoct: "INVALIDDATAVALUE" }, res);
+            }
+        }
+        if (!_.isEmpty(req.body.pscomost)) {
+            const description = await pstrnscd.findOne({
+                where: {
+                    pstrnscd: req.body.pscomost
+                },
+                raw: true
+            });
+
+            if (!description || _.isEmpty(description.pstrndsc)) {
+                return returnError(req, 400, { pscomost: "INVALIDDATAVALUE" }, res);
+            }
+        }
+        if (!_.isEmpty(req.body.pscomott)) {
+            const description = await pstrnscd.findOne({
+                where: {
+                    pstrnscd: req.body.pscomott
+                },
+                raw: true
+            });
+
+            if (!description || _.isEmpty(description.pstrndsc)) {
+                return returnError(req, 400, { pscomott: "INVALIDDATAVALUE" }, res);
+            }
+        }
+        if (!_.isEmpty(req.body.pscombbn)) {
+            let description = await common.retrieveSpecificGenCodes(
+                req,
+                "YESORNO",
+                req.body.pscombbn
+            );
+
+            if (!description || _.isEmpty(description.prgedesc)) {
+                return returnError(req, 400, { pscombbn: "INVALIDDATAVALUE" }, res);
+            }
+        }
 
         if (!_.isEmpty(req.body.pscomdsg)) {
             let description = await psdsgpar.findOne({
@@ -303,6 +535,15 @@ exports.update = async (req, res) => {
                     pscomoty: req.body.pscomoty,
                     pscomefd: req.body.pscomefd,
                     pscomsts: req.body.pscomsts,
+                    pscomftc: req.body.pscomftc,
+                    pscomstc: req.body.pscomstc,
+                    pscomttc: req.body.pscomttc,
+                    pscomoct: req.body.pscomoct,
+                    pscomost: req.body.pscomost,
+                    pscomott: req.body.pscomott,
+                    pscombbp: req.body.pscombbp,
+                    pscombbt: req.body.pscombbt,
+                    pscombbn: req.body.pscombbn,
                     pscomstd: new Date(),
                     mntuser: req.user.psusrunm,
                 }

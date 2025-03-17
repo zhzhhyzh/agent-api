@@ -31,4 +31,30 @@ router.post("/delete", authenticateRoute, psconmas.delete);
 // @access  Private
 router.post("/update", authenticateRoute, psconmas.update);
 
+// @route   GET api/psconmas/document_detail
+// @desc    Find psconmas Document
+// @access  Private
+router.get("/document_detail", authenticateRoute, psconmas.document_detail);
+
+// @route   GET api/psconmas/list_documents
+// @desc    List psconmas Documents
+// @access  Private
+router.get("/list_documents", authenticateRoute, psconmas.list_documents);
+
+// @route   POST api/psconmas/update_document
+// @desc    Create psconmas
+// @access  Private
+router.post("/update_document", authenticateRoute, psconmas.update_document);
+
+// @route   POST api/psconmas/delete
+// @desc    psconmas Document Delete
+// @access  Private
+router.post("/delete_document", authenticateRoute, psconmas.delete_document);
+
+// @route   POST api/psconmas/upload_document
+// @desc    psconmas Update
+// @access  Private
+router.post("/upload_document", authenticateRoute, psconmas.upload_document);
+
+
 module.exports = router;
