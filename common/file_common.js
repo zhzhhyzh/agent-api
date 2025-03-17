@@ -147,7 +147,7 @@ function retrieve_document_cloud(docfnm) {
 
     // Format Path
     let file_name = docfnm
-    let file_path = await cloud_path_mapping(doc.psdoctyp);
+    let file_path = await cloud_path_mapping(parseInt(doc.psdoctyp));
     if (file_path && !_.isEmpty('' + file_path)) {
       const [exists] = await storage.bucket(bucketName).file(file_path + file_name).exists();
       if (exists) {
