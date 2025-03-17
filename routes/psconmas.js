@@ -56,9 +56,5 @@ router.post("/delete_document", authenticateRoute, psconmas.delete_document);
 // @access  Private
 router.post("/upload_document", authenticateRoute, psconmas.upload_document);
 
-// @route   POST api/psconmas/approval
-// @desc   psconmas Approval
-// @access  Private
-router.post("/approval", authenticateRoute, psconmas.approval);
 
 module.exports = router;
