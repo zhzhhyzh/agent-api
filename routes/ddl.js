@@ -33,6 +33,7 @@ const psagtapl = db.psagtapl;
 const psconmas = db.psconmas;
 const psmbrcom = db.psmbrcom;
 const psconpsn = db.psconpsn;
+const pstrnscd = db.pstrnscd;
 
 
 const Op = db.Sequelize.Op;
@@ -733,6 +734,24 @@ router.get("/psdsgpar", async (req, res) => {
       raw: true,
       attributes: ["psdsgcde", "psdsgdsc"],
       order: [["psdsgcde", "ASC"]],
+    })
+    .then((carmke) => {
+      if (carmke) return returnSuccess(200, { data: carmke }, res);
+      else return returnSuccess(200, { data: [] }, res);
+    })
+    .catch((err) => {
+      console.log(err);
+      return returnError(req, 500, "UNEXPECTEDERROR", res);
+
+    });
+});
+
+router.get("/transactioncode", async (req, res) => {
+  await pstrnscd
+    .findAll({
+      raw: true,
+      attributes: ["pstrnscd", "pstrndsc"],
+      order: [["pstrnscd", "ASC"]],
     })
     .then((carmke) => {
       if (carmke) return returnSuccess(200, { data: carmke }, res);
