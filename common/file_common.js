@@ -168,12 +168,12 @@ function upload_document_cloud(file_name, file_type) {
     let doc = await psdocmas.findOne({
       where: {
         psdocfnm: file_name
-      }, raw: true
+      }, raw: trueno
     });
     if (!doc) return resolve(false);
 
     // Check Local File Existence
-    let local_file_path = await get_document_path(doc.psdoctyp);
+    let local_file_path = await get_document_path(parseInt(doc.psdoctyp));
     if (!local_file_path) return resolve(false);
 
     let exists = fs.existsSync(local_file_path + file_name);
