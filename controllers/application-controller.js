@@ -1240,7 +1240,7 @@ exports.update_document = async (req, res) => {
             if (doc.psdocnme !== req.body.psdocnme) {
               
               try {
-                await remove_document(req.body.psdocnme)
+                await remove_document(doc.psdocnme)
                 await upload_document_cloud(req.body.psdocnme,6)
               } catch (err) {
                 await t.rollback();
