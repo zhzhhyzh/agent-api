@@ -1125,7 +1125,6 @@ exports.document_detail = async (req, res) => {
         // data.original_filename = await common.retrieveOriginalFilename(
         //   data.psdocnme
         // );
-        data.psdocnme = await retrieve_document_cloud(data.psdocnme)
         data.document_link = await retrieve_document_cloud(data.psdocnme)
         data.original_filename = await common.retrieveOriginalFilename(
           data.psdocnme
@@ -1288,20 +1287,9 @@ exports.delete_document = (req, res) => {
           .destroy({
             where: { id: obj.id },
           })
-          .then(() => {
-            if (
-              fs.existsSync(generalConfig.applicationDocument + obj.psdocnme)
-            ) {
-              fs.unlinkSync(
-                generalConfig.applicationDocument + obj.psdocnme,
-                (err) => {
-                  if (err) {
-                    console.log(err);
-                    return returnError(req, 500, "UNEXPECTEDERROR", res);
-                  }
-                }
-              );
-            }
+          .then(async () => {
+            await remove_document(obj.psdocnme)
+
             common.writeMntLog(
               "psapldoc",
               null,
