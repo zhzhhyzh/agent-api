@@ -17,6 +17,7 @@ const psmbrbnk = db.psmbrbnk;
 const psaplhis = db.psaplhis;
 const psusrprf = db.psusrprf;
 const psmbrprf = db.psmbrprf;
+const psmbrcom = db.psmbrcom;
 
 // Common Function
 const Op = db.Sequelize.Op;
@@ -183,7 +184,7 @@ exports.list = async (req, res) => {
     const newCount = isAgent
       ? await psagtapl.count({ where: { psaplsts: "NEW", ...userCondition }, raw: true })
       : 0;
-    
+
     const countObj = {
       all: await psagtapl.count({ where: { ...userCondition }, raw: true }),
       new: newCount,
@@ -191,11 +192,11 @@ exports.list = async (req, res) => {
       pending_approval: await psagtapl.count({ where: { psaplsts: "PAV", ...userCondition }, raw: true }),
       rejected: await psagtapl.count({ where: { psaplsts: "REJ", ...userCondition }, raw: true }),
     };
-    
+
     if (!isAgent) {
       countObj.all = await psagtapl.count({ where: { psaplsts: { [Op.ne]: "NEW" } }, raw: true });
     }
-    
+
 
     // let add = await common.checkAction(req.user, 'prapl', 'add');
     // let edit = await common.checkAction(req.user, 'prapl', 'edit');
@@ -207,15 +208,15 @@ exports.list = async (req, res) => {
         {
           total: count,
           data: newRows,
-          extra: { count: countObj,file: "psagtapl", key: ["psaplref"] },
-          
+          extra: { count: countObj, file: "psagtapl", key: ["psaplref"] },
+
         },
         res
       );
     else
       return returnSuccess(
         200,
-        { total: 0, data: [], extra: { file: "psagtapl", key: ["psaplref"], count:countObj } },
+        { total: 0, data: [], extra: { file: "psagtapl", key: ["psaplref"], count: countObj } },
         res
       );
   } catch (err) {
@@ -532,7 +533,7 @@ exports.update = async (req, res) => {
       application.address.newData,
 
       application.application.oldData.psaplref +
-        application.address.oldData.psadrtyp,
+      application.address.oldData.psadrtyp,
       "A",
       req.user.psusrunm,
       "Member Address Information" // Actually Useless
@@ -543,7 +544,7 @@ exports.update = async (req, res) => {
       application.address_home.oldData,
       application.address_home.newData,
       application.application.oldData.psaplref +
-        application.address_home.oldData.psadrtyp,
+      application.address_home.oldData.psadrtyp,
       "C",
       req.user.psusrunm,
       "Member Address Information" // Actually Useless
@@ -753,7 +754,7 @@ exports.approval = async (req, res) => {
       });
 
       if (template && !_.isEmpty(template.msg))
-         notification_common.triggerSendEmail(
+        notification_common.triggerSendEmail(
           updatedApp.psapleml,
           req.body.psaplsts === "APV" ? "APLAPV" : "APLREJ",
           {
@@ -780,6 +781,27 @@ exports.approval = async (req, res) => {
       if (!sqn || _.isEmpty(sqn.prgedesc)) sqn = "1000";
       else sqn = sqn.prgedesc;
 
+      // Check Recruited by Which Company
+      let upline = await psmbrprf.findOne({
+        where: {
+          psmbruid: updatedApp.psaplrcb
+        }, raw: true, attributes: ['psmbrcom']
+      });
+      let company = "";
+      if (upline) {
+        company = await psmbrcom.findOne({
+          where: {
+            pscomuid: upline.psmbrcom
+          }, raw: true, attributes: ['pscomuid']
+        });
+
+        if (company) company = company.pscomuid
+        else {
+          company = await psmbrcom.findOne({ where: { pscomsts: 'Y' }, raw: true, attributes: ['pscomuid'] })
+          if (company) company = company.pscomuid
+        }
+      }
+
       // Generate Application ID
       let next_sqn = await common.getNextRunning("MBR");
       if (!next_sqn || _.isEmpty("" + next_sqn)) next_sqn = sqn;
@@ -800,12 +822,13 @@ exports.approval = async (req, res) => {
         psmbrtad: new Date(),
         psaplrcb: updatedApp.psaplrcb,
         psaplref: updatedApp.psaplref,
+        psmbrcom: company,
         crtuser: req.user.psusrunm,
         mntuser: req.user.psusrunm,
       };
 
       let agent = await createAgentProfile(req, newMember);
-      adjust_member_tier(psmbruid,"WA")
+      adjust_member_tier(psmbruid, "WA")
 
       let newUser = {
         psusrunm: updatedApp.psaplidn,
@@ -1720,8 +1743,8 @@ function get_display_name(id) {
       name = member.psmbrfnm
         ? member.psmbrfnm
         : member.psmbrpnm
-        ? member.psmbrpnm
-        : member.psmbrnme;
+          ? member.psmbrpnm
+          : member.psmbrnme;
     else {
       let user = await psusrprf.findOne({ where: { psusrunm: id }, raw: true });
       if (user) name = user.psusrnam;

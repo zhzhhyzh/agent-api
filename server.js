@@ -168,7 +168,7 @@ process.on('uncaughtException', async error => {
     //     //     fs.writeFileSync("./logs/error.log", error ? error.original ? JSON.stringify(error.original) : JSON.stringify(error) : "");
     //     common.logging("ERROR", "[" + moment().format("DD-MM-YYYY, h:mm:ss a") + "]" + error ? error.original ? JSON.stringify(error.original) : JSON.stringify(error) : "" + "\n");
     console.log(error);
-    process.exit(1)
+    // process.exit(1)
 })
 
 process.on('unhandledRejection', async error => {
@@ -184,7 +184,7 @@ process.on('unhandledRejection', async error => {
     //     fs.writeFileSync("./logs/error.log", error ? error.original ? JSON.stringify(error.original) : JSON.stringify(error) : "");
     // common.logging("ERROR", "[" + moment().format("DD-MM-YYYY, h:mm:ss a") + "]" + error ? error.original ? JSON.stringify(error.original) : JSON.stringify(error) : "" + "\n");
     console.log(error);
-    process.exit(1)
+    // process.exit(1)
 })
 
 app.disable('etag');
