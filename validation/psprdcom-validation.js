@@ -9,7 +9,7 @@ module.exports = function validatePsprdcom(data, type) {
     data.pscomdsg = !isEmpty(data.pscomdsg) ? data.pscomdsg : "";
     data.pscomfyr = !isEmpty(data.pscomfyr) ? data.pscomfyr : 0;
     data.pscomsyr = !isEmpty(data.pscomsyr) ? data.pscomsyr : 0;
-    data.pscomtyp = !isEmpty(data.pscomtyp) ? data.pscomtyp : 0;
+    data.pscomtyr = !isEmpty(data.pscomtyr) ? data.pscomtyr : 0;
 
     data.pscomofy = !isEmpty(data.pscomofy) ? data.pscomofy : 0;
     data.pscomosy = !isEmpty(data.pscomosy) ? data.pscomosy : 0;
