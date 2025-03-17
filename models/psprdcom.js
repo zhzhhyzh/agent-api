@@ -66,27 +66,22 @@ module.exports = (sequelize, Sequelize) => {
         },
         pscomstc:{
             type: Sequelize.STRING(25),
-            allowNull: false,
             //Second Year Transaction Code
         },
         pscomttc:{
             type: Sequelize.STRING(25),
-            allowNull: false,
             //Third Year Transaction Code
         },
         pscomoct:{
             type: Sequelize.STRING(25),
-            allowNull: false,
             //First Year Transaction Code
         },
         pscomost:{
             type: Sequelize.STRING(25),
-            allowNull: false,
             //Second Year Transaction Code
         },
         pscomott:{
             type: Sequelize.STRING(25),
-            allowNull: false,
             //First Year Transaction Code
         },
         pscomsts: {
