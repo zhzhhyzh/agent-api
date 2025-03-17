@@ -40,6 +40,7 @@ const { errors } = require("puppeteer");
 const { query } = require("express");
 const { adjust_member_tier } = require("../common/member_common");
 const { psmbruid } = require("../constant/fieldNames");
+const { move_document, upload_document_cloud, remove_document } = require("../common/file_common");
 
 exports.list = async (req, res) => {
   let limit = 10;
@@ -1077,14 +1078,8 @@ exports.upload_document = async (req, res) => {
       let created = createdDoc.get({ plain: true });
 
       try {
-        await common.writeImage(
-          generalConfig.documentTempPath,
-          generalConfig.applicationDocument,
-          // req.body.psdocnme,
-          req.body.psdocnme,
-          req.user.psusrunm,
-          "3"
-        );
+        await upload_document_cloud(req.body.psdocnme,"6")
+
       } catch (err) {
         await t.rollback();
         console.log(err);
@@ -1127,9 +1122,13 @@ exports.document_detail = async (req, res) => {
     })
     .then(async (data) => {
       if (data) {
-        data.original_filename = await common.retrieveOriginalFilename(
-          data.psdocnme
-        );
+        // data.original_filename = await common.retrieveOriginalFilename(
+        //   data.psdocnme
+        // );
+        data.psdocnme = await retrieve_document_cloud(data.psdocnme)
+        // data.original_filename = await common.retrieveOriginalFilename(
+        //   data.psdocnme
+        // );
         return returnSuccess(200, data, res);
       } else return returnError(req, 400, "NORECORDFOUND", res);
     })
@@ -1239,29 +1238,10 @@ exports.update_document = async (req, res) => {
           })
           .then(async () => {
             if (doc.psdocnme !== req.body.psdocnme) {
-              if (
-                fs.existsSync(generalConfig.applicationDocument + doc.psdocnme)
-              ) {
-                fs.unlink(
-                  generalConfig.applicationDocument + doc.psdocnme,
-                  (err) => {
-                    if (err) {
-                      console.log(err);
-                      return returnError(req, 500, "UNEXPECTEDERROR", res);
-                    }
-                  }
-                );
-              }
-
+              
               try {
-                await common.writeImage(
-                  generalConfig.documentTempPath,
-                  generalConfig.applicationDocument,
-                  // req.body.psdocnme,
-                  req.body.psdocnme,
-                  req.user.psusurnm,
-                  "3"
-                );
+                await remove_document(req.body.psdocnme)
+                await upload_document_cloud(req.body.psdocnme,"6")
               } catch (err) {
                 await t.rollback();
                 console.log(err);
