@@ -465,7 +465,10 @@ const pscomadp = "Company Address Postal Code";
 const pscomadc = "Company Address City";
 const pscomads = "Company Address State";
 const pscompos = "Company Position";
-
+//pscurrat
+const pscurcde = "Currency Code";
+const pscurrat = "Currency Rate";
+const pscursts = "Currency Status";
 //pstrcpar
 const pstrcref = "Training Course Reference";
 const pstrccde = "Training Course Code";
@@ -657,6 +660,8 @@ module.exports = {
   psrolibm,
   //pswdypar
   pswdycde, pswdydsc, pswdylds, pswdyind,
+  //pscurrat
+  pscurcde, pscurrat, pscursts,
   //common
   createdAt: createdAt,
   updatedAt: updatedAt,
