@@ -1078,7 +1078,7 @@ exports.upload_document = async (req, res) => {
       let created = createdDoc.get({ plain: true });
 
       try {
-        await upload_document_cloud(req.body.psdocnme,"6")
+        await upload_document_cloud(req.body.psdocnme,6)
 
       } catch (err) {
         await t.rollback();
@@ -1241,7 +1241,7 @@ exports.update_document = async (req, res) => {
               
               try {
                 await remove_document(req.body.psdocnme)
-                await upload_document_cloud(req.body.psdocnme,"6")
+                await upload_document_cloud(req.body.psdocnme,6)
               } catch (err) {
                 await t.rollback();
                 console.log(err);
