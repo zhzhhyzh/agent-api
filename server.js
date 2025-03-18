@@ -49,6 +49,7 @@ const psddtpar = require("./routes/psddtpar");
 const psconcom = require("./routes/psconcom");
 const psagtinc = require("./routes/psagtinc");
 const pscurrat = require("./routes/pscurrat");
+const pscompar = require("./routes/pscompar");
 
 // MISC Routes
 const document = require('./routes/document');
@@ -138,6 +139,7 @@ app.use('/api/pscifmas', pscifmas);
 app.use('/api/psmbrprm', psmbrprm);
 app.use('/api/psddtpar', psddtpar);
 app.use('/api/psconcom', psconcom);
+app.use('/api/pscompar', pscompar);
 
 // MISC Routes
 app.use('/api/document', document);

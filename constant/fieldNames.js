@@ -33,6 +33,11 @@ const prtfacde = "Two Factor Code";
 const prtfarec = "Two Factor Recovery Code";
 const prtfaact = "Two Factor Activated Flag";
 const prfstlgn = "First Login Flag";
+//pscompar
+const pscomuid = "Company UID";
+const pscomcde = "Company Group";
+const pscomspv = "Company Supervisor";
+const pscompre = "Company Prefix";
 //prfuncde
 const prfuncde = "Function Code";
 const prfunnme = "Function Name";
@@ -456,7 +461,7 @@ const psfapmke = "Firearm Make";
 const psfapsnm = "Firearm Serial Number";
 const psdocfnm = "Firearm License Document";
 //psmbrcom
-const pscomnme = "Company Name";
+consuid = "Company Name";
 const pscomad1 = "Company Address Line 1";
 const pscomad2 = "Company Address Line 2";
 const pscomad3 = "Company Address Line 3";
@@ -814,13 +819,18 @@ module.exports = {
   pscamsts,
   pscamstd,
   pscamexp,
+  //pscompar
+  pscomuid,
+  pscomspv,
+  pscompre,
+  pscomcde,
   // pstiepri
   pstiecde,
   pspricde,
   pspridsc,
   psprilds,
   psprityp,
-
+  
   pspriefd,
   pspriexd,
   pspriicn,
