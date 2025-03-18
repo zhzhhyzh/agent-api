@@ -461,7 +461,7 @@ const psfapmke = "Firearm Make";
 const psfapsnm = "Firearm Serial Number";
 const psdocfnm = "Firearm License Document";
 //psmbrcom
-consuid = "Company Name";
+const pscomnme = "Company Name";
 const pscomad1 = "Company Address Line 1";
 const pscomad2 = "Company Address Line 2";
 const pscomad3 = "Company Address Line 3";
@@ -534,7 +534,7 @@ const pscomofy = "Overriding First Year Commission";
 const pscomosy = "Overriding Second Year Commission";
 const pscomoty = "Overriding Third Year Commission";
 const pscomefd = "Effective Date";
-const pscomsts = "Commission Status";
+const pscomsts = "Active Status";
 const pscomstd = "Status Date";
 const pscombbn = "Builder Bonus";
 const pscombbp = "Builder Bonus Percentage";
@@ -823,14 +823,14 @@ module.exports = {
   pscomuid,
   pscomspv,
   pscompre,
-  pscomcde,
+  pscomcde, pscomnme,
   // pstiepri
   pstiecde,
   pspricde,
   pspridsc,
   psprilds,
   psprityp,
-  
+
   pspriefd,
   pspriexd,
   pspriicn,
