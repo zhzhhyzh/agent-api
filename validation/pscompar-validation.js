@@ -3,7 +3,7 @@ const isEmpty = require('./is-empty');
 
 module.exports = function validatePscomparInput(data, type) {
   let errors = {};
-  data.pscomuid = !isEmpty(data.pscomuid) ? data.pscomuid : '';
+  // data.pscomuid = !isEmpty(data.pscomuid) ? data.pscomuid : '';
   data.pscomcde = !isEmpty(data.pscomcde) ? data.pscomcde : '';
   data.pscomnme = !isEmpty(data.pscomnme) ? data.pscomnme : '';
   data.pscomsts = !isEmpty(data.pscomsts) ? data.pscomsts : '';
@@ -12,11 +12,11 @@ module.exports = function validatePscomparInput(data, type) {
  
 
 
-  if (Validator.isEmpty(data.pscomuid)) {
-    errors.pscomuid = "FIELDISREQUIRED";
-  } else {
-    if (data.pscomuid.length > 255) errors.pscomuid = 'INVALIDVALUELENGTH&255';
-  }
+  // if (Validator.isEmpty(data.pscomuid)) {
+  //   errors.pscomuid = "FIELDISREQUIRED";
+  // } else {
+  //   if (data.pscomuid.length > 255) errors.pscomuid = 'INVALIDVALUELENGTH&255';
+  // }
 
 
   if (Validator.isEmpty(data.pscomcde)) {

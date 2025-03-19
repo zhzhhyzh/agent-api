@@ -14,6 +14,7 @@ const returnSuccess = require('../common/success');
 const returnSuccessMessage = require('../common/successMessage');
 const common = require('../common/common');
 const connection = require("../common/db");
+const { v4: uuidv4 } = require("uuid");
 
 // Constant
 const genConfig = require("../constant/generalConfig");
@@ -33,8 +34,8 @@ exports.list = async (req, res) => {
     if (req.query.search && !_.isEmpty(req.query.search)) {
         option = {
             [Op.or]: [
-                { pscomuid: { [Op.eq]: req.query.search } },
-                { pscomuid: { [Op.like]: '%' + req.query.search + '%' } },
+                { pscomcde: { [Op.eq]: req.query.search } },
+                { pscomcde: { [Op.like]: '%' + req.query.search + '%' } },
                 { pscomnme: { [Op.eq]: req.query.search } },
                 { pscomnme: { [Op.like]: '%' + req.query.search + '%' } }
             ]
@@ -52,7 +53,7 @@ exports.list = async (req, res) => {
         limit: parseInt(limit),
         offset: from,
         where: option,
-        order: [['pscomuid', 'ASC']],
+        order: [['pscomcde', 'ASC']],
         raw: true,
         attributes: ['id', 'pscomuid', 'pscomcde', 'pscompre', 'pscomnme', 'pscomspv', 'pscomsts']
     });
@@ -126,12 +127,12 @@ exports.create = async (req, res) => {
 
 
 
-    await pscompar.findOne({ where: { pscomuid: req.body.pscomuid }, raw: true }).then(async (item) => {
+    await pscompar.findOne({ where: { pscomcde: req.body.pscomcde }, raw: true }).then(async (item) => {
         if (item) {
             return returnError(req, 500, "RECORDISCREATED", res);
         } else {
             const new_bnrimg = {
-                pscomuid: req.body.pscomuid,
+                pscomuid: uuidv4(),
                 pscomsts: "Y",
                 pscomcde: req.body.pscomcde,
                 pscomnme: req.body.pscomnme,
@@ -150,7 +151,7 @@ exports.create = async (req, res) => {
 
 
                 await t.commit();
-                common.writeMntLog('pscompar', null, null, req.body.pscomuid, 'A', req.user.psusrunm, "Company Parameter", req.body.pscomuid);
+                common.writeMntLog('pscompar', null, null, req.body.pscomcde, 'A', req.user.psusrunm, "Company Parameter", req.body.pscomcde);
                 return returnSuccessMessage(req, 200, "RECORDCREATED", res);
             }).catch(async err => {
                 console.log("Create pscompar Error: ", err);
@@ -196,7 +197,7 @@ exports.update = async (req, res) => {
 
             const new_bnrimg = {
                 pscomsts: req.body.pscomsts ? req.body.pscomsts : "Y",
-                pscomcde: req.body.pscomcde,
+                // pscomcde: req.body.pscomcde,
                 pscomnme: req.body.pscomnme,
                 pscomspv: req.body.pscomspv,
                 pscompre: req.body.pscompre,
@@ -213,7 +214,7 @@ exports.update = async (req, res) => {
 
                     await t.commit();
 
-                    common.writeMntLog('pscompar', item, await pscompar.findByPk(item.id, { raw: true }), req.body.pscomuid, 'C', req.user.psusrunm, "Company Parameter", req.body.pscomuid);
+                    common.writeMntLog('pscompar', item, await pscompar.findByPk(item.id, { raw: true }), req.body.pscomcde, 'C', req.user.psusrunm, "Company Parameter", req.body.pscomcde);
                     return returnSuccessMessage(req, 200, "RECORDUPDATED", res);
                 })
         } else return returnError(req, 500, "NORECORDFOUND", res);
@@ -246,7 +247,7 @@ exports.delete = (req, res) => {
 
 
             await t.commit();
-            common.writeMntLog('pscompar', null, null, item.pscomuid, 'D', req.user.psusrunm, "Company Parameter", item.pscomuid);
+            common.writeMntLog('pscompar', null, null, item.pscomcde, 'D', req.user.psusrunm, "Company Parameter", item.pscomcde);
             return returnSuccessMessage(req, 200, 'RECORDDELETED', res);
         } else return returnError(req, 500, "NORECORDFOUND", res);
     }).catch(err => {
