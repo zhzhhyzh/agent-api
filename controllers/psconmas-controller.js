@@ -326,7 +326,7 @@ exports.create = async (req, res) => {
     const newContract = {
       psmbruid: req.body.psmbruid,
       psconuid: uuid,
-      psconsts: "P",
+      psconsts: req.body.psconsts,
       pscomstp: req.body.pscomstp,
       psconrmk: req.body.psconrmk,
       pscontyp: "N",
@@ -471,7 +471,8 @@ exports.create = async (req, res) => {
       );
     }
 
-    return returnSuccessMessage(req, 200, "RECORDCREATED", res);
+
+      return returnSuccess( 200, {psconuid:uuid}, res,);
 
   } catch (error) {
     await t.rollback();
@@ -505,14 +506,14 @@ exports.update = async (req, res) => {
       return returnError(req, 500, "NORECORDFOUND", res);
     }
 
-    if (
-      isNaN(new Date(req.body.updatedAt)) ||
-      new Date(contract.updatedAt).getTime() !==
-      new Date(req.body.updatedAt).getTime()
-    ) {
-      await t.rollback();
-      return returnError(req, 500, "RECORDOUTOFSYNC", res);
-    }
+    // if (
+    //   isNaN(new Date(req.body.updatedAt)) ||
+    //   new Date(contract.updatedAt).getTime() !==
+    //   new Date(req.body.updatedAt).getTime()
+    // ) {
+    //   await t.rollback();
+    //   return returnError(req, 500, "RECORDOUTOFSYNC", res);
+    // }
 
     let customerObj = null;
     let next_sqn = null;
@@ -1048,7 +1049,7 @@ function getActionsForStatus(status) {
 }
 
 const checkAuthorityMapping = (status, authority, hasTrustDeed) =>
-  (status === "P" && authority === "ADM") || (status==="R" && !hasTrustDeed)
+  (status === "P" && authority === "ADM") || (status==="R" && !hasTrustDeed) || (status==="N" && authority==="AGT")
 
 async function createCustomer(customerObj, transaction) {
   try {
