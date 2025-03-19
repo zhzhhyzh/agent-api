@@ -1048,7 +1048,7 @@ function getActionsForStatus(status) {
 }
 
 const checkAuthorityMapping = (status, authority, hasTrustDeed) =>
-  (status === "P" && authority === "ADM") || (status==="R" && !hasTrustDeed)
+  (status === "P" && authority === "ADM") || (status==="R" && !hasTrustDeed) || (status==="N" && authority==="AGT")
 
 async function createCustomer(customerObj, transaction) {
   try {
