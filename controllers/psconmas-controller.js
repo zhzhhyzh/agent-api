@@ -326,7 +326,7 @@ exports.create = async (req, res) => {
     const newContract = {
       psmbruid: req.body.psmbruid,
       psconuid: uuid,
-      psconsts: "P",
+      psconsts: req.body.psconsts,
       pscomstp: req.body.pscomstp,
       psconrmk: req.body.psconrmk,
       pscontyp: "N",
