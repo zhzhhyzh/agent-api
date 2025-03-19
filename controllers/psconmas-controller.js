@@ -506,14 +506,14 @@ exports.update = async (req, res) => {
       return returnError(req, 500, "NORECORDFOUND", res);
     }
 
-    if (
-      isNaN(new Date(req.body.updatedAt)) ||
-      new Date(contract.updatedAt).getTime() !==
-      new Date(req.body.updatedAt).getTime()
-    ) {
-      await t.rollback();
-      return returnError(req, 500, "RECORDOUTOFSYNC", res);
-    }
+    // if (
+    //   isNaN(new Date(req.body.updatedAt)) ||
+    //   new Date(contract.updatedAt).getTime() !==
+    //   new Date(req.body.updatedAt).getTime()
+    // ) {
+    //   await t.rollback();
+    //   return returnError(req, 500, "RECORDOUTOFSYNC", res);
+    // }
 
     let customerObj = null;
     let next_sqn = null;
