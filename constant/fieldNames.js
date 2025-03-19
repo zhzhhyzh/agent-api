@@ -33,6 +33,11 @@ const prtfacde = "Two Factor Code";
 const prtfarec = "Two Factor Recovery Code";
 const prtfaact = "Two Factor Activated Flag";
 const prfstlgn = "First Login Flag";
+//pscompar
+const pscomuid = "Company UID";
+const pscomcde = "Company Group";
+const pscomspv = "Company Supervisor";
+const pscompre = "Company Prefix";
 //prfuncde
 const prfuncde = "Function Code";
 const prfunnme = "Function Name";
@@ -529,7 +534,7 @@ const pscomofy = "Overriding First Year Commission";
 const pscomosy = "Overriding Second Year Commission";
 const pscomoty = "Overriding Third Year Commission";
 const pscomefd = "Effective Date";
-const pscomsts = "Commission Status";
+const pscomsts = "Active Status";
 const pscomstd = "Status Date";
 const pscombbn = "Builder Bonus";
 const pscombbp = "Builder Bonus Percentage";
@@ -814,6 +819,11 @@ module.exports = {
   pscamsts,
   pscamstd,
   pscamexp,
+  //pscompar
+  pscomuid,
+  pscomspv,
+  pscompre,
+  pscomcde, pscomnme,
   // pstiepri
   pstiecde,
   pspricde,
