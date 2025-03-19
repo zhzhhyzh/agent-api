@@ -49,6 +49,7 @@ const psddtpar = require("./routes/psddtpar");
 const psconcom = require("./routes/psconcom");
 const psagtinc = require("./routes/psagtinc");
 const pscurrat = require("./routes/pscurrat");
+const pscompar = require("./routes/pscompar");
 
 // MISC Routes
 const document = require('./routes/document');
@@ -138,6 +139,7 @@ app.use('/api/pscifmas', pscifmas);
 app.use('/api/psmbrprm', psmbrprm);
 app.use('/api/psddtpar', psddtpar);
 app.use('/api/psconcom', psconcom);
+app.use('/api/pscompar', pscompar);
 
 // MISC Routes
 app.use('/api/document', document);
@@ -168,7 +170,7 @@ process.on('uncaughtException', async error => {
     //     //     fs.writeFileSync("./logs/error.log", error ? error.original ? JSON.stringify(error.original) : JSON.stringify(error) : "");
     //     common.logging("ERROR", "[" + moment().format("DD-MM-YYYY, h:mm:ss a") + "]" + error ? error.original ? JSON.stringify(error.original) : JSON.stringify(error) : "" + "\n");
     console.log(error);
-    process.exit(1)
+    // process.exit(1)
 })
 
 process.on('unhandledRejection', async error => {
@@ -184,7 +186,7 @@ process.on('unhandledRejection', async error => {
     //     fs.writeFileSync("./logs/error.log", error ? error.original ? JSON.stringify(error.original) : JSON.stringify(error) : "");
     // common.logging("ERROR", "[" + moment().format("DD-MM-YYYY, h:mm:ss a") + "]" + error ? error.original ? JSON.stringify(error.original) : JSON.stringify(error) : "" + "\n");
     console.log(error);
-    process.exit(1)
+    // process.exit(1)
 })
 
 app.disable('etag');
