@@ -10,7 +10,7 @@ module.exports = (sequelize, Sequelize) => {
       pscomcde: {
         type: Sequelize.STRING(25),
         allowNull: false,
-        // Company Group
+        // Company Code
       },
       pscomnme: {
         type: Sequelize.STRING(255),

@@ -35,7 +35,7 @@ const prtfaact = "Two Factor Activated Flag";
 const prfstlgn = "First Login Flag";
 //pscompar
 const pscomuid = "Company UID";
-const pscomcde = "Company Group";
+const pscomcde = "Company Name";
 const pscomspv = "Company Supervisor";
 const pscompre = "Company Prefix";
 //prfuncde
