@@ -471,7 +471,8 @@ exports.create = async (req, res) => {
       );
     }
 
-    return returnSuccessMessage(req, 200, "RECORDCREATED", res);
+
+      return returnSuccess( 200, {psconuid:uuid}, res,);
 
   } catch (error) {
     await t.rollback();
