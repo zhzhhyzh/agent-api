@@ -13,6 +13,7 @@ const returnError = require('../common/error');
 const returnSuccess = require('../common/success');
 const returnSuccessMessage = require('../common/successMessage');
 const common = require('../common/common');
+const mcommon = require('../common/member_common');
 const connection = require("../common/db");
 const { v4: uuidv4 } = require("uuid");
 
@@ -67,9 +68,10 @@ exports.list = async (req, res) => {
             let Ststype = await common.retrieveSpecificGenCodes(req, 'YESORNO', obj.pscomsts);
             obj.pscomstsdsc = Ststype.prgedesc ? Ststype.prgedesc : '';
 
-            let spv = await psmbrprf.findOne({ where: { psmbruid: obj.pscomspv }, raw: true })
-            obj.pscomspvdsc = spv.psmbrnme ? spv.psmbrnme : '';
+
+            obj.pscomspvdsc = await mcommon.get_display_name(obj.pscomspv)
             newRows.push(obj)
+
         }
         return returnSuccess(200, { total: count, data: newRows, extra: { file: 'pscompar', key: ['id'] } }, res);
     }
@@ -93,8 +95,8 @@ exports.findOne = async (req, res) => {
                     data.pscomstsdsc = Ststype.prgedesc ? Ststype.prgedesc : '';
                 }
                 if (!_.isEmpty(data.pscomspv)) {
-                    let spv = await psmbrprf.findOne({ where: { psmbruid: data.pscomspv }, raw: true });
-                    data.pscomspvdsc = spv.psmbrnme ? spv.psmbrnme : '';
+                    data.pscomspvdsc = await mcommon.get_display_name(data.pscomspv)
+
                 }
                 return returnSuccess(200, data, res);
             } else return returnError(req, 500, "NORECORDFOUND", res);
@@ -118,12 +120,14 @@ exports.create = async (req, res) => {
     }
 
     if (!_.isEmpty(req.body.pscomspv)) {
-        await psmbrprf.findOne({ where: { psmbruid: req.body.pscomspv }, raw: true }).then(async (dsc) => {
-            if (!dsc || _.isEmpty(dsc.psmbrnme)) {
-                return returnError(req, 400, { pscomspv: "INVALIDDATAVALUE" }, res);
-            }
-        })
+        let dsc = await mcommon.get_display_name(req.body.pscomspv);
+
+        if (!dsc || _.isEmpty(dsc)) {
+            return returnError(req, 400, { pscomspv: "INVALIDDATAVALUE" }, res);
+        }
     }
+
+
 
 
 
@@ -177,11 +181,11 @@ exports.update = async (req, res) => {
     }
 
     if (!_.isEmpty(req.body.pscomspv)) {
-        await psmbrprf.findOne({ where: { psmbruid: req.body.pscomspv }, raw: true }).then(async (dsc) => {
-            if (!dsc || _.isEmpty(dsc.psmbrnme)) {
-                return returnError(req, 400, { pscomspv: "INVALIDDATAVALUE" }, res);
-            }
-        })
+        let dsc = await mcommon.get_display_name(req.body.pscomspv);
+
+        if (!dsc || _.isEmpty(dsc)) {
+            return returnError(req, 400, { pscomspv: "INVALIDDATAVALUE" }, res);
+        }
     }
 
     await pscompar.findOne({
