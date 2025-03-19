@@ -135,11 +135,11 @@ module.exports = function validatePsprdpar(data, type) {
         if (data.psprdotl.length > 255) errors.psprdotl = "INVALIDVALUELENGTH&255";
     }
 
-    if (Validator.isEmpty(data.psprdoex)) {
-        errors.psprdoex = "FIELDISREQUIRED";
-    } else {
+    // if (Validator.isEmpty(data.psprdoex)) {
+    //     errors.psprdoex = "FIELDISREQUIRED";
+    // } else {
         if (data.psprdoex.length > 255) errors.psprdoex = "INVALIDVALUELENGTH&255";
-    }
+    // }
 
     if (Validator.isEmpty(data.psprdoem)) {
         errors.psprdoem = "FIELDISREQUIRED";

@@ -95,7 +95,7 @@ module.exports = (sequelize, Sequelize) => {
         },
         psprdoex: {
             type: Sequelize.STRING(255),
-            allowNull: false
+            // allowNull: false
             //Office Phone Extension
         },
         psprdoem: {
