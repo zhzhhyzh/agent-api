@@ -68,8 +68,8 @@ exports.list = async (req, res) => {
             let Ststype = await common.retrieveSpecificGenCodes(req, 'YESORNO', obj.pscomsts);
             obj.pscomstsdsc = Ststype.prgedesc ? Ststype.prgedesc : '';
 
-
-            obj.pscomspvdsc = await mcommon.get_display_name(obj.pscomspv)
+            let spv = await psmbrprf.findOne({ where: { psmbruid: obj.pscomspv }, raw: true, attributes: ["psmbruid","psmbrcom","psmbrtyp"] })
+            obj.pscomspvdsc = await mcommon.get_member_tag(spv)
             newRows.push(obj)
 
         }
@@ -95,7 +95,8 @@ exports.findOne = async (req, res) => {
                     data.pscomstsdsc = Ststype.prgedesc ? Ststype.prgedesc : '';
                 }
                 if (!_.isEmpty(data.pscomspv)) {
-                    data.pscomspvdsc = await mcommon.get_display_name(data.pscomspv)
+                    let spv = await psmbrprf.findOne({ where: { psmbruid: data.pscomspv }, raw: true, attributes: ["psmbruid","psmbrcom","psmbrtyp"] })
+                    data.pscomspvdsc = await mcommon.get_member_tag(spv)
 
                 }
                 return returnSuccess(200, data, res);
@@ -120,9 +121,9 @@ exports.create = async (req, res) => {
     }
 
     if (!_.isEmpty(req.body.pscomspv)) {
-        let dsc = await mcommon.get_display_name(req.body.pscomspv);
+        let dsc = await psmbrprf.findOne({ where: { psmbruid: req.body.pscomspv }, raw: true })
 
-        if (!dsc || _.isEmpty(dsc)) {
+        if (!dsc || _.isEmpty(dsc.psmbrnme)) {
             return returnError(req, 400, { pscomspv: "INVALIDDATAVALUE" }, res);
         }
     }
@@ -181,9 +182,9 @@ exports.update = async (req, res) => {
     }
 
     if (!_.isEmpty(req.body.pscomspv)) {
-        let dsc = await mcommon.get_display_name(req.body.pscomspv);
+        let dsc = await psmbrprf.findOne({ where: { psmbruid: req.body.pscomspv }, raw: true })
 
-        if (!dsc || _.isEmpty(dsc)) {
+        if (!dsc || _.isEmpty(dsc.psmbrnme)) {
             return returnError(req, 400, { pscomspv: "INVALIDDATAVALUE" }, res);
         }
     }
