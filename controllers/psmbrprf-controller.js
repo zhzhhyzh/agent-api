@@ -444,6 +444,7 @@ exports.findOne = async (req, res) => {
           mbr.psmbrtad = date;
           // }
           // if (!_.isEmpty(application.psaplstd)) {
+          let recruited_by = ""
           if (application) {
 
 
@@ -453,7 +454,7 @@ exports.findOne = async (req, res) => {
 
             // }
 
-            let recruited_by = application.psaplrcb;
+            recruited_by = application.psaplrcb;
             let recruited_by_application = await psagtapl.findOne({
               where: { psaplidn: application.psaplrcb },
               raw: true,
