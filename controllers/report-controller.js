@@ -267,6 +267,7 @@ exports.generate = async (req, res) => {
                     const output = fs.createWriteStream(config.reportPath + filename);
                     const archive = archiver("zip", { zlib: { level: 9 } });
                     archive.pipe(output);
+                  
                     for (let i = 0; i < members.length; i++) {
                         let mbr = members[i]
                         // Add PDFs to the ZIP archive
@@ -286,9 +287,9 @@ exports.generate = async (req, res) => {
                         )
 
                     }
-                    // Add PDFs to the ZIP archive
+                    // Add PDFs to the ZIP archive (Convert Uint8Array to Buffer)
                     pdfFiles.forEach(({ name, content }) => {
-                        archive.append(content, { name });
+                        archive.append(Buffer.from(content), { name });
                     });
 
                     // Finalize the ZIP archive
