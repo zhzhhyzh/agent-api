@@ -17,7 +17,7 @@ const psagtapl = db.psagtapl;
 const psconmas = db.psconmas;
 const psdsgpar = db.psdsgpar;
 const psmbrprm = db.psmbrprm;
-const psmbrcom = db.psmbrcom;
+const pscompar = db.pscompar;
 
 // Constant
 
@@ -693,7 +693,7 @@ function get_member_contract_count(member_id, from_date, to_date, sales_type) {
 function get_member_tag(member) {
   return new Promise(async (resolve, reject) => {
     // Find Company
-    let company = await psmbrcom.findOne({
+    let company = await pscompar.findOne({
       where: {
         pscomuid: member.psmbrcom
       }, raw: true
