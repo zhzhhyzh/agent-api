@@ -270,10 +270,7 @@ exports.generate = async (req, res) => {
                   
                     for (let i = 0; i < members.length; i++) {
                         let mbr = members[i]
-                        // Add PDFs to the ZIP archive
-                        pdfFiles.forEach(({ name, content }) => {
-                            archive.append(content, { name });
-                        });
+                       
 
                         let pdf = await fillPdfForm(filename, req, mbr.psmbruid, req.body.year, "ZIP").catch(async err => {
                             // Update to Report Table
