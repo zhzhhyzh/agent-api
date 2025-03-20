@@ -34,6 +34,7 @@ const psconmas = db.psconmas;
 const psmbrcom = db.psmbrcom;
 const psconpsn = db.psconpsn;
 const pstrnscd = db.pstrnscd;
+const pscurrat = db.pscurrat;
 
 
 const Op = db.Sequelize.Op;
@@ -1012,6 +1013,31 @@ router.get("/psprdpar", authenticateRoute, async (req, res) => {
     })
     .then((rwprdp) => {
       if (rwprdp) return returnSuccess(200, { data: rwprdp }, res);
+      else return returnSuccess(200, { data: [] }, res);
+    })
+    .catch((err) => {
+      console.log(err);
+      return returnError(req, 400, "UNEXPECTEDERROR", res);
+    });
+});
+// @route   GET api/ddl/pscurrat
+// @desc   Currency Rate
+// @access  Private
+router.get("/pscurrat", authenticateRoute, async (req, res) => {
+  let option = {};
+  // if (req.query.psprdcid) {
+  //   option.psprdcid = req.query.psprdcid;
+  // }
+
+  await pscurrat
+    .findAll({
+      where: option,
+      raw: true,
+      // attributes: ["psprdcde", "psprddsc"],
+      order: [["pscurcde", "ASC"]],
+    })
+    .then((item) => {
+      if (v) return returnSuccess(200, { data: item }, res);
       else return returnSuccess(200, { data: [] }, res);
     })
     .catch((err) => {

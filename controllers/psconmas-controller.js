@@ -342,6 +342,8 @@ exports.create = async (req, res) => {
       pscomfcd: req.body.pscomfcd,
       pscomncd: req.body.pscomncd,
       psconrmk: req.body.psconrmk,
+      psconfam: req.body.psconfam,
+      psconcex: req.body.psconcex,
 
       crtuser: req.user.psusrunm,
       mntuser: req.user.psusrunm,
@@ -597,6 +599,9 @@ exports.update = async (req, res) => {
       psprdcde: req.body.psprdcde,
       psconfcd: req.body.psconfcd,
       psconncd: req.body.psconncd,
+      psconfam: req.body.psconfam,
+      psconcex: req.body.psconcex,
+
 
       mntuser: req.user.psusrunm,
     };

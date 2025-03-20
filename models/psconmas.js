@@ -49,6 +49,14 @@ module.exports = (sequelize, Sequelize) => {
         allowNull: false,
         // Contract Amount
       },
+      psconfam   : {
+        type: Sequelize.DECIMAL(15, 2),
+        // Foreign Contract Amount
+      },
+      psconcex  : {
+        type: Sequelize.DECIMAL(10, 2),
+        // Currency Exchange Rate
+      },
       psprdcde: {
         type: Sequelize.STRING(10),
         allowNull: false,
