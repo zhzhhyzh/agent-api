@@ -289,6 +289,8 @@ exports.generate = async (req, res) => {
                     }
                     // Add PDFs to the ZIP archive (Convert Uint8Array to Buffer)
                     pdfFiles.forEach(({ name, content }) => {
+                        console.log(typeof content, content instanceof Buffer, content instanceof Uint8Array);
+
                         archive.append(Buffer.from(content), { name });
                     });
 
