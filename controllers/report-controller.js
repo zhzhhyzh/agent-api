@@ -274,7 +274,14 @@ exports.generate = async (req, res) => {
                             archive.append(content, { name });
                         });
 
-                        let pdf = await fillPdfForm(filename, req, mbr.psmbruid, req.body.year, "ZIP").catch(err => console.log(err))
+                        let pdf = await fillPdfForm(filename, req, mbr.psmbruid, req.body.year, "ZIP").catch(async err => {
+                            // Update to Report Table
+                            await prrpthis.update(
+                                { prrptsts: "E" },
+                                { where: { id: rpthis.id } }
+                            );
+                            console.log(err)
+                        })
                         pdfFiles.push({ name: mbr.psmbrnme + ".pdf", content: pdf },
                         )
 
@@ -288,19 +295,28 @@ exports.generate = async (req, res) => {
                     await archive.finalize();
 
                 } else
-                    fillPdfForm(filename, req, req.body.psmbruid, req.body.year, "PDF").catch(err => console.log(err))
+                    fillPdfForm(filename, req, req.body.psmbruid, req.body.year, "PDF").catch(async err => {
+                        // Update to Report Table
+                        await prrpthis.update(
+                            { prrptsts: "E" },
+                            { where: { id: rpthis.id } }
+                        );
+                        console.log(err)
+                    })
 
                 await prrpthis.update(
                     { prrptsts: "C" },
-                    { where: { id: id } }
+                    { where: { id: rpthis.id } }
                 );
             });
         } catch (err) {
-            // Update to Report Table
-            await prrpthis.update(
-                { prrptsts: "E" },
-                { where: { id: id } }
-            );
+            // // Update to Report Table
+            // await prrpthis.update(
+            //     { prrptsts: "E" },
+            //     { where: { id: id } }
+            // );
+
+            return returnError(req, 500, "UNEXPECTEDERROR", res)
         }
         return returnSuccessMessage(req, 200, "REQUESTSUBMITTED", res);
 
