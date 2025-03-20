@@ -444,29 +444,34 @@ exports.findOne = async (req, res) => {
           mbr.psmbrtad = date;
           // }
           // if (!_.isEmpty(application.psaplstd)) {
-          let date2 = await common.formatDate(application.psaplstd, "-");
+          if (application) {
 
-          application.psaplstd = date2;
-          // }
 
-          let recruited_by = application.psaplrcb;
-          let recruited_by_application = await psagtapl.findOne({
-            where: { psaplidn: application.psaplrcb },
-            raw: true,
-          });
-          if (recruited_by_application) {
-            let member = await psmbrprf.findOne({
-              where: { psaplref: recruited_by_application.psaplref },
+            let date2 = await common.formatDate(application.psaplstd, "-");
+
+            application.psaplstd = date2;
+
+            // }
+
+            let recruited_by = application.psaplrcb;
+            let recruited_by_application = await psagtapl.findOne({
+              where: { psaplidn: application.psaplrcb },
               raw: true,
             });
-            if (member) {
-              recruited_by = `${member.psmbruid} (${member.psmbrnme}) ${member.psmbrtyp}`;
-              let dsg = await psdsgpar.findOne({
-                where: { psdsgcde: member.psmbrtyp },
+            if (recruited_by_application) {
+              let member = await psmbrprf.findOne({
+                where: { psaplref: recruited_by_application.psaplref },
                 raw: true,
               });
-              if (dsg)
-                recruited_by = `${member.psmbruid} (${member.psmbrnme}) ${dsg.psdsgdsc}`;
+              if (member) {
+                recruited_by = `${member.psmbruid} (${member.psmbrnme}) ${member.psmbrtyp}`;
+                let dsg = await psdsgpar.findOne({
+                  where: { psdsgcde: member.psmbrtyp },
+                  raw: true,
+                });
+                if (dsg)
+                  recruited_by = `${member.psmbruid} (${member.psmbrnme}) ${dsg.psdsgdsc}`;
+              }
             }
           }
 

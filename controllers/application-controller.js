@@ -191,6 +191,7 @@ exports.list = async (req, res) => {
       pending_review: await psagtapl.count({ where: { psaplsts: "PEN", ...userCondition }, raw: true }),
       pending_approval: await psagtapl.count({ where: { psaplsts: "PAV", ...userCondition }, raw: true }),
       rejected: await psagtapl.count({ where: { psaplsts: "REJ", ...userCondition }, raw: true }),
+      approved: await psagtapl.count({ where: { psaplsts: "APV", ...userCondition }, raw: true }),
     };
 
     if (!isAgent) {
