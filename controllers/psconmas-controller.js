@@ -387,19 +387,19 @@ exports.create = async (req, res) => {
 
         await psconpsn.create(newUplineObj, { transaction: t });
 
-        if (upline.psmbrtyp !== "DR") {
-          let director = await member_common.getDirector(req.body.psmbruid)
-          if (director) {
+        // if (upline.psmbrtyp !== "DR") {
+          let hq = await member_common.getHq(req.body.psmbruid)
+          if (hq) {
             const newDirectorObj = {
               psconuid: contractData.psconuid,
-              pspsnuid: director.psmbruid, // Assuming this is passed in the request body
-              pspsntyp: "DR", // Default to "CUS" if not provided
-              pspsndsg: "DR", // Person's designation
+              pspsnuid: hq.psmbruid, // Assuming this is passed in the request body
+              pspsntyp: "HQ", // Default to "CUS" if not provided
+              pspsndsg: hq.psmbrtyp, // Person's designation
             };
 
             await psconpsn.create(newDirectorObj, { transaction: t });
           }
-        }
+        // }s
       }
     }
 

@@ -1037,7 +1037,7 @@ router.get("/pscurrat", authenticateRoute, async (req, res) => {
       order: [["pscurcde", "ASC"]],
     })
     .then((item) => {
-      if (v) return returnSuccess(200, { data: item }, res);
+      if (item) return returnSuccess(200, { data: item }, res);
       else return returnSuccess(200, { data: [] }, res);
     })
     .catch((err) => {

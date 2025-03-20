@@ -17,7 +17,7 @@ const psagtapl = db.psagtapl;
 const psconmas = db.psconmas;
 const psdsgpar = db.psdsgpar;
 const psmbrprm = db.psmbrprm;
-const psmbrcom = db.psmbrcom;
+const pscompar = db.pscompar;
 
 // Constant
 
@@ -364,7 +364,7 @@ async function getAllSuccessors(memberId, option, includeSelf, adminInd) {
   return filteredMembers;
 }
 
-async function getDirector(memberId) {
+async function getHq(memberId) {
   // if (adminInd) return null; // Admin case - no hierarchy needed.
 
   // Fetch all members and create a lookup dictionary.
@@ -385,12 +385,7 @@ async function getDirector(memberId) {
     currentMember = parentMember;
   }
 
-  if (highestMember.psmbrtyp === "DR") {
-    return highestMember
-  } else {
-    return null
-  }
-
+ return highestMember
 }
 
 
@@ -698,7 +693,7 @@ function get_member_contract_count(member_id, from_date, to_date, sales_type) {
 function get_member_tag(member) {
   return new Promise(async (resolve, reject) => {
     // Find Company
-    let company = await psmbrcom.findOne({
+    let company = await pscompar.findOne({
       where: {
         pscomuid: member.psmbrcom
       }, raw: true
@@ -740,6 +735,6 @@ module.exports = {
   get_downline_promotion_count,
   get_member_details,
   get_member_contract_count,
-  getDirector,
+  getHq,
   get_member_tag
 };
