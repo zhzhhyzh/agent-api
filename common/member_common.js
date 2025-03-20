@@ -364,7 +364,7 @@ async function getAllSuccessors(memberId, option, includeSelf, adminInd) {
   return filteredMembers;
 }
 
-async function getDirector(memberId) {
+async function getHq(memberId) {
   // if (adminInd) return null; // Admin case - no hierarchy needed.
 
   // Fetch all members and create a lookup dictionary.
@@ -385,12 +385,7 @@ async function getDirector(memberId) {
     currentMember = parentMember;
   }
 
-  if (highestMember.psmbrtyp === "DR") {
-    return highestMember
-  } else {
-    return null
-  }
-
+ return highestMember
 }
 
 
@@ -740,6 +735,6 @@ module.exports = {
   get_downline_promotion_count,
   get_member_details,
   get_member_contract_count,
-  getDirector,
+  getHq,
   get_member_tag
 };

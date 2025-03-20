@@ -101,6 +101,7 @@ exports.list = async (req, res) => {
         "psmbrdob",
         "psmbrtyp",
         "psmbrtad",
+        "psmbrcom",
       ],
     });
 
