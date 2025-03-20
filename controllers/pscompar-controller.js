@@ -68,8 +68,11 @@ exports.list = async (req, res) => {
             let Ststype = await common.retrieveSpecificGenCodes(req, 'YESORNO', obj.pscomsts);
             obj.pscomstsdsc = Ststype.prgedesc ? Ststype.prgedesc : '';
 
-            let spv = await psmbrprf.findOne({ where: { psmbruid: obj.pscomspv }, raw: true, attributes: ["psmbruid","psmbrcom","psmbrtyp"] })
+            let spv = await psmbrprf.findOne({ where: { psmbruid: obj.pscomspv }, raw: true, attributes: ["psmbruid", "psmbrcom", "psmbrtyp"] })
             obj.pscomspvdsc = await mcommon.get_member_tag(spv)
+            let name = await mcommon.get_display_name(obj.pscomspv)
+            obj.pscomspvdsc = obj.pscomspvdsc + name
+
             newRows.push(obj)
 
         }
@@ -95,7 +98,7 @@ exports.findOne = async (req, res) => {
                     data.pscomstsdsc = Ststype.prgedesc ? Ststype.prgedesc : '';
                 }
                 if (!_.isEmpty(data.pscomspv)) {
-                    let spv = await psmbrprf.findOne({ where: { psmbruid: data.pscomspv }, raw: true, attributes: ["psmbruid","psmbrcom","psmbrtyp"] })
+                    let spv = await psmbrprf.findOne({ where: { psmbruid: data.pscomspv }, raw: true, attributes: ["psmbruid", "psmbrcom", "psmbrtyp"] })
                     data.pscomspvdsc = await mcommon.get_member_tag(spv)
 
                 }
