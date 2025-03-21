@@ -469,7 +469,7 @@ exports.generate = async (req, res) => {
 
 
         if (req.body.psaplrcb) {
-            option.psaplrcb = req.body.psaplrcb;
+            members.filter(m => m.psaplrcb === req.body.psaplrcb)
 
             let recruiter = await psmbrprf.findOne({ where: { psmbruid: req.body.psaplrcb }, raw: true })
             filters["Recruited By"] = recruiter.psmbrnme
