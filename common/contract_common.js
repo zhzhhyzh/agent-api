@@ -542,12 +542,16 @@ function calculate_closing_date(submission_date, product) {
     });
 
     let closing_date = new Date(submission_date);
+    console.log("1", closing_date)
     if (closing_date_par) {
+      
+      console.log("2", closing_date_par)
       let deal_date1 = new Date(closing_date_par.psddtvl1);
       deal_date1.setHours(0, 0, 0, 0);
       let deal_date2 = new Date(closing_date_par.psddtvl2);
       deal_date2.setHours(0, 0, 0, 0);
 
+      
       if (submission_date.getTime() >= deal_date1.getTime()) closing_date = deal_date2
       else closing_date = deal_date1
     } else {
