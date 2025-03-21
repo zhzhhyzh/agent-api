@@ -57,7 +57,7 @@ const logger = (req, res, next) => {
     logEntry.durationMs = duration;
 
     // Log to the console
-    // console.log(JSON.stringify(logEntry, null, 2));
+    console.log(JSON.stringify(logEntry, null, 2));
 
     // Determine log file name based on the current date
     const date = new Date();

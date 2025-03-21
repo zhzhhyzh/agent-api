@@ -391,7 +391,7 @@ exports.generate = async (req, res) => {
     if (rpt_type == "AGT") {
         let option = {}
         let andCon = [];
-        filters = option
+       let  filters = {}
         // let errors = {}
         // if(!from ) errors.from = "FIELDISREQUIRED"
         // if(!to) errors.to = "FIELDISREQUIRED"

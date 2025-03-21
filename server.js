@@ -89,13 +89,13 @@ morgan.token('date', function () {
     return moment().format("DD-MM-YYYY, h:mm:ss a");
 });
 
-// app.use(morgan('[:date] :method :url :status :res[content-length] - :response-time ms', { stream: accessLogStream }));
-// app.use(morgan(':method :url :status :res[content-length] - :response-time ms'));
+app.use(morgan('[:date] :method :url :status :res[content-length] - :response-time ms', { stream: accessLogStream }));
+app.use(morgan(':method :url :status :res[content-length] - :response-time ms'));
 
 // ------------- Passport Middleware -------------- //
 app.use(passport.initialize());
 app.use((req, res, next) => {
-    db.sequelize.options.logging = false; // Enable query logging
+    db.sequelize.options.logging = console.log; // Enable query logging
     next();
   });
 // ---------- Passport Configuration --------------//
