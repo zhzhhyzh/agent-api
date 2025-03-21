@@ -850,6 +850,8 @@ async function format_number(num, noDecimal = false) {
 
 async function appendStart(filename, filters) {
   try {
+
+    if(Object.keys(filters).length<=0) return
     prrpthis
       .findOne({
         where: {
@@ -873,7 +875,7 @@ async function appendStart(filename, filters) {
           let data = fs.existsSync(file) ? fs.readFileSync(file, "utf8") : "";
 
           // Prepend filter description at the top
-          let newData = formattedDescription + data;
+          let newData = formattedDescription + '\n'+ data;
 
           // Write the updated content back
           fs.writeFileSync(file, newData, "utf8");
