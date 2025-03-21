@@ -421,14 +421,13 @@ exports.generate = async (req, res) => {
         if (req.body.psmbrtyp) {
             let designation = await psdsgpar.findOne({ where: { psdsgcde: req.body.psmbrtyp }, raw: true })
             filters["Designation"] = designation.psdsgdsc
-
-            members.filter(m => m.psmbrtyp === req.body.psmbrtyp)
-        }
+option.psmbrtyp= req.body.psmbrtyp
+                    }
         if (req.body.psmbrcom) {
             let company = await pscompar.findOne({ where: { pscomuid: req.body.psmbrcom }, raw: true })
             filters["Company"] = company.pscomnme
 
-            members.filter(m => m.psmbrcom === req.body.psmbrcom)
+            option.psmbrcom= req.body.psmbrcom
         }
         rows = await getAllSuccessors(req.user.psmbruid, { ...option }, true, req.user.psusrtyp === "ADM")
     } else if (rpt_type == "COM") {
