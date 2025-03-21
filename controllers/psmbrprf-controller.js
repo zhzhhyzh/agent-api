@@ -74,6 +74,8 @@ exports.list = async (req, res) => {
   }
   if (req.query.psmbrtyp && !_.isEmpty(req.query.psmbrtyp))
     option.psmbrtyp = req.query.psmbrtyp;
+  if (req.query.psmbrcom && !_.isEmpty(req.query.psmbrcom))
+    option.psmbrcom = req.query.psmbrcom;
 
   let rows = [];
   let count = 0;
