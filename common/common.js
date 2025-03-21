@@ -605,7 +605,7 @@ async function writeReport(
         })
 
         .then(async () => {
-          appendStart(filename, filters);
+          appendStart(req,  filename, filters);
 
           // Update to Report Table
           await prrpthis.update(
@@ -848,7 +848,7 @@ async function format_number(num, noDecimal = false) {
 // }
 
 
-async function appendStart(filename, filters) {
+async function appendStart(req,filename, filters) {
   try {
 
     // if(Object.keys(filters).length<=0) return
