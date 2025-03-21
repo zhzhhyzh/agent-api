@@ -517,6 +517,15 @@ exports.generate = async (req, res) => {
         if (req.body.from) option[Op.and].push({ psconsbd: { [Op.gte]: start_date } });
         if (req.body.to) option[Op.and].push({ psconsbd: { [Op.lte]: end_date } });
 
+        let from = req.body.from
+        let to = req.body.to
+        if (from && to) {
+            filters["Submission Date"] = await common.formatDate(from, "-") + ' - ' + await common.formatDate(to, "-")
+        } else if (from) {
+            filters["Submission Date"] = 'From ' + await common.formatDate(from, "-")
+        } else if (to) {
+            filters["Submission Date"] = 'To ' + await common.formatDate(from, "-")
+        }
 
         // DEAL DATE FILTER
         let from2 = req.body.from2;
@@ -541,6 +550,14 @@ exports.generate = async (req, res) => {
             }
         }
 
+     
+        if (from2 && to2) {
+            filters["Submission Date"] = await common.formatDate(from2, "-") + ' - ' + await common.formatDate(to2, "-")
+        } else if (from2) {
+            filters["Submission Date"] = 'From ' + await common.formatDate(from2, "-")
+        } else if (to2) {
+            filters["Submission Date"] = 'To ' + await common.formatDate(from2, "-")
+        }
         if (from2) option[Op.and].push({ psconesd: { [Op.gte]: start_date2 } });
         if (to2) option[Op.and].push({ psconesd: { [Op.lte]: end_date2 } });
 
@@ -548,9 +565,30 @@ exports.generate = async (req, res) => {
     } else if (rpt_type === "VHCH") {
         let option = {}
         option[Op.and] = [];
-        if (req.body.from) option[Op.and].push({ psconebd: { [Op.gte]: new Date(start_date) } });
-        if (req.body.to) option[Op.and].push({ psconebd: { [Op.lte]: new Date(end_date) } });
-
+        if (req.body.from) option[Op.and].push({ psconsbd: { [Op.gte]: new Date(start_date) } });
+        if (req.body.to) option[Op.and].push({ psconsbd: { [Op.lte]: new Date(end_date) } });
+        if (req.body.from2)option[Op.and].push({ psconesd: { [Op.gte]: new Date(start_date) } });
+        if (req.body.to2) option[Op.and].push({ psconesd: { [Op.lte]: new Date(end_date) } });
+        
+        let from = req.body.from
+        let to = req.body.to
+        if (from && to) {
+            filters["Submission Date"] = await common.formatDate(from, "-") + ' - ' + await common.formatDate(to, "-")
+        } else if (from) {
+            filters["Submission Date"] = 'From ' + await common.formatDate(from, "-")
+        } else if (to) {
+            filters["Submission Date"] = 'To ' + await common.formatDate(from, "-")
+        }
+        
+        let from2 = req.body.from2
+        let to2 = req.body.to2
+        if (from2 && to2) {
+            filters["Deal Date"] = await common.formatDate(from, "-") + ' - ' + await common.formatDate(to, "-")
+        } else if (from2) {
+            filters["Deal Date"] = 'From ' + await common.formatDate(from, "-")
+        } else if (to2) {
+            filters["Deal Date"] = 'To ' + await common.formatDate(from, "-")
+        }
 
         if (req.user.psusrtyp === "AGT") {
             option.psmbruid = req.user.psmbruid
@@ -563,6 +601,13 @@ exports.generate = async (req, res) => {
         let option = {}
         option[Op.and] = [];
         let { startDate: s, endDate: e } = getStartAndEndDate(parseInt(req.body.year), parseInt(req.body.month))
+
+        if (req.body.year) {
+            filters["Year"] = req.body.year
+        } 
+        if (req.body.month) {
+            filters["Month"] =  formatMonth(req.body.month,"F")
+        } 
         console.log("SSSSssssS")
         start_date = s
         end_date = e
@@ -571,6 +616,8 @@ exports.generate = async (req, res) => {
             option[Op.and].push({ psconsbd: { [Op.gte]: start_date } })
         }
 
+
+        
         rows = await psconmas.sum('psconamt', {}, { where: { ...option, pscomtyp: "P" }, raw: true })
     }
     console.log("ROWSSS", rows)
@@ -1182,7 +1229,7 @@ exports.list = async (req, res) => {
 
     let option = {};
     if (req.query.prrpttyp && !_.isEmpty(req.query.prrpttyp)) option.prrpttyp = req.query.prrpttyp;
-
+    option.prrptusr = req.usr.psusrunm
     const { count, rows } = await prrpthis.findAndCountAll({
         limit: parseInt(limit),
         offset: from,

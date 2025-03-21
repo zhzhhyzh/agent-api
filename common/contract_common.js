@@ -551,10 +551,12 @@ function calculate_closing_date(submission_date, product) {
       if (submission_date.getTime() >= deal_date1.getTime()) closing_date = deal_date2
       else closing_date = deal_date1
     } else {
-      // Get Next Closing Date
-      let _date = parseInt(closing_date.getDate());
-      if (_date >= parseInt(product.psprddac)) closing_date.setDate(parseInt(product.psprdda2))
-      else closing_date.setDate(parseInt(product.psprddac))
+      console.log("DEAL DATE PARAM NOT FOUND")
+      return reject("")
+      // // Get Next Closing Date
+      // let _date = parseInt(closing_date.getDate());
+      // if (_date >= parseInt(product.psprddac)) closing_date.setDate(parseInt(product.psprdda2))
+      // else closing_date.setDate(parseInt(product.psprddac))
 
       // let roll_date = false;
       // // Check Working Day

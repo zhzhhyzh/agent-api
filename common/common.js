@@ -851,7 +851,7 @@ async function format_number(num, noDecimal = false) {
 async function appendStart(filename, filters) {
   try {
 
-    if(Object.keys(filters).length<=0) return
+    // if(Object.keys(filters).length<=0) return
     prrpthis
       .findOne({
         where: {
@@ -860,22 +860,30 @@ async function appendStart(filename, filters) {
         raw: true,
       })
       .then(async (rpt) => {
-        console.log(filename,"najksfsafidsojf")
+        console.log(filename, "najksfsafidsojf")
         if (rpt) {
           let path = RPTPath;
           let file = `${path}${filename}`;
 
-          console.log(file,"FILLEEE")
+          console.log(file, "FILLEEE")
           // / Convert the filters object into key-value string format
           let formattedDescription = Object.entries(filters)
             .map(([key, value]) => `${key}: ${value}`)
             .join("\n") + "\n";
-      
+
           // Read existing file content if it exists
           let data = fs.existsSync(file) ? fs.readFileSync(file, "utf8") : "";
+          let report_type = await retrieveSpecificGenCodes(
+            req,
+            "RPTTYPE",
+            rpt.prrpttyp
+          );
 
-          // Prepend filter description at the top
-          let newData = formattedDescription + '\n'+ data;
+                    
+            // Prepend filter description at the top
+            let newData =  report_type && !_.isEmpty(report_type.prgedesc)
+            ? report_type.prgedesc + "\n"
+            : rpt.prrpttyp + "\n"; formattedDescription + '\n' + data;
 
           // Write the updated content back
           fs.writeFileSync(file, newData, "utf8");
