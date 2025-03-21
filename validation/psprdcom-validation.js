@@ -48,15 +48,28 @@ module.exports = function validatePsprdcom(data, type) {
         if (data.pscomdsg.length > 10) errors.pscomdsg = "INVALIDVALUELENGTH&10";
     }
 
-    if (!Validator.isEmpty("" + data.pscomfyr) && isNaN(parseInt(data.pscomfyr)))
-        errors.pscomfyr = "INVALIDDATAVALUE";
-    else if (data.pscomfyr <= 0) errors.pscomfyr = "Amount must be grater than 0";
-    if (Validator.isEmpty(data.pscomftc)) {
-        errors.pscomftc = "FIELDISREQUIRED";
-    } else {
-        if (data.pscomftc.length > 25) errors.pscomftc = "INVALIDVALUELENGTH&25";
+    if (data.pscomsts == "Y") {
+        if (!Validator.isEmpty("" + data.pscomfyr) && isNaN(parseInt(data.pscomfyr)))
+            errors.pscomfyr = "INVALIDDATAVALUE";
+        else if (data.pscomfyr <= 0) errors.pscomfyr = "Amount must be grater than 0";
+        if (Validator.isEmpty(data.pscomftc)) {
+            errors.pscomftc = "FIELDISREQUIRED";
+        } else {
+            if (data.pscomftc.length > 25) errors.pscomftc = "INVALIDVALUELENGTH&25";
 
+        }
+    } else {
+        if (!Validator.isEmpty("" + data.pscomfyr) && isNaN(parseInt(data.pscomfyr))) {
+            errors.pscomfyr = "INVALIDDATAVALUE";
+            if (Validator.isEmpty(data.pscomftc)) {
+                errors.pscomftc = "FIELDISREQUIRED";
+            } else {
+                if (data.pscomftc.length > 25) errors.pscomftc = "INVALIDVALUELENGTH&25";
+
+            }
+        }
     }
+
     if (!Validator.isEmpty("" + data.pscomsyr) && isNaN(parseInt(data.pscomsyr))) {
         errors.pscomsyr = "INVALIDDATAVALUE";
         if (Validator.isEmpty(data.pscomstc)) {

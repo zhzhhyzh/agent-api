@@ -20,7 +20,8 @@ module.exports = (sequelize, Sequelize) => {
         },
         pscomfyr: {
             type: Sequelize.DECIMAL(10, 5),
-            allowNull: false
+            // allowNull: false
+            defaultValue: 0
             //First Year Commision %
         },
         pscomsyr: {
@@ -61,7 +62,7 @@ module.exports = (sequelize, Sequelize) => {
         },
         pscomftc:{
             type: Sequelize.STRING(25),
-            allowNull: false,
+            // allowNull: false,
             //First Year Transaction Code
         },
         pscomstc:{
