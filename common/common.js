@@ -883,7 +883,7 @@ async function appendStart(filename, filters) {
             // Prepend filter description at the top
             let newData =  report_type && !_.isEmpty(report_type.prgedesc)
             ? report_type.prgedesc + "\n"
-            : rpt.prrpttyp + "\n"; formattedDescription + '\n' + data;
+            : rpt.prrpttyp + "\n" + formattedDescription + '\n' + data;
 
           // Write the updated content back
           fs.writeFileSync(file, newData, "utf8");
