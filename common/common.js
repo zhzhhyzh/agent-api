@@ -542,7 +542,8 @@ async function writeReport(
   // margin
   htmlCode,
   header2,
-  data2
+  data2,
+  filters
 ) {
   return new Promise(async (resolve, reject) => {
     // console.log(fontSize)
@@ -579,7 +580,7 @@ async function writeReport(
       });
 
       let csvWriter2 = null
-      console.log("CSVVV", csvWriter1)
+      // console.log("CSVVV", csvWriter1)
       if (header2.length > 0) {
 
 
@@ -593,7 +594,7 @@ async function writeReport(
       // Write first table, add a blank line, then write second table
       csvWriter1.writeRecords(table1)
         .then(() => {
-          console.log(table1, "TABLEEEEee1")
+          // console.log(table1, "TABLEEEEee1")
           if (header2.length > 0) {
             fs.appendFileSync(`${filePath}`, "\n\n"); // Blank line between tables
             return csvWriter2.writeRecords(table2);
@@ -601,7 +602,7 @@ async function writeReport(
         })
 
         .then(async () => {
-          appendStart(req, filename, date, type);
+          appendStart(filename, date);
 
           // Update to Report Table
           await prrpthis.update(
@@ -780,67 +781,104 @@ async function format_number(num, noDecimal = false) {
   });
 }
 
-async function appendStart(req, filename, date, type, deliveryType = "") {
-  prrpthis
-    .findOne({
-      where: {
-        prrptnme: filename,
-      },
-      raw: true,
-    })
-    .then(async (rpt) => {
-      if (rpt) {
-        let path = "";
-        path = RPTPath;
-        let report_type = await retrieveSpecificGenCodes(
-          req,
-          "RPTTYPE",
-          rpt.prrpttyp
-        );
-        // let newDate = new Date();
-        // newDate = await convertDate(newDate, 'yyyy-MM-dd');
-        let file = `${path}${filename}`;
+// async function appendStart(req, filename, date, type, deliveryType = "") {
+//   prrpthis
+//     .findOne({
+//       where: {
+//         prrptnme: filename,
+//       },
+//       raw: true,
+//     })
+//     .then(async (rpt) => {
+//       if (rpt) {
+//         let path = "";
+//         path = RPTPath;
+//         let report_type = await retrieveSpecificGenCodes(
+//           req,
+//           "RPTTYPE",
+//           rpt.prrpttyp
+//         );
+//         // let newDate = new Date();
+//         // newDate = await convertDate(newDate, 'yyyy-MM-dd');
+//         let file = `${path}${filename}`;
 
-        let line = "";
-        if (deliveryType) {
-          let deliveryTypeDesc = await retrieveSpecificGenCodes(
-            req,
-            "RPTTYPE",
-            deliveryType
-          );
+//         let line = "";
+//         if (deliveryType) {
+//           let deliveryTypeDesc = await retrieveSpecificGenCodes(
+//             req,
+//             "RPTTYPE",
+//             deliveryType
+//           );
 
-          line += deliveryTypeDesc + " ";
-        }
-        line +=
-          report_type && !_.isEmpty(report_type.prgedesc)
-            ? report_type.prgedesc + "\n"
-            : rpt.prrpttyp + "\n";
-        let secondLineStartsWith = "";
-        if (type == "M") secondLineStartsWith = "Month: ";
-        else if (type == "Y") secondLineStartsWith = "Year: ";
-        else if (type == "R") secondLineStartsWith = "Date: ";
-        let secondLine = !_.isEmpty(date)
-          ? secondLineStartsWith + date + "\n"
-          : "";
+//           line += deliveryTypeDesc + " ";
+//         }
+//         line +=
+//           report_type && !_.isEmpty(report_type.prgedesc)
+//             ? report_type.prgedesc + "\n"
+//             : rpt.prrpttyp + "\n";
+//         let secondLineStartsWith = "";
+//         if (type == "M") secondLineStartsWith = "Month: ";
+//         else if (type == "Y") secondLineStartsWith = "Year: ";
+//         else if (type == "R") secondLineStartsWith = "Date: ";
+//         let secondLine = !_.isEmpty(date)
+//           ? secondLineStartsWith + date + "\n"
+//           : "";
 
-        fs.readFile(file, "utf8", (err, data) => {
-          if (err) throw err;
-          data = "\n" + data;
-          const newData = data.replace(/^/, line + secondLine);
-          fs.writeFile(file, newData, function (err) {
-            if (err) throw err;
-            // console.log('Saved!')
-          });
-        });
-        // res.setHeader('Content-type', 'text/csv');
-        // res.download(file, fileName);
-      } else throw err;
-    })
-    .catch((err) => {
-      console.log(err);
-      throw err;
-      // return returnError(req, 500, "UNEXPECTEDERROR", res);
-    });
+//         fs.readFile(file, "utf8", (err, data) => {
+//           if (err) throw err;
+//           data = "\n" + data;
+//           const newData = data.replace(/^/, line + secondLine);
+//           fs.writeFile(file, newData, function (err) {
+//             if (err) throw err;
+//             // console.log('Saved!')
+//           });
+//         });
+//         // res.setHeader('Content-type', 'text/csv');
+//         // res.download(file, fileName);
+//       } else throw err;
+//     })
+//     .catch((err) => {
+//       console.log(err);
+//       throw err;
+//       // return returnError(req, 500, "UNEXPECTEDERROR", res);
+//     });
+// }
+
+
+async function appendStart(filename, filters) {
+  try {
+    prrpthis
+      .findOne({
+        where: {
+          prrptnme: filename,
+        },
+        raw: true,
+      })
+      .then(async (rpt) => {
+        if (rpt) {
+          let path = RPTPath;
+          let file = `${path}${filename}`;
+          // / Convert the filters object into key-value string format
+          let formattedDescription = Object.entries(filters)
+            .map(([key, value]) => `${key}: ${value}`)
+            .join("\n") + "\n";
+      
+          // Read existing file content if it exists
+          let data = fs.existsSync(file) ? fs.readFileSync(file, "utf8") : "";
+
+          // Prepend filter description at the top
+          let newData = formattedDescription + data;
+
+          // Write the updated content back
+          fs.writeFileSync(file, newData, "utf8");
+
+          console.log(`Filters added to the top of ${filename}`);
+        } else throw err;
+      })
+  } catch (err) {
+    console.error("Error in appendStart:", err);
+    throw err;
+  }
 }
 
 async function writeLog(hostname, url, caller, party, type, body, header, mode) {

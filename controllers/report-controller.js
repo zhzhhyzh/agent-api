@@ -220,6 +220,8 @@ async function fillPdfForm(filename, req, agentId, year, type) {
 exports.generate = async (req, res) => {
 
 
+
+    let filters = {}
     if (req.body.prrpttyp === "CP58") {
         try {
             if (!req.body.year) return returnError(req, 400, { year: "FIELDISREQUIRED" }, res)
@@ -267,10 +269,10 @@ exports.generate = async (req, res) => {
                     const output = fs.createWriteStream(config.reportPath + filename);
                     const archive = archiver("zip", { zlib: { level: 9 } });
                     archive.pipe(output);
-                  
+
                     for (let i = 0; i < members.length; i++) {
                         let mbr = members[i]
-                       
+
 
                         let pdf = await fillPdfForm(filename, req, mbr.psmbruid, req.body.year, "ZIP").catch(async err => {
                             // Update to Report Table
@@ -389,16 +391,27 @@ exports.generate = async (req, res) => {
     if (rpt_type == "AGT") {
         let option = {}
         let andCon = [];
-        let errors = {}
-        if(!from ) errors.from = "FIELDISREQUIRED"
-        if(!to) errors.to = "FIELDISREQUIRED"
-        if(Object.keys(errors).length>0) return returnError(req,400,errors,res)
+        filters = option
+        // let errors = {}
+        // if(!from ) errors.from = "FIELDISREQUIRED"
+        // if(!to) errors.to = "FIELDISREQUIRED"
+        // if(Object.keys(errors).length>0) return returnError(req,400,errors,res)
         if (from) andCon.push({ createdAt: { [Op.gte]: start_date } });
         if (to) andCon.push({ createdAt: { [Op.lte]: end_date } });
-        if (andCon.length > 0) option[Op.and] = andCon;
+        if (andCon.length > 0) { option[Op.and] = andCon; }
 
-        if (req.body.psaplrcb) option.psaplrcb = req.body.psaplrcb
-        if (req.body.psmbrtyp) option.psmbrtyp = req.body.psmbrtyp
+        if (from && to) {
+            filters["Agent Start Date"] = await common.formatDate(from, "-") + ' - ' + await common.formatDate(to, "-")
+        } else if (from) {
+            filters["Agent Start Date"] = 'From ' + await common.formatDate(from, "-")
+        } else if (to) {
+            filters["Agent Start Date"] = 'To ' + await common.formatDate(from, "-")
+        }
+
+
+        if (req.body.psaplrcb) { option.psaplrcb = req.body.psaplrcb; filters["Recruited By"] = req.body.psaplrcb }
+        if (req.body.psmbrtyp) {option.psmbrtyp = req.body.psmbrtyp; filters["Designation"] = req.body.psmbrtyp }
+        if (req.body.psmbrcom) {option.psmbrtyp = req.body.psmbrcom; filters["Company"] = req.body.psmbrcom }
         rows = await getAllSuccessors(req.user.psmbruid, { ...option }, true, req.user.psusrtyp === "ADM")
     } else if (rpt_type == "COM") {
 
@@ -595,7 +608,7 @@ exports.generate = async (req, res) => {
                 });
 
                 if (!application) {
-                    console.log(`No application found for REF: ${ obj.psaplref}`);
+                    console.log(`No application found for REF: ${obj.psaplref}`);
                     continue; // Safe here as well
                 }
 
@@ -1149,8 +1162,7 @@ exports.generate = async (req, res) => {
             yy_start + '/' + _.padStart(mm_start, '2', '0') + '/' + _.padStart(dd_start, '2', '0') + " - " +
             yy_end + '/' + _.padStart(mm_end, '2', '0') + '/' + _.padStart(dd_end, '2', '0');
 
-    // DATE ISSUE
-    common.writeReport(req, header, newRows, rpthis, filename, type, date, "CSV", null, header2, newRows2).catch(err => {
+    common.writeReport(req, header, newRows, rpthis, filename, type, date, "CSV", null, header2, newRows2, filters).catch(err => {
         console.log(err);
     });
 
