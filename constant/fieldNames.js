@@ -552,7 +552,6 @@ const psdsgcde = "Designation Code";
 const psdsgsqn = "Sequence";
 const psdsgdsc = "Designation Description";
 const psdsgsts = "Designation Status";
-const pddsgstd = "Status Date";
 const psdsgvfq = "Validity Frequency";
 const psdsgvfv = "Validity Term";
 const psdsgagf = "Agent Fee";
@@ -586,9 +585,9 @@ const psdsgmpr = "Maintenance Promotion Desgination";
 const psdsgmpd = "Maintenance Duration";
 const psdsgmpt = "Maintenance Duration Terms";
 const psdsgmid = "Maintenance Tier Up Eligibility"
-
-
-
+const psdsgsst = "Promotion Group Sales Type"
+const psdsgnst = "Promotion New Recruits Sales Type"
+const psdsglds = "Local Description";
 const psaplref = "Application Reference";
 const psaplnme = "Applicant Name";
 const psaplidn = "Applicant ID Number";
@@ -1189,15 +1188,15 @@ module.exports = {
   pscomstd: pscomstd,
   pscombbn, pscombbt, pscombbp, pscomftc, pscomstc, pscomttc, pscomoct, pscomost, pscomott,
   //psdsgpar
-  psdsgstd, psdsgmgs, psdsgmps, psdsgmmt, psdsgtue, psdsgpre,
+  psdsgmnt, psdsgmmt, psdsgnst, psdsgsst,psdsgstd, psdsgmgs, psdsgmps, psdsgmmt, psdsgtue, psdsgpre,
   psdsgmnt, psdsgmsd, psdsgmnr, psdsgmst, psdsgmss, psdsgmdr, psdsgmdt,
-  psdsgmpn,
+  psdsgmpn,psdsglds,
   psdsgmpr, psdsgmpd, psdsgmpt, psdsgmid,
   psdsgcde: psdsgcde,
   psdsgsqn: psdsgsqn,
   psdsgdsc: psdsgdsc,
   psdsgsts: psdsgsts,
-  pddsgstd: pddsgstd,
+  pddsgstd: psdsgstd,
   psdsgvfq: psdsgvfq,
   psdsgvfv: psdsgvfv,
   psdsgagf: psdsgagf,
