@@ -602,7 +602,7 @@ async function writeReport(
         })
 
         .then(async () => {
-          appendStart(filename, date);
+          // appendStart(filename, filters);
 
           // Update to Report Table
           await prrpthis.update(
