@@ -1162,7 +1162,8 @@ exports.generate = async (req, res) => {
             yy_start + '/' + _.padStart(mm_start, '2', '0') + '/' + _.padStart(dd_start, '2', '0') + " - " +
             yy_end + '/' + _.padStart(mm_end, '2', '0') + '/' + _.padStart(dd_end, '2', '0');
 
-    common.writeReport(req, header, newRows, rpthis, filename, type, date, "CSV", null, header2, newRows2, filters).catch(err => {
+            console.log("FITLERSSSSS\n\n\n\n\n",filters)
+    common.writeReport(req, header, newRows, rpthis, filename, type, date, "CSV", null, header2, newRows2,filters).catch(err => {
         console.log(err);
     });
 
