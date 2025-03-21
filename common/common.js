@@ -562,7 +562,7 @@ async function writeReport(
 
 
     if (format == "CSV") {
-
+      console.log(filePath)
 
       // Separate data and headers for both tables
       let table1 = data; // First table data
@@ -602,7 +602,7 @@ async function writeReport(
         })
 
         .then(async () => {
-          // appendStart(filename, filters);
+          appendStart(filename, filters);
 
           // Update to Report Table
           await prrpthis.update(
