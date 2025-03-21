@@ -33,6 +33,7 @@ const psconcom = db.psconcom
 const psconcmb = db.psconcmb
 const psconmas = db.psconmas
 const pscifmas = db.pscifmas
+const pscompar = db.pscompar
 const psagtinc = db.psagtinc
 
 // Path Variable
@@ -391,7 +392,7 @@ exports.generate = async (req, res) => {
     if (rpt_type == "AGT") {
         let option = {}
         let andCon = [];
-       
+
         // let errors = {}
         // if(!from ) errors.from = "FIELDISREQUIRED"
         // if(!to) errors.to = "FIELDISREQUIRED"
@@ -409,9 +410,26 @@ exports.generate = async (req, res) => {
         }
 
 
-        if (req.body.psaplrcb) { option.psaplrcb = req.body.psaplrcb; filters["Recruited By"] = req.body.psaplrcb }
-        if (req.body.psmbrtyp) {option.psmbrtyp = req.body.psmbrtyp; filters["Designation"] = req.body.psmbrtyp }
-        if (req.body.psmbrcom) {option.psmbrtyp = req.body.psmbrcom; filters["Company"] = req.body.psmbrcom }
+        if (req.body.psaplrcb) {
+            option.psaplrcb = req.body.psaplrcb;
+
+            let recruiter = await psmbrprf.findOne({ where: { psmbruid: req.body.psaplrcb }, raw: true })
+            filters["Recruited By"] = recruiter.psmbrnme
+
+
+        }
+        if (req.body.psmbrtyp) {
+            let designation = await psdsgpar.findOne({ where: { psdsgcde: req.body.psmbrtyp }, raw: true })
+            filters["Designation"] = designation.psdsgdsc
+
+            members.filter(m => m.psmbrtyp === req.body.psmbrtyp)
+        }
+        if (req.body.psmbrcom) {
+            let company = await pscompar.findOne({ where: { pscomuid: req.body.psmbrcom }, raw: true })
+            filters["Company"] = company.pscomnme
+
+            members.filter(m => m.psmbrcom === req.body.psmbrcom)
+        }
         rows = await getAllSuccessors(req.user.psmbruid, { ...option }, true, req.user.psusrtyp === "ADM")
     } else if (rpt_type == "COM") {
 
@@ -424,6 +442,12 @@ exports.generate = async (req, res) => {
 
             option[Op.and].push({ createdAt: { [Op.lte]: end_date } })
             option[Op.and].push({ createdAt: { [Op.gte]: start_date } })
+            if (req.body.year) {
+                filters["Year"] = req.body.year
+            }
+            if (req.body.month) {
+                filters["Month"] = formatMonth(req.body.month, "F")
+            }
         }
         let members = []
         if (req.user.psusrtyp === "ADM") {
@@ -432,15 +456,37 @@ exports.generate = async (req, res) => {
 
             if (req.body.sales_type === "P") {
                 members.push(await psmbrprf.findOne({ where: { psmbruid: req.user.psmbruid }, raw: true }))
+                filters["Type"] = "Personal"
+
                 // option.psmbruid = req.user.psmbruid
             } else {
                 members = await getAllSuccessors(req.user.psmbruid, {}, true, req.user.psusrtyp === "ADM")
+                filters["Type"] = "Group"
+
                 // option.psmbruid = await getAllSuccessors(req.user.psmbruid, {}, true, req.user.psusrtyp === "ADM").map(m=>m.psmbruid)
             }
         }
 
+
         if (req.body.psaplrcb) {
-            members.filter(m => m.psaplrcb === req.body.psaplrcb)
+            option.psaplrcb = req.body.psaplrcb;
+
+            let recruiter = await psmbrprf.findOne({ where: { psmbruid: req.body.psaplrcb }, raw: true })
+            filters["Recruited By"] = recruiter.psmbrnme
+
+
+        }
+        if (req.body.psmbrtyp) {
+            let designation = await psdsgpar.findOne({ where: { psdsgcde: req.body.psmbrtyp }, raw: true })
+            filters["Designation"] = designation.psdsgdsc
+
+            members.filter(m => m.psmbrtyp === req.body.psmbrtyp)
+        }
+        if (req.body.psmbrcom) {
+            let company = await pscompar.findOne({ where: { pscomuid: req.body.psmbrcom }, raw: true })
+            filters["Company"] = company.pscomnme
+
+            members.filter(m => m.psmbrcom === req.body.psmbrcom)
         }
 
         option.psmbruid = members.map(mbr => mbr.psmbruid)
@@ -550,7 +596,7 @@ exports.generate = async (req, res) => {
             }
         }
 
-     
+
         if (from2 && to2) {
             filters["Submission Date"] = await common.formatDate(from2, "-") + ' - ' + await common.formatDate(to2, "-")
         } else if (from2) {
@@ -567,9 +613,9 @@ exports.generate = async (req, res) => {
         option[Op.and] = [];
         if (req.body.from) option[Op.and].push({ psconsbd: { [Op.gte]: new Date(start_date) } });
         if (req.body.to) option[Op.and].push({ psconsbd: { [Op.lte]: new Date(end_date) } });
-        if (req.body.from2)option[Op.and].push({ psconesd: { [Op.gte]: new Date(start_date) } });
+        if (req.body.from2) option[Op.and].push({ psconesd: { [Op.gte]: new Date(start_date) } });
         if (req.body.to2) option[Op.and].push({ psconesd: { [Op.lte]: new Date(end_date) } });
-        
+
         let from = req.body.from
         let to = req.body.to
         if (from && to) {
@@ -579,7 +625,7 @@ exports.generate = async (req, res) => {
         } else if (to) {
             filters["Submission Date"] = 'To ' + await common.formatDate(from, "-")
         }
-        
+
         let from2 = req.body.from2
         let to2 = req.body.to2
         if (from2 && to2) {
@@ -604,10 +650,10 @@ exports.generate = async (req, res) => {
 
         if (req.body.year) {
             filters["Year"] = req.body.year
-        } 
+        }
         if (req.body.month) {
-            filters["Month"] =  formatMonth(req.body.month,"F")
-        } 
+            filters["Month"] = formatMonth(req.body.month, "F")
+        }
         console.log("SSSSssssS")
         start_date = s
         end_date = e
@@ -617,7 +663,7 @@ exports.generate = async (req, res) => {
         }
 
 
-        
+
         rows = await psconmas.sum('psconamt', {}, { where: { ...option, pscomtyp: "P" }, raw: true })
     }
     console.log("ROWSSS", rows)
@@ -1209,8 +1255,8 @@ exports.generate = async (req, res) => {
             yy_start + '/' + _.padStart(mm_start, '2', '0') + '/' + _.padStart(dd_start, '2', '0') + " - " +
             yy_end + '/' + _.padStart(mm_end, '2', '0') + '/' + _.padStart(dd_end, '2', '0');
 
-            console.log("FITLERSSSSS\n\n\n\n\n",filters)
-    common.writeReport(req, header, newRows, rpthis, filename, type, date, "CSV", null, header2, newRows2,filters).catch(err => {
+    console.log("FITLERSSSSS\n\n\n\n\n", filters)
+    common.writeReport(req, header, newRows, rpthis, filename, type, date, "CSV", null, header2, newRows2, filters).catch(err => {
         console.log(err);
     });
 
