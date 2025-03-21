@@ -562,7 +562,7 @@ async function writeReport(
 
 
     if (format == "CSV") {
-
+      console.log(filePath)
 
       // Separate data and headers for both tables
       let table1 = data; // First table data
@@ -599,10 +599,13 @@ async function writeReport(
             fs.appendFileSync(`${filePath}`, "\n\n"); // Blank line between tables
             return csvWriter2.writeRecords(table2);
           }
+
+          return Promise.resolve(); // Return an empty resolved Promise if no second table
+
         })
 
         .then(async () => {
-          appendStart(filename, date);
+          appendStart(filename, filters);
 
           // Update to Report Table
           await prrpthis.update(
@@ -847,6 +850,8 @@ async function format_number(num, noDecimal = false) {
 
 async function appendStart(filename, filters) {
   try {
+
+    if(Object.keys(filters).length<=0) return
     prrpthis
       .findOne({
         where: {
@@ -855,9 +860,12 @@ async function appendStart(filename, filters) {
         raw: true,
       })
       .then(async (rpt) => {
+        console.log(filename,"najksfsafidsojf")
         if (rpt) {
           let path = RPTPath;
           let file = `${path}${filename}`;
+
+          console.log(file,"FILLEEE")
           // / Convert the filters object into key-value string format
           let formattedDescription = Object.entries(filters)
             .map(([key, value]) => `${key}: ${value}`)
@@ -867,7 +875,7 @@ async function appendStart(filename, filters) {
           let data = fs.existsSync(file) ? fs.readFileSync(file, "utf8") : "";
 
           // Prepend filter description at the top
-          let newData = formattedDescription + data;
+          let newData = formattedDescription + '\n'+ data;
 
           // Write the updated content back
           fs.writeFileSync(file, newData, "utf8");
