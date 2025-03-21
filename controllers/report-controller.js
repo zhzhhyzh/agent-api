@@ -389,6 +389,10 @@ exports.generate = async (req, res) => {
     if (rpt_type == "AGT") {
         let option = {}
         let andCon = [];
+        let errors = {}
+        if(!from ) errors.from = "FIELDISREQUIRED"
+        if(!to) errors.to = "FIELDISREQUIRED"
+        if(Object.keys(errors).length>0) return returnError(req,400,errors,res)
         if (from) andCon.push({ createdAt: { [Op.gte]: start_date } });
         if (to) andCon.push({ createdAt: { [Op.lte]: end_date } });
         if (andCon.length > 0) option[Op.and] = andCon;
@@ -591,7 +595,7 @@ exports.generate = async (req, res) => {
                 });
 
                 if (!application) {
-                    console.log(`No application found for REF: ${id}`);
+                    console.log(`No application found for REF: ${ obj.psaplref}`);
                     continue; // Safe here as well
                 }
 
@@ -706,7 +710,7 @@ exports.generate = async (req, res) => {
                 //     res
                 // );
             } catch (err) {
-                console.error(err);
+                console.log(err);
                 return returnError(req, 500, "UNEXPECTEDERROR", res);
             }
         } else if (rpt_type === "SUB") {
