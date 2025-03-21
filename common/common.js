@@ -871,6 +871,9 @@ async function appendStart(filename, filters) {
             .map(([key, value]) => `${key}: ${value}`)
             .join("\n") + "\n";
 
+            console.log("EFKOAJEIEJAO)RJKDAEOKJAEO)PKDOROKAE_OK", filters)
+            console.log("EFKOAJEIEJAO)RJKDAEOKJAEO)PKDOROKAE_OK", formattedDescription)
+
           // Read existing file content if it exists
           let data = fs.existsSync(file) ? fs.readFileSync(file, "utf8") : "";
           let report_type = await retrieveSpecificGenCodes(
