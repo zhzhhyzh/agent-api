@@ -67,15 +67,23 @@ function calculate_commission(contract, year, processing_date) {
         });
 
         let comm_perc = 0;
+        let p_comm_tc = "";
+        let o_comm_tc = "";
         switch (year) {
           case 1:
-            comm_perc = parseInt(matchingDesignation.pscomfyr);
+            comm_perc = parseFloat(matchingDesignation.pscomfyr);
+            p_comm_tc = matchingDesignation.pscomftc;
+            o_comm_tc = matchingDesignation.pscomoct;
             break;
           case 2:
-            comm_perc = parseInt(matchingDesignation.pscomsyr);
+            comm_perc = parseFloat(matchingDesignation.pscomsyr);
+            p_comm_tc = matchingDesignation.pscomstc;
+            o_comm_tc = matchingDesignation.pscomost;
             break;
           case 3:
-            comm_perc = parseInt(matchingDesignation.pscomtyr);
+            comm_perc = parseFloat(matchingDesignation.pscomtyr);
+            p_comm_tc = matchingDesignation.pscomttc;
+            o_comm_tc = matchingDesignation.pscomott;
             break;
           default:
             break;
@@ -91,7 +99,9 @@ function calculate_commission(contract, year, processing_date) {
           pspsntyp: person.pspsntyp,
           pspsndsg: person.pspsndsg,
           comm_perc: parseFloat(comm_perc),
-          position: designation && designation.psdsgsqn ? designation.psdsgsqn : 99
+          position: designation && designation.psdsgsqn ? designation.psdsgsqn : 99,
+          p_comm_tc,
+          o_comm_tc
         }
       })
       )
@@ -123,31 +133,63 @@ function calculate_commission(contract, year, processing_date) {
       let commission_balance = max_commission_perc;
       let to_issue = [];
       let earned_from = "";
+      let contract_agent = "";
       for (var i = 0; i < formatted_person.length; i++) {
         let person = formatted_person[i];
         let comm_entitled = 0;
         let perc_entitled = 0;
+        let comm_tc = "";
         if (person.pspsntyp == 'AGT') {
+          // Direct Commission
           // Check how much $ entitle
           total_commission_assigned = total_commission_assigned + person.comm_perc
           commission_balance = commission_balance - total_commission_assigned;
 
           comm_entitled = parseFloat(comm_amount) * (person.comm_perc / 100);
           perc_entitled = person.comm_perc;
-          earned_from = person.pspsnuid
+          earned_from = person.pspsnuid;
+          contract_agent = person;
+          comm_tc = person.p_comm_tc;
         } else {
+          // Overriding Commission
+          let entitle_comm = 0;
+
           if (commission_balance > 0) {
-            let entitle_comm = 0;
-            if (commission_balance < (person.comm_perc - parseFloat(total_commission_assigned)))
-              entitle_comm = commission_balance;
-            else
-              entitle_comm = person.comm_perc - parseFloat(total_commission_assigned);
+            // Check if Upline eligible to take or not
+            if (person.pspsndsg == contract_agent.pspsndsg) {
+              const matchingDesignation = commission_by_level.find(
+                des => des.pscomdsg === person.pspsndsg
+              );
 
-            total_commission_assigned = total_commission_assigned + entitle_comm;
-            commission_balance = commission_balance - total_commission_assigned;
+              let comm_entitlement = matchingDesignation.pscombbn && matchingDesignation.pscombbn == 'Y' ? true : false;
+              if (comm_entitlement) {
+                // Entitle Take Spin off Bonus
+                if (commission_balance < (parseFloat(matchingDesignation.pscombbp) - parseFloat(total_commission_assigned)))
+                  entitle_comm = commission_balance;
+                else
+                  entitle_comm = parseFloat(matchingDesignation.pscombbp) - parseFloat(total_commission_assigned);
 
-            comm_entitled = parseFloat(comm_amount) * (entitle_comm / 100);
-            perc_entitled = entitle_comm;
+                total_commission_assigned = total_commission_assigned + entitle_comm;
+                commission_balance = commission_balance - total_commission_assigned;
+
+                comm_entitled = parseFloat(comm_amount) * (entitle_comm / 100);
+                perc_entitled = entitle_comm;
+                comm_tc = matchingDesignation.pscombbt;
+              }
+            } else if (person.position > contract_agent.position) {
+              // Entitle take Commission
+              if (commission_balance < (person.comm_perc - parseFloat(total_commission_assigned)))
+                entitle_comm = commission_balance;
+              else
+                entitle_comm = person.comm_perc - parseFloat(total_commission_assigned);
+
+              total_commission_assigned = total_commission_assigned + entitle_comm;
+              commission_balance = commission_balance - total_commission_assigned;
+
+              comm_entitled = parseFloat(comm_amount) * (entitle_comm / 100);
+              perc_entitled = entitle_comm;
+              comm_tc = person.o_comm_tc;
+            }
           } else comm_entitled = 0;
         }
 
@@ -160,7 +202,8 @@ function calculate_commission(contract, year, processing_date) {
             entitled_amnt: comm_entitled,
             reference: comm_reference,
             earned_from: person.pspsntyp == 'AGT' ? "" : earned_from,
-            comm_type: person.pspsntyp == 'AGT' ? "P" : "O"
+            comm_type: person.pspsntyp == 'AGT' ? "P" : "O",
+            comm_tc: comm_tc
           }
 
           if (isHalf) {
@@ -238,7 +281,7 @@ function write_comm_issued(to_issue, contract_year, product) {
         if (!success) break;
 
         // Update Agent Balance -- Full
-        await write_transaction(obj.agent_uid, obj.reference, obj.entitled_amnt, processing_date, "10", obj.earned_from, t).catch(err => {
+        await write_transaction(obj.agent_uid, obj.reference, obj.entitled_amnt, processing_date, obj.comm_tc, obj.earned_from, t).catch(err => {
           console.log("Failed to Write Full Commission", err);
           success = false;
         });
@@ -259,7 +302,7 @@ function write_comm_issued(to_issue, contract_year, product) {
           if (!success) break;
 
           // Update Agent Balance -- Half
-          await write_transaction(obj.agent_uid, obj.reference, obj.pending.entitled_amnt, processing_date, "20", obj.earned_from, t).catch(err => {
+          await write_transaction(obj.agent_uid, obj.reference, obj.pending.entitled_amnt, processing_date, obj.comm_tc, obj.earned_from, t).catch(err => {
             console.log("Failed to Write Pending Transaction", err);
             success = false
           });
