@@ -882,11 +882,14 @@ async function appendStart(req,filename, filters) {
             rpt.prrpttyp
           );
 
+
+
                     
             // Prepend filter description at the top
-            let newData =  report_type && !_.isEmpty(report_type.prgedesc)
+            let newData =  (report_type && !_.isEmpty(report_type.prgedesc)
             ? report_type.prgedesc + "\n"
-            : rpt.prrpttyp + "\n" + formattedDescription + '\n' + data;
+            : rpt.prrpttyp + "\n") + formattedDescription + '\n' + data;
+            console.log("EFKOAJEIEJAO)RJKDAEOKJAEO)PKDOROKAE_OK", newData)
 
           // Write the updated content back
           fs.writeFileSync(file, newData, "utf8");
