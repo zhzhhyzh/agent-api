@@ -599,6 +599,9 @@ async function writeReport(
             fs.appendFileSync(`${filePath}`, "\n\n"); // Blank line between tables
             return csvWriter2.writeRecords(table2);
           }
+
+          return Promise.resolve(); // Return an empty resolved Promise if no second table
+
         })
 
         .then(async () => {
