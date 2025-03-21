@@ -1229,7 +1229,7 @@ exports.list = async (req, res) => {
 
     let option = {};
     if (req.query.prrpttyp && !_.isEmpty(req.query.prrpttyp)) option.prrpttyp = req.query.prrpttyp;
-    option.prrptusr = req.usr.psusrunm
+    option.prrptusr = req.user.psusrunm
     const { count, rows } = await prrpthis.findAndCountAll({
         limit: parseInt(limit),
         offset: from,
