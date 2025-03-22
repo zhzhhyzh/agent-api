@@ -10,6 +10,7 @@ const pscifmas = db.pscifmas;
 const psmbrprf = db.psmbrprf;
 const psprdpar = db.psprdpar;
 const pscondoc = db.pscondoc;
+const pscurrat = db.pscurrat;
 
 // Common Function
 const Op = db.Sequelize.Op;
@@ -320,6 +321,13 @@ exports.create = async (req, res) => {
         ? parseInt(psprdparRecord.psprdten)
         : 0;
 
+
+    let conversion_rate = await pscurrat.findOne({
+      where: {
+        pscurcde: currency
+      }, raw: true
+    });
+
     let closing_date = await calculate_closing_date(req.body.psconsbd, psprdparRecord)
     // console.log(yearsToAdd, "years");
     // Create `psconmas` contract record
@@ -333,7 +341,7 @@ exports.create = async (req, res) => {
       psconexd: generateMaturityDate(closing_date, yearsToAdd),
       psconesd: closing_date,
       pscifuid: req.body.newCifInd ? next_sqn : req.body.pscifuid,
-      psconamt: req.body.psconamt,
+      psconamt: (psprdparRecord.psprdccr !== "MYR") ? await common.convert_to_myr(req.body.psconfam, psprdparRecord.psprdccr) : req.body.psconamt,
       psprdcde: req.body.psprdcde,
       psconsbd: req.body.psconsbd,
       pscomtna: req.body.pscomtna,
@@ -343,11 +351,13 @@ exports.create = async (req, res) => {
       pscomncd: req.body.pscomncd,
       psconrmk: req.body.psconrmk,
       psconfam: req.body.psconfam,
-      psconcex: req.body.psconcex,
 
+
+      psconcex: conversion_rate?.pscurrat ? conversion_rate?.pscurrat : 0,
       crtuser: req.user.psusrunm,
       mntuser: req.user.psusrunm,
     };
+
 
     const contractData = await psconmas.create(newContract, { transaction: t });
 
@@ -388,17 +398,17 @@ exports.create = async (req, res) => {
         await psconpsn.create(newUplineObj, { transaction: t });
 
         // if (upline.psmbrtyp !== "DR") {
-          let hq = await member_common.getHq(req.body.psmbruid)
-          if (hq) {
-            const newDirectorObj = {
-              psconuid: contractData.psconuid,
-              pspsnuid: hq.psmbruid, // Assuming this is passed in the request body
-              pspsntyp: "HQ", // Default to "CUS" if not provided
-              pspsndsg: hq.psmbrtyp, // Person's designation
-            };
+        let hq = await member_common.getHq(req.body.psmbruid)
+        if (hq) {
+          const newDirectorObj = {
+            psconuid: contractData.psconuid,
+            pspsnuid: hq.psmbruid, // Assuming this is passed in the request body
+            pspsntyp: "HQ", // Default to "CUS" if not provided
+            pspsndsg: hq.psmbrtyp, // Person's designation
+          };
 
-            await psconpsn.create(newDirectorObj, { transaction: t });
-          }
+          await psconpsn.create(newDirectorObj, { transaction: t });
+        }
         // }s
       }
     }
@@ -460,7 +470,7 @@ exports.create = async (req, res) => {
       );
     }
 
-    if (upline && upline.psmbrtyp  !== "DR") {
+    if (upline && upline.psmbrtyp !== "DR") {
       common.writeMntLog(
         "psconpsn",
         null,
@@ -474,7 +484,7 @@ exports.create = async (req, res) => {
     }
 
 
-      return returnSuccess( 200, {psconuid:uuid}, res,);
+    return returnSuccess(200, { psconuid: uuid }, res,);
 
   } catch (error) {
     await t.rollback();
@@ -580,6 +590,14 @@ exports.update = async (req, res) => {
       psprdparRecord && psprdparRecord.psprdten
         ? parseInt(psprdparRecord.psprdten)
         : 0;
+
+
+    let conversion_rate = await pscurrat.findOne({
+      where: {
+        pscurcde: currency
+      }, raw: true
+    });
+
     // console.log(yearsToAdd, "years");
     // Update `psconmas` contract record
     const updatedContract = {
@@ -595,14 +613,13 @@ exports.update = async (req, res) => {
       pscontyp: req.body.pscontyp,
       pscomstp: req.body.pscomstp,
       pscifuid: req.body.pscifuid,
-      psconamt: req.body.psconamt,
+      psconamt: (psprdparRecord.psprdccr !== "MYR") ? await common.convert_to_myr(req.body.psconfam, psprdparRecord.psprdccr) :
+        req.body.psconamt,
       psprdcde: req.body.psprdcde,
       psconfcd: req.body.psconfcd,
       psconncd: req.body.psconncd,
       psconfam: req.body.psconfam,
-      psconcex: req.body.psconcex,
-
-
+      psconcex: conversion_rate?.pscurrat ? conversion_rate?.pscurrat : 0,
       mntuser: req.user.psusrunm,
     };
 
@@ -800,7 +817,7 @@ exports.upload_document = async (req, res) => {
       let created = createdDoc.get({ plain: true });
 
       try {
-        await upload_document_cloud(req.body.psdocnme,7)
+        await upload_document_cloud(req.body.psdocnme, 7)
 
       } catch (err) {
         await t.rollback();
@@ -961,10 +978,10 @@ exports.update_document = async (req, res) => {
           })
           .then(async () => {
             if (doc.psdocnme !== req.body.psdocnme) {
-              
+
               try {
                 await remove_document(req.body.psdocnme)
-                await upload_document_cloud(req.body.psdocnme,6)
+                await upload_document_cloud(req.body.psdocnme, 6)
               } catch (err) {
                 await t.rollback();
                 console.log(err);
@@ -1011,7 +1028,7 @@ exports.delete_document = (req, res) => {
             where: { id: obj.id },
           })
           .then(async () => {
-          await remove_document(obj.psdocnme)
+            await remove_document(obj.psdocnme)
             common.writeMntLog(
               "pscondoc",
               null,
@@ -1054,7 +1071,7 @@ function getActionsForStatus(status) {
 }
 
 const checkAuthorityMapping = (status, authority, hasTrustDeed) =>
-  (status === "P" && authority === "ADM") || (status==="R" && !hasTrustDeed) || (status==="N" && authority==="AGT")
+  (status === "P" && authority === "ADM") || (status === "R" && !hasTrustDeed) || (status === "N" && authority === "AGT")
 
 async function createCustomer(customerObj, transaction) {
   try {

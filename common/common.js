@@ -49,6 +49,7 @@ const prwrkusr = db.prwrkusr;
 const psusrprf = db.psusrprf;
 const psmbrpms = db.psmbrpms;
 const pssyspar = db.pssyspar;
+const pscurrat = db.pscurrat;
 
 // Constant
 const constant = require("../constant/generalConfig");
