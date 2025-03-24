@@ -162,6 +162,7 @@ exports.list = async (req, res) => {
     obj.pscontmd = await common.formatDate(obj.pscontmd, "-");
     obj.psconsbd = await common.formatDate(obj.psconsbd, "-");
     obj.psconlsd = await common.formatDate(obj.psconlsd, "-");
+    
     newRows.push(obj);
   }
 
@@ -324,7 +325,7 @@ exports.create = async (req, res) => {
 
     let conversion_rate = await pscurrat.findOne({
       where: {
-        pscurcde: currency
+        pscurcde: psprdparRecord.psprdccr
       }, raw: true
     });
 
@@ -594,7 +595,7 @@ exports.update = async (req, res) => {
 
     let conversion_rate = await pscurrat.findOne({
       where: {
-        pscurcde: currency
+        pscurcde: psprdparRecord.psprdccr
       }, raw: true
     });
 
