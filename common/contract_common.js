@@ -52,7 +52,7 @@ function calculate_commission(contract, year, processing_date) {
       if (contract_persons.length < 1) return reject("03"); // Missing Contract Persons
 
       // Group the Person & Commission Earnable in %
-      let max_commission_perc = 0;
+      // let max_commission_perc = 10;
       let formatted_person = await Promise.all(contract_persons.map(async person => {
         // Find the matching designation
         const matchingDesignation = commission_by_level.find(
@@ -67,21 +67,25 @@ function calculate_commission(contract, year, processing_date) {
         });
 
         let comm_perc = 0;
+        let o_comm_perc = 0;
         let p_comm_tc = "";
         let o_comm_tc = "";
         switch (year) {
           case 1:
             comm_perc = parseFloat(matchingDesignation.pscomfyr);
+            o_comm_perc = parseFloat(matchingDesignation.pscomofy);
             p_comm_tc = matchingDesignation.pscomftc;
             o_comm_tc = matchingDesignation.pscomoct;
             break;
           case 2:
             comm_perc = parseFloat(matchingDesignation.pscomsyr);
+            o_comm_perc = parseFloat(matchingDesignation.pscomosy);
             p_comm_tc = matchingDesignation.pscomstc;
             o_comm_tc = matchingDesignation.pscomost;
             break;
           case 3:
             comm_perc = parseFloat(matchingDesignation.pscomtyr);
+            o_comm_perc = parseFloat(matchingDesignation.pscomoty);
             p_comm_tc = matchingDesignation.pscomttc;
             o_comm_tc = matchingDesignation.pscomott;
             break;
@@ -89,16 +93,17 @@ function calculate_commission(contract, year, processing_date) {
             break;
         }
 
-        if (designation.psdsgsqn == 1) max_commission_perc = comm_perc;
+        // if (designation.psdsgsqn == 1) max_commission_perc = comm_perc;
 
-        if (!max_commission_perc || max_commission_perc == 0) max_commission_perc = comm_perc;
-        else if (max_commission_perc < comm_perc) max_commission_perc = comm_perc;
+        // if (!max_commission_perc || max_commission_perc == 0) max_commission_perc = comm_perc;
+        // else if (max_commission_perc < comm_perc) max_commission_perc = comm_perc;
 
         return {
           pspsnuid: person.pspsnuid,
           pspsntyp: person.pspsntyp,
           pspsndsg: person.pspsndsg,
           comm_perc: parseFloat(comm_perc),
+          o_comm_perc: parseFloat(o_comm_perc),
           position: designation && designation.psdsgsqn ? designation.psdsgsqn : 99,
           p_comm_tc,
           o_comm_tc
@@ -129,8 +134,8 @@ function calculate_commission(contract, year, processing_date) {
       }
 
       // Get Max Commission Entitled
-      let total_commission_assigned = 0;
-      let commission_balance = max_commission_perc;
+      // let total_commission_assigned = 0;
+      // let commission_balance = max_commission_perc;
       let to_issue = [];
       let earned_from = "";
       let contract_agent = "";
@@ -142,9 +147,8 @@ function calculate_commission(contract, year, processing_date) {
         if (person.pspsntyp == 'AGT') {
           // Direct Commission
           // Check how much $ entitle
-          total_commission_assigned = total_commission_assigned + person.comm_perc
-          commission_balance = commission_balance - total_commission_assigned;
-
+          // total_commission_assigned = total_commission_assigned + person.comm_perc
+          // commission_balance = commission_balance - total_commission_assigned;
           comm_entitled = parseFloat(comm_amount) * (person.comm_perc / 100);
           perc_entitled = person.comm_perc;
           earned_from = person.pspsnuid;
@@ -154,43 +158,43 @@ function calculate_commission(contract, year, processing_date) {
           // Overriding Commission
           let entitle_comm = 0;
 
-          if (commission_balance > 0) {
-            // Check if Upline eligible to take or not
-            if (person.pspsndsg == contract_agent.pspsndsg) {
-              const matchingDesignation = commission_by_level.find(
-                des => des.pscomdsg === person.pspsndsg
-              );
+          // if (commission_balance > 0) {
+          // Check if Upline eligible to take or not
+          if (person.pspsndsg == contract_agent.pspsndsg) {
+            const matchingDesignation = commission_by_level.find(
+              des => des.pscomdsg === person.pspsndsg
+            );
 
-              let comm_entitlement = matchingDesignation.pscombbn && matchingDesignation.pscombbn == 'Y' ? true : false;
-              if (comm_entitlement) {
-                // Entitle Take Spin off Bonus
-                if (commission_balance < (parseFloat(matchingDesignation.pscombbp) - parseFloat(total_commission_assigned)))
-                  entitle_comm = commission_balance;
-                else
-                  entitle_comm = parseFloat(matchingDesignation.pscombbp) - parseFloat(total_commission_assigned);
+            let comm_entitlement = matchingDesignation.pscombbn && matchingDesignation.pscombbn == 'Y' && year == 1 ? true : false;
+            if (comm_entitlement) {
+              // Entitle Take Spin off Bonus
+              // if (commission_balance < (parseFloat(matchingDesignation.pscombbp)))
+              //   entitle_comm = commission_balance;
+              // else
+              entitle_comm = parseFloat(matchingDesignation.pscombbp)
 
-                total_commission_assigned = total_commission_assigned + entitle_comm;
-                commission_balance = commission_balance - total_commission_assigned;
-
-                comm_entitled = parseFloat(comm_amount) * (entitle_comm / 100);
-                perc_entitled = entitle_comm;
-                comm_tc = matchingDesignation.pscombbt;
-              }
-            } else if (person.position > contract_agent.position) {
-              // Entitle take Commission
-              if (commission_balance < (person.comm_perc - parseFloat(total_commission_assigned)))
-                entitle_comm = commission_balance;
-              else
-                entitle_comm = person.comm_perc - parseFloat(total_commission_assigned);
-
-              total_commission_assigned = total_commission_assigned + entitle_comm;
-              commission_balance = commission_balance - total_commission_assigned;
-
+              // total_commission_assigned = total_commission_assigned + entitle_comm;
+              // commission_balance = commission_balance - total_commission_assigned;
               comm_entitled = parseFloat(comm_amount) * (entitle_comm / 100);
               perc_entitled = entitle_comm;
-              comm_tc = person.o_comm_tc;
+              comm_tc = matchingDesignation.pscombbt;
             }
-          } else comm_entitled = 0;
+          } else if (person.position < contract_agent.position) {
+            // Entitle take Commission
+            // if (parseFloat(commission_balance) > 0) {
+            // if (commission_balance < parseFloat(person.o_comm_perc))
+            // entitle_comm = commission_balance;
+            // else
+            entitle_comm = parseFloat(person.o_comm_perc);
+
+            // total_commission_assigned = total_commission_assigned + entitle_comm;
+            // commission_balance = commission_balance - entitle_comm;
+            comm_entitled = parseFloat(comm_amount) * (entitle_comm / 100);
+            perc_entitled = entitle_comm;
+            comm_tc = person.o_comm_tc;
+            // }
+          }
+          // } else comm_entitled = 0;
         }
 
         if (comm_entitled) {
@@ -219,7 +223,7 @@ function calculate_commission(contract, year, processing_date) {
           to_issue.push(issue_comm);
         }
 
-        if ((max_commission_perc - total_commission_assigned) < 0) break;
+        // if ((max_commission_perc - total_commission_assigned) < 0) break;
       }
 
       if (to_issue.length > 0) {
