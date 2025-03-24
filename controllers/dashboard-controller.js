@@ -180,7 +180,7 @@ async function getMemberApplications(req) {
 const getMemberTiers = async (req) => {
   const tiers = await psdsgpar.findAll({
     raw: true,
-    where: { psdsgcom:{ [Op.notIn]:["HQ","DR"]} },
+    where: { psdsgcde:{ [Op.notIn]:["HQ","DR"]} },
     order: [["psdsgsqn", "ASC"]],
   });
 
