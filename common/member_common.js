@@ -385,7 +385,7 @@ async function getHq(memberId) {
     currentMember = parentMember;
   }
 
- return highestMember
+  return highestMember
 }
 
 
@@ -710,8 +710,9 @@ function get_member_tag(member) {
 
     let user_tag = company.pscompre ? company.pscompre : "";
     if (user_tag && !_.isEmpty('' + user_tag)) {
-      if (designation.pscompre && !_.isEmpty('' + designation.pscompre)) user_tag = user_tag + "-" + designation.pscompre
+      if (designation.psdsgpre && !_.isEmpty('' + designation.psdsgpre)) user_tag = user_tag + "-" + designation.psdsgpre
     }
+
     if (user_tag && !_.isEmpty('' + user_tag)) {
       user_tag = user_tag + "-" + member.psmbruid
     } else user_tag = member.psmbruid;
