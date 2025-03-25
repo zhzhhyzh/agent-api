@@ -181,11 +181,17 @@ router.get("/psmbrprf", authenticateRoute, async (req, res) => {
             let application = await psagtapl.findOne({ where: { psaplref: mbr.psaplref }, raw: true })
             if (application) {
               mbr.psusrunm = application.psaplidn
-
+    
               mbr.recruiter_agent_id = application.psaplrcb
-              let recruiter_appl = await psagtapl.findOne({ where: { psaplidn: application.psaplrcb }, raw: true })
-              if (recruiter_appl) {
-                let recruiter = await psmbrprf.findOne({ where: { psaplref: recruiter_appl.psaplref }, raw: true })
+              // let recruiter_appl = await psagtapl.findOne({ where: { psaplidn: application.psaplrcb }, raw: true })
+              // if (recruiter_appl) {
+              //   let recruiter = await psmbrprf.findOne({ where: { psaplref: recruiter_appl.psaplref }, raw: true })
+              // mbr.recruiter_agent_name = recruiter.psmbrnme
+              // mbr.recruiter_agent_designation = recruiter.psmbrtyp
+              // }
+              let recruiter = await psmbrprf.findOne({ where: { psmbruid: application.psaplrcb }, raw: true })
+              console.log("RECRUITERRRRR")
+              if (recruiter) {
                 mbr.recruiter_agent_name = recruiter.psmbrnme
                 mbr.recruiter_agent_designation = recruiter.psmbrtyp
               }
