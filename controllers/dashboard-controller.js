@@ -504,7 +504,7 @@ async function getTop10PersonsBySales(req, dateFilter) {
     }
 
     let newArr = combinePsconamtToArray(arr)
-    let result = newArr.slice(0, 5)
+    let result = newArr.slice(0, 20)
 
     let  finalArr = []
     for(const obj of result ){
