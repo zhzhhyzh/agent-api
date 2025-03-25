@@ -109,6 +109,8 @@ exports.list = async (req, res) => {
     for (var i = 0; i < rows.length; i++) {
         let obj = rows[i];
         console.log(obj)
+        obj.user_tag = await get_member_tag(obj.psmbruid)
+
         if (obj.pscomtyp == "P") {
             personalCommission += parseFloat(obj.pscomamt)
         } else {
