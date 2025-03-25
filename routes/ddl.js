@@ -133,12 +133,15 @@ router.get("/psmbrprf", authenticateRoute, async (req, res) => {
           // let recruiter_appl = await psagtapl.findOne({ where: { psaplidn: application.psaplrcb }, raw: true })
           // if (recruiter_appl) {
           //   let recruiter = await psmbrprf.findOne({ where: { psaplref: recruiter_appl.psaplref }, raw: true })
-            // mbr.recruiter_agent_name = recruiter.psmbrnme
-            // mbr.recruiter_agent_designation = recruiter.psmbrtyp
+          // mbr.recruiter_agent_name = recruiter.psmbrnme
+          // mbr.recruiter_agent_designation = recruiter.psmbrtyp
           // }
-            let recruiter = await psmbrprf.findOne({ where: { psmbruid: application.psaplrcb }, raw: true })
-           mbr.recruiter_agent_name = recruiter.psmbrnme
+          let recruiter = await psmbrprf.findOne({ where: { psmbruid: application.psaplrcb }, raw: true })
+          console.log("RECRUITERRRRR")
+          if (recruiter) {
+            mbr.recruiter_agent_name = recruiter.psmbrnme
             mbr.recruiter_agent_designation = recruiter.psmbrtyp
+          }
         }
       }
 
@@ -771,7 +774,7 @@ router.get("/psmbrcom", async (req, res) => {
   await psmbrcom
     .findAll({
       raw: true,
-      attributes: ["pscomuid","pscomcde", "pscomnme"],
+      attributes: ["pscomuid", "pscomcde", "pscomnme"],
       order: [["pscomcde", "ASC"]],
     })
     .then((carmke) => {
