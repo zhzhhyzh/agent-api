@@ -324,7 +324,7 @@ exports.create = async (req, res) => {
 
     let conversion_rate = await pscurrat.findOne({
       where: {
-        pscurcde: currency
+        pscurcde: psprdparRecord.psprdccr
       }, raw: true
     });
 
@@ -591,13 +591,12 @@ exports.update = async (req, res) => {
         ? parseInt(psprdparRecord.psprdten)
         : 0;
 
-
-    let conversion_rate = await pscurrat.findOne({
-      where: {
-        pscurcde: currency
-      }, raw: true
-    });
-
+        let conversion_rate = await pscurrat.findOne({
+          where: {
+            pscurcde: psprdparRecord.psprdccr
+          }, raw: true
+        });
+    
     // console.log(yearsToAdd, "years");
     // Update `psconmas` contract record
     const updatedContract = {
