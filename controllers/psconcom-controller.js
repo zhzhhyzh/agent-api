@@ -25,7 +25,7 @@ const returnError = require('../common/error');
 const returnSuccess = require('../common/success');
 const returnSuccessMessage = require('../common/successMessage');
 const common = require('../common/common');
-const { get_personal_sales, get_group_sales, getAllSuccessors,find_downline } = require("../common/member_common");
+const { get_personal_sales, get_group_sales, getAllSuccessors,find_downline,get_member_tag } = require("../common/member_common");
 const { psdsgcde } = require("../constant/fieldNames");
 const { where } = require("sequelize");
 
