@@ -25,7 +25,7 @@ const returnError = require('../common/error');
 const returnSuccess = require('../common/success');
 const returnSuccessMessage = require('../common/successMessage');
 const common = require('../common/common');
-const { get_personal_sales, get_group_sales, getAllSuccessors } = require("../common/member_common");
+const { get_personal_sales, get_group_sales, getAllSuccessors, get_member_tag } = require("../common/member_common");
 const { psdsgcde } = require("../constant/fieldNames");
 const { where } = require("sequelize");
 
@@ -253,6 +253,9 @@ exports.list_personal_com = async (req, res) => {
         obj.psmbrnme = member.psmbrnme
         let appl = await psagtapl.findOne({ where: { psaplref: member.psaplref }, raw: true })
         obj.psaplidn = appl.psaplidn
+
+        obj.user_tag = await get_member_tag(obj.psmbruid)
+        
         // let designation = await psdsgpar.findOne({ where: { psdsgcde: member.psmbrtyp }, raw: true })
         let com = await psconcom.findOne({
             where: {
@@ -437,8 +440,6 @@ exports.list_group_com = async (req, res) => {
         offset: from,
     });
 
-    console.log("HAHAHAHAH", rows)
-
 
     // if (!_.isEmpty(req.query.search)) {
     //     option = {
@@ -458,7 +459,10 @@ exports.list_group_com = async (req, res) => {
     for (var i = 0; i < rows.length; i++) {
         let obj = rows[i];
         let contract = await psconmas.findOne({ where: { psconuid: rows[i].psconuid }, raw: true })
+        
         let member = await psmbrprf.findOne({ where: { psmbruid: contract.psmbruid }, raw: true })
+        obj.user_tag = await get_member_tag(contract.psmbruid)
+
         obj.psmbrnme = member.psmbrnme
         obj.submission = contract.psconamt
         obj.commission_percentage = obj.pscompec
