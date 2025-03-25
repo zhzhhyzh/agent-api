@@ -162,7 +162,7 @@ exports.list = async (req, res) => {
     obj.pscontmd = await common.formatDate(obj.pscontmd, "-");
     obj.psconsbd = await common.formatDate(obj.psconsbd, "-");
     obj.psconlsd = await common.formatDate(obj.psconlsd, "-");
-    
+
     newRows.push(obj);
   }
 
@@ -592,13 +592,12 @@ exports.update = async (req, res) => {
         ? parseInt(psprdparRecord.psprdten)
         : 0;
 
-
-    let conversion_rate = await pscurrat.findOne({
-      where: {
-        pscurcde: psprdparRecord.psprdccr
-      }, raw: true
-    });
-
+        let conversion_rate = await pscurrat.findOne({
+          where: {
+            pscurcde: psprdparRecord.psprdccr
+          }, raw: true
+        });
+    
     // console.log(yearsToAdd, "years");
     // Update `psconmas` contract record
     const updatedContract = {
