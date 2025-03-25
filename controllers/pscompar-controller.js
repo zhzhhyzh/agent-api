@@ -71,7 +71,7 @@ exports.list = async (req, res) => {
             let spv = await psmbrprf.findOne({ where: { psmbruid: obj.pscomspv }, raw: true, attributes: ["psmbruid", "psmbrcom", "psmbrtyp"] })
             obj.pscomspvdsc = await mcommon.get_member_tag(spv)
             let name = await mcommon.get_display_name(obj.pscomspv)
-            obj.pscomspvdsc = obj.pscomspvdsc + name
+            obj.pscomspvdsc = obj.pscomspvdsc + " " + name
 
             newRows.push(obj)
 
@@ -194,7 +194,7 @@ exports.update = async (req, res) => {
 
     await pscompar.findOne({
         where: {
-            id: req.body.pscomuid
+            pscomuid: req.body.id
         }, raw: true, attributes: { exclude: ['createdAt', 'updatedAt', 'crtuser', 'mntuser'] }
     }).then(async item => {
         if (item) {
