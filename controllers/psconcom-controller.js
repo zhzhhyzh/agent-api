@@ -25,7 +25,7 @@ const returnError = require('../common/error');
 const returnSuccess = require('../common/success');
 const returnSuccessMessage = require('../common/successMessage');
 const common = require('../common/common');
-const { get_personal_sales, get_group_sales, getAllSuccessors } = require("../common/member_common");
+const { get_personal_sales, get_group_sales, getAllSuccessors, find_downline } = require("../common/member_common");
 const { psdsgcde } = require("../constant/fieldNames");
 const { where } = require("sequelize");
 
@@ -296,7 +296,7 @@ exports.list_personal_com = async (req, res) => {
                 }
             }
         }
-        obj.submission_personal = submission_personal
+        obj.submission_personal = submission_personal ? submission_personal : "0.00";
 
         obj.personal_total = await psconcom.sum('pscomamt', {
             where: {
@@ -348,27 +348,52 @@ exports.list_personal_com = async (req, res) => {
         // const sum2 = await get_group_sales(obj.psmbruid, new Date(obj.year, obj.month - 1, 1), new Date(obj.year, obj.month, 0), null, false)
         obj.submission_group = submission_group
 
-        let downlines = await getAllSuccessors(obj.psmbruid, {}, false, req.user.psusrtyp === "ADM")
+        // let downlines = await getAllSuccessors(obj.psmbruid, {}, false, req.user.psusrtyp === "ADM")
+        let group_sub_option = {};
+        if (obj.psmbruid != 1) {
+            let downlines = await find_downline(obj.psmbruid);
+            if (downlines && downlines.length > 0) {
+                group_sub_option.psmbruid = downlines;
+            }
+        }
+
+        group_submission = await psconmas.sum('psconamt', {
+            where: {
+                ...group_sub_option,
+                ...option
+            }, raw: true
+        })
+        group_submission = group_submission && !_.isNaN('' + parseFloat(group_submission)) ? parseFloat(group_submission) : "0.00";
+        obj.submission_group = group_submission;
+
         obj.override_total = await psconcom.sum('pscomamt', { where: { psmbruid: obj.psmbruid, pscomtyp: "O" }, raw: true })
 
         if (!obj.override_total) obj.override_total = "0.00"
-        obj.netcom = obj.personal_total + obj.override_total
-        let contracts = await psconmas.findAll({
+        obj.netcom = parseFloat(obj.personal_total) + parseFloat(obj.override_total)
+        // let contracts = await psconmas.findAll({
+        //     where: {
+        //         psmbruid: downlines.map(d => d.psmbruid),
+        //     }, raw: true
+        // })
+        // let commissions = await psconcom.findAll({
+        //     where: {
+        //         psconuid: contracts.map(c => c.psconuid), createdAt: {
+        //             [Sequelize.Op.between]: [
+        //                 getStartAndEndDate(obj.year, obj.month).startDate,
+        //                 getStartAndEndDate(obj.year, obj.month).endDate,
+        //             ],
+        //         },
+        //     }, raw: true
+        // })
+        // obj.comm_hold = await psconcmb.sum('pscomamt', { where: { pscomref: commissions.map(c => c.pscomref), pscomsts: 'P' }, raw: true })
+        obj.comm_hold = await psconcmb.sum('pscomamt', {
             where: {
-                psmbruid: downlines.map(d => d.psmbruid),
+                psmbruid: obj.psmbruid,
+                pscomsts: 'P'
             }, raw: true
-        })
-        let commissions = await psconcom.findAll({
-            where: {
-                psconuid: contracts.map(c => c.psconuid), createdAt: {
-                    [Sequelize.Op.between]: [
-                        getStartAndEndDate(obj.year, obj.month).startDate,
-                        getStartAndEndDate(obj.year, obj.month).endDate,
-                    ],
-                },
-            }, raw: true
-        })
-        obj.comm_hold = await psconcmb.sum('pscomamt', { where: { pscomref: commissions.map(c => c.pscomref), pscomsts: 'P' }, raw: true })
+        });
+        obj.comm_hold = !_.isNaN(parseFloat(obj.comm_hold)) ? parseFloat(obj.comm_hold) : 0
+
         if (obj.comm_hold == null) obj.comm_hold = 0
         obj.comm_pay = obj.netcom - obj.comm_hold
         obj.month = common.getMonthShortForm(obj.month)

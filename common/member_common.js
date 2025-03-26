@@ -721,6 +721,23 @@ function get_member_tag(member) {
   })
 }
 
+function find_downline(member) {
+  return new Promise(async (resolve, reject) => {
+
+    let downline_uids = [];
+    let downlines = await psmbrprf.findAll({
+      where: {
+        psaplrcb: member
+      }, raw: true, attributes: ['psmbruid']
+    })
+    for (var i = 0; i < downlines.length; i++) {
+      downline_uids.push(downlines[i].psmbruid);
+    }
+
+    return resolve(downline_uids);
+  })
+}
+
 module.exports = {
   member_current_tier,
   member_appointment,
@@ -737,5 +754,6 @@ module.exports = {
   get_member_details,
   get_member_contract_count,
   getHq,
-  get_member_tag
+  get_member_tag,
+  find_downline
 };
