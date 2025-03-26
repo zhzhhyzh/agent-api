@@ -290,7 +290,7 @@ exports.list_personal_com = async (req, res) => {
         for (var k = 0; k < pCom.length; k++) {
             if (!done2.find(d => d === pCom[k].psconuid)) {
 
-                let com = await psconmas.findOne({ where: { psconuid: pCom[k].psconuid }, raw: true })
+                let com = await psconmas.findOne({ where: { psconuid: pCom[k].psconuid, psconsts: 'R' }, raw: true })
                 if (com) {
                     submission_personal += parseFloat(com.psconamt)
                     done2.push(com.psconuid)
@@ -298,7 +298,7 @@ exports.list_personal_com = async (req, res) => {
             }
         }
         obj.submission_personal = submission_personal ? submission_personal : "0.00";
-        obj.user_tag = await get_member_tag(obj.psmbruid)
+        obj.user_tag = await get_member_tag(member)
 
         obj.personal_total = await psconcom.sum('pscomamt', {
             where: {
@@ -351,11 +351,25 @@ exports.list_personal_com = async (req, res) => {
         obj.submission_group = submission_group
 
         // let downlines = await getAllSuccessors(obj.psmbruid, {}, false, req.user.psusrtyp === "ADM")
-        let group_sub_option = {};
+        let group_sub_option = {
+            psconsts: 'R'
+        };
         if (obj.psmbruid != 1) {
             let downlines = await find_downline(obj.psmbruid);
             if (downlines && downlines.length > 0) {
-                group_sub_option.psmbruid = downlines;
+                let contract_uids = [];
+                for (var k = 0; k < downlines.length; k++) {
+                    let obj = downlines[k]
+                    let contract = await psconmas.findOne({
+                        where: {
+                            psmbruid: obj,
+                            psconsts: 'R'
+                        }, raw: true, attributes: ['psconuid']
+                    });
+                    if (contract) contract_uids.push(contract.psconuid);
+                }
+                group_sub_option.psconuid = contract_uids;
+                // group_sub_option.psmbruid = downlines;
             }
         }
 
@@ -464,7 +478,7 @@ exports.list_group_com = async (req, res) => {
         offset: from,
     });
 
-    console.log("HAHAHAHAH", rows)
+    // console.log("HAHAHAHAH", rows)
 
 
     // if (!_.isEmpty(req.query.search)) {
