@@ -442,6 +442,12 @@ exports.findOne = async (req, res) => {
             obj.psadradsh = "";
           }
 
+          if(!_.isEmpty(obj.psaplrcb )){
+            let gencode = await member_common.get_display_name(obj.psaplrcb)
+            if(gencode!="" && !_.isEmpty(gencode)){
+              obj.psaplrcbdsc = gencode ? gencode : '';
+            }
+          }
           // if (!_.isEmpty(mbr.psmbrtad)) {
           let date = await common.formatDate(mbr.psmbrtad, "-");
           mbr.psmbrtad = date;
@@ -468,13 +474,17 @@ exports.findOne = async (req, res) => {
                 raw: true,
               });
               if (member) {
-                recruited_by = `${member.psmbruid} (${member.psmbrnme}) ${member.psmbrtyp}`;
-                let dsg = await psdsgpar.findOne({
-                  where: { psdsgcde: member.psmbrtyp },
-                  raw: true,
-                });
-                if (dsg)
-                  recruited_by = `${member.psmbruid} (${member.psmbrnme}) ${dsg.psdsgdsc}`;
+                // recruited_by = `${member.psmbruid} (${member.psmbrnme}) ${member.psmbrtyp}`;
+                // let dsg = await psdsgpar.findOne({
+                //   where: { psdsgcde: member.psmbrtyp },
+                //   raw: true,
+                // });
+                // if (dsg)
+                //   recruited_by = `${member.psmbruid} (${member.psmbrnme}) ${dsg.psdsgdsc}`;
+                let thisname = await member_common.get_display_name(recruited_by)
+                if(thisname && thisname!= ""){
+                  recruited_by = `${recruited_by} - ${thisname}`
+                }
               }
             }
           }
