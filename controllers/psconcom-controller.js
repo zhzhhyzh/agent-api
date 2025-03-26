@@ -25,7 +25,7 @@ const returnError = require('../common/error');
 const returnSuccess = require('../common/success');
 const returnSuccessMessage = require('../common/successMessage');
 const common = require('../common/common');
-const { get_personal_sales, get_group_sales, getAllSuccessors, find_downline } = require("../common/member_common");
+const { get_personal_sales, get_group_sales, getAllSuccessors, find_downline, get_member_tag } = require("../common/member_common");
 const { psdsgcde } = require("../constant/fieldNames");
 const { where } = require("sequelize");
 
@@ -147,6 +147,7 @@ exports.list = async (req, res) => {
         if (transaction) {
             obj.pstrxdat = await common.formatDate(transaction.pstrxdat, "-")
         }
+        obj.user_tag = await get_member_tag(obj.psmbruid)
 
         obj.pscomamt = await common.formatDecimal(parseFloat(obj.pscomamt))
         newRows.push(obj);
@@ -252,7 +253,7 @@ exports.list_personal_com = async (req, res) => {
         let member = await psmbrprf.findOne({ where: { psmbruid: rows[i].psmbruid }, raw: true })
         obj.psmbrnme = member.psmbrnme
         let appl = await psagtapl.findOne({ where: { psaplref: member.psaplref }, raw: true })
-        obj.psaplidn = appl.psaplidn
+        obj.psaplidn = appl?.psaplidn
         // let designation = await psdsgpar.findOne({ where: { psdsgcde: member.psmbrtyp }, raw: true })
         let com = await psconcom.findOne({
             where: {
@@ -297,6 +298,7 @@ exports.list_personal_com = async (req, res) => {
             }
         }
         obj.submission_personal = submission_personal ? submission_personal : "0.00";
+        obj.user_tag = await get_member_tag(obj.psmbruid)
 
         obj.personal_total = await psconcom.sum('pscomamt', {
             where: {
@@ -334,9 +336,10 @@ exports.list_personal_com = async (req, res) => {
         let submission_group = 0
 
         let done = []
+        let group_con_uid = [];
         for (var k = 0; k < groupCom.length; k++) {
             if (!done.find(d => d === groupCom[k].psconuid)) {
-
+                group_con_uid.push(groupCom[k].psconuid);
                 let com = await psconmas.findOne({ where: { psconuid: groupCom[k].psconuid }, raw: true })
                 if (com) {
                     submission_group += parseFloat(com.psconamt)
@@ -344,7 +347,6 @@ exports.list_personal_com = async (req, res) => {
                 }
             }
         }
-
         // const sum2 = await get_group_sales(obj.psmbruid, new Date(obj.year, obj.month - 1, 1), new Date(obj.year, obj.month, 0), null, false)
         obj.submission_group = submission_group
 
@@ -482,6 +484,8 @@ exports.list_group_com = async (req, res) => {
     let newRows = [];
     for (var i = 0; i < rows.length; i++) {
         let obj = rows[i];
+        obj.user_tag = await get_member_tag(obj.psmbruid)
+
         let contract = await psconmas.findOne({ where: { psconuid: rows[i].psconuid }, raw: true })
         let member = await psmbrprf.findOne({ where: { psmbruid: contract.psmbruid }, raw: true })
         obj.psmbrnme = member.psmbrnme
