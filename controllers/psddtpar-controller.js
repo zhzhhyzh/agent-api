@@ -168,7 +168,7 @@ exports.update = async (req, res) => {
         if (deal_date_par.psddtvl2 != deal_date2) option.psddtvl2 = deal_date2;
 
         await psddtpar.update(option,{where:{id:id}}).then(async () => {
-            common.writeMntLog('psddtpar', found, await psddtpar.findByPk(deal_date_par.id, { raw: true }), deal_date_par.psddtmnt + "-" + deal_date_par.psddtyer, 'C', req.user.psusrunm, "Deal Date Parameter");
+            common.writeMntLog('psddtpar', deal_date_par, await psddtpar.findByPk(deal_date_par.id, { raw: true }), deal_date_par.psddtmnt + "-" + deal_date_par.psddtyer, 'C', req.user.psusrunm, "Deal Date Parameter");
             return returnSuccessMessage(req, 200, "RECORDUPDATED", res);
         }).catch(err => {
             console.log("Error Updating Deal Date Parameter", err);
