@@ -32,7 +32,7 @@ const general = require("../common/general");
 const notification_common = require("../common/notification_common");
 // const file_common = require("../common/file_common");
 // const order_common = require("../common/order_common");
-// const member_common = require("../common/member_common");
+const Mcommon = require("../common/member_common");
 // const wallet_common = require("../common/wallet_common");
 
 // Input Validation
@@ -253,6 +253,11 @@ exports.findOne = async (req, res) => {
               obj.psaplsts
             );
             obj.psaplstsdsc = gencode.prgedesc ? gencode.prgedesc : "";
+          }
+          if (!_.isEmpty(obj.psaplrcb)) {
+            let gencode = await  Mcommon.get_display_name(
+              obj.psaplrcb            );
+            obj.psaplrcbdsc = gencode ? gencode : "";
           }
 
           let psmbrbnkobj = await psmbrbnk.findOne({
