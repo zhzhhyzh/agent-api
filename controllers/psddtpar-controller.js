@@ -40,8 +40,8 @@ exports.list = async (req, res) => {
         let obj = rows[i];
 
         obj.processing_month = _.padStart(obj.psddtmnt, 2, '0') + "/" + obj.psddtyer;
-        obj.closing_date1 = await common.formatDate(obj.psddtvl1);
-        obj.closing_date2 = await common.formatDate(obj.psddtvl2);
+        obj.closing_date1 = await common.formatDate(obj.psddtvl1,'-');
+        obj.closing_date2 = await common.formatDate(obj.psddtvl2,'-');
 
         let today = new Date();
         let this_month = new Date();
@@ -167,8 +167,8 @@ exports.update = async (req, res) => {
         if (deal_date_par.psddtvl1 != deal_date1) option.psddtvl1 = deal_date1;
         if (deal_date_par.psddtvl2 != deal_date2) option.psddtvl2 = deal_date2;
 
-        await psddtpar.update(option).then(async () => {
-            common.writeMntLog('psddtpar', found, await psddtpar.findByPk(deal_date_par.id, { raw: true }), deal_date_par.psddtmnt + "-" + deal_date_par.psddtyer, 'C', req.user.psusrunm, "Deal Date Parameter");
+        await psddtpar.update(option,{where:{id:id}}).then(async () => {
+            common.writeMntLog('psddtpar', deal_date_par, await psddtpar.findByPk(deal_date_par.id, { raw: true }), deal_date_par.psddtmnt + "-" + deal_date_par.psddtyer, 'C', req.user.psusrunm, "Deal Date Parameter");
             return returnSuccessMessage(req, 200, "RECORDUPDATED", res);
         }).catch(err => {
             console.log("Error Updating Deal Date Parameter", err);
