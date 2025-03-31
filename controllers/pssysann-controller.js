@@ -261,7 +261,7 @@ exports.update = async (req, res) => {
 
 
                         try {
-                            await file_common.remove_document(doc.psdocnme)
+                            await file_common.remove_document(data.psannimg)
                             await file_common.upload_document_cloud(req.body.psdocnme, 9)
                         } catch (err) {
                             await t.rollback();
