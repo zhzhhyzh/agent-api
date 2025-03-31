@@ -261,7 +261,7 @@ exports.update = async (req, res) => {
 
 
                         try {
-                            await file_common.remove_document(doc.psdocnme)
+                            await file_common.remove_document(data.psannimg)
                             await file_common.upload_document_cloud(req.body.psdocnme, 9)
                         } catch (err) {
                             await t.rollback();
@@ -342,7 +342,7 @@ exports.delete = async (req, res) => {
                     //     fs.unlinkSync(genConfig.announcementImagePath + anncde.psannimg);
                     // }
                     try {
-                        await file_common.remove_document(doc.psdocnme)
+                        await file_common.remove_document(anncde.psannimg)
                     } catch (err) {
                         await t.rollback();
                         console.log(err);
