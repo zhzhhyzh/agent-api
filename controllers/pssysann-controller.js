@@ -113,9 +113,9 @@ exports.detail = async (req, res) => {
             //         anncde.originalName = docmas.psdoconm;
             //     }
             // }
-            data.document_link = await file_common.retrieve_document_cloud(data.psdocnme)
+            data.document_link = await file_common.retrieve_document_cloud(anncde.psdocnme)
             data.originalName = await common.retrieveOriginalFilename(
-              data.psdocnme
+                data.psdocnme
             );
             return returnSuccess(200, anncde, res);
         } else return returnError(req, 500, "NORECORDFOUND", res);
@@ -160,21 +160,29 @@ exports.create = async (req, res) => {
                 let created = data.get({ plain: true });
                 let errorFlag = false;
                 if (created.psannimg != "") {
-                    //Add Image
-                    await common
-                        .writeImage(
-                            genConfig.documentTempPath,
-                            genConfig.announcementImagePath,
-                            created.psannimg,
-                            // uuidv4(),
-                            req.user.psusrunm,
-                            16,
-                            t
-                        )
-                        .catch(async (err) => {
-                            console.log("Write Image Error: ", err);
-                            errorFlag = true;
-                        });
+                    // //Add Image
+                    // await common
+                    //     .writeImage(
+                    //         genConfig.documentTempPath,
+                    //         genConfig.announcementImagePath,
+                    //         created.psannimg,
+                    //         // uuidv4(),
+                    //         req.user.psusrunm,
+                    //         16,
+                    //         t
+                    //     )
+                    //     .catch(async (err) => {
+                    //         console.log("Write Image Error: ", err);
+                    //         errorFlag = true;
+                    //     });
+                    try{
+
+                        await file_common.upload_document_cloud(req.body.psdocnme, 9)
+                    }catch(err){
+                        console.log("Write Image Error: ", err);
+                                errorFlag = true;
+                    }
+
                 }
                 if (errorFlag) {
                     await t.rollback();
@@ -250,10 +258,20 @@ exports.update = async (req, res) => {
                 let errorFlag = false;
                 if (change_img) {
                     if (data.psannimg != "") {
-                        // Remove Old Image
-                        if (fs.existsSync(genConfig.announcementImagePath + data.psannimg)) {
-                            fs.unlinkSync(genConfig.announcementImagePath + data.psannimg);
+
+
+                        try {
+                            await file_common.remove_document(doc.psdocnme)
+                            await file_common.upload_document_cloud(req.body.psdocnme, 9)
+                        } catch (err) {
+                            await t.rollback();
+                            console.log(err);
+                            return returnError(req, 500, "UNEXPECTEDERROR", res);
                         }
+                        // // Remove Old Image
+                        // if (fs.existsSync(genConfig.announcementImagePath + data.psannimg)) {
+                        //     fs.unlinkSync(genConfig.announcementImagePath + data.psannimg);
+                        // }
 
                         //Remove old image from psdocmas
                         await psdocmas.destroy({
@@ -320,8 +338,15 @@ exports.delete = async (req, res) => {
             }).then(async () => {
                 if (anncde.psannimg != "") {
                     // Remove Old Image
-                    if (fs.existsSync(genConfig.announcementImagePath + anncde.psannimg)) {
-                        fs.unlinkSync(genConfig.announcementImagePath + anncde.psannimg);
+                    // if (fs.existsSync(genConfig.announcementImagePath + anncde.psannimg)) {
+                    //     fs.unlinkSync(genConfig.announcementImagePath + anncde.psannimg);
+                    // }
+                    try {
+                        await file_common.remove_document(doc.psdocnme)
+                    } catch (err) {
+                        await t.rollback();
+                        console.log(err);
+                        return returnError(req, 500, "UNEXPECTEDERROR", res);
                     }
 
                     //Remove old image from psdocmas

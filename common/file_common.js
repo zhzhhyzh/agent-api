@@ -244,6 +244,9 @@ function cloud_path_mapping(file_type) {
       case 8:
         folder_name = "customers/";
         break;
+      case 9:
+        folder_name = "misc/";
+        break;
     }
 
     return resolve(folder_name);
