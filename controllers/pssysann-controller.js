@@ -101,18 +101,22 @@ exports.detail = async (req, res) => {
                 anncde.psannnotdsc = description.prgedesc && !_.isEmpty(description.prgedesc) ? description.prgedesc : '';
             }
 
-            //Get original File Name
-            if(anncde.psannimg != ""){
-                let docmas = await psdocmas.findOne({
-                    where: {
-                        psdocfnm: anncde.psannimg
-                    }, raw: true,
-                    attributes: ["psdoconm"]
-                })
-                if(docmas){
-                    anncde.originalName = docmas.psdoconm;
-                }
-            }
+            // //Get original File Name
+            // if(anncde.psannimg != ""){
+            //     let docmas = await psdocmas.findOne({
+            //         where: {
+            //             psdocfnm: anncde.psannimg
+            //         }, raw: true,
+            //         attributes: ["psdoconm"]
+            //     })
+            //     if(docmas){
+            //         anncde.originalName = docmas.psdoconm;
+            //     }
+            // }
+            data.document_link = await file_common.retrieve_document_cloud(data.psdocnme)
+            data.originalName = await common.retrieveOriginalFilename(
+              data.psdocnme
+            );
             return returnSuccess(200, anncde, res);
         } else return returnError(req, 500, "NORECORDFOUND", res);
     }).catch(err => {
