@@ -442,10 +442,10 @@ exports.findOne = async (req, res) => {
             obj.psadradsh = "";
           }
 
-          if(!_.isEmpty(obj.psaplrcb )){
-            let gencode = await member_common.get_display_name(obj.psaplrcb)
+          if(!_.isEmpty(application.psaplrcb )){
+            let gencode = await member_common.get_display_name(application.psaplrcb)
             if(gencode!="" && !_.isEmpty(gencode)){
-              obj.psaplrcbdsc = gencode ? gencode : '';
+              application.psaplrcbdsc = gencode ? gencode : '';
             }
           }
           // if (!_.isEmpty(mbr.psmbrtad)) {
