@@ -342,7 +342,7 @@ exports.delete = async (req, res) => {
                     //     fs.unlinkSync(genConfig.announcementImagePath + anncde.psannimg);
                     // }
                     try {
-                        await file_common.remove_document(doc.psdocnme)
+                        await file_common.remove_document(anncde.psannimg)
                     } catch (err) {
                         await t.rollback();
                         console.log(err);
