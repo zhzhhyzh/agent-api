@@ -176,7 +176,7 @@ exports.update = async (req, res) => {
 
     await pscurrat.findOne({
         where: {
-            id: req.body.pscurcde
+            pscurcde: req.body.pscurcde
         }, raw: true, attributes: { exclude: ['createdAt', 'updatedAt', 'crtuser', 'mntuser'] }
     }).then(async item => {
         if (item) {

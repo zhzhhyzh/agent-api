@@ -442,11 +442,9 @@ exports.findOne = async (req, res) => {
             obj.psadradsh = "";
           }
 
-          if(!_.isEmpty(application.psaplrcb )){
-            let gencode = await member_common.get_display_name(application.psaplrcb)
-            if(gencode!="" && !_.isEmpty(gencode)){
-              application.psaplrcbdsc = gencode ? gencode : '';
-            }
+          if (!_.isEmpty(application.psaplrcb)) {
+            let spv = await psmbrprf.findOne({ where: { psmbruid: application.psaplrcb }, raw: true, attributes: ["psmbruid", "psmbrcom", "psmbrtyp"] })
+            application.psaplrcbdsc = await member_common.get_member_tag(spv)
           }
           // if (!_.isEmpty(mbr.psmbrtad)) {
           let date = await common.formatDate(mbr.psmbrtad, "-");
@@ -482,7 +480,7 @@ exports.findOne = async (req, res) => {
                 // if (dsg)
                 //   recruited_by = `${member.psmbruid} (${member.psmbrnme}) ${dsg.psdsgdsc}`;
                 let thisname = await member_common.get_display_name(recruited_by)
-                if(thisname && thisname!= ""){
+                if (thisname && thisname != "") {
                   recruited_by = `${recruited_by} - ${thisname}`
                 }
               }

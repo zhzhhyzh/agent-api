@@ -254,12 +254,13 @@ exports.findOne = async (req, res) => {
             );
             obj.psaplstsdsc = gencode.prgedesc ? gencode.prgedesc : "";
           }
-          if (!_.isEmpty(obj.psaplrcb)) {
-            let gencode = await  Mcommon.get_display_name(
-              obj.psaplrcb            );
-            obj.psaplrcbdsc = gencode ? gencode : "";
-          }
 
+
+          if (!_.isEmpty(obj.psaplrcb)) {
+            let spv = await psmbrprf.findOne({ where: { psmbruid: obj.psaplrcb }, raw: true, attributes: ["psmbruid", "psmbrcom", "psmbrtyp"] })
+            obj.psaplrcbdsc = await Mcommon.get_member_tag(spv)
+
+          }
           let psmbrbnkobj = await psmbrbnk.findOne({
             where: { psaplref: id },
             raw: true,
@@ -1107,7 +1108,7 @@ exports.upload_document = async (req, res) => {
       let created = createdDoc.get({ plain: true });
 
       try {
-        await upload_document_cloud(req.body.psdocnme,6)
+        await upload_document_cloud(req.body.psdocnme, 6)
 
       } catch (err) {
         await t.rollback();
@@ -1267,10 +1268,10 @@ exports.update_document = async (req, res) => {
           })
           .then(async () => {
             if (doc.psdocnme !== req.body.psdocnme) {
-              
+
               try {
                 await remove_document(doc.psdocnme)
-                await upload_document_cloud(req.body.psdocnme,6)
+                await upload_document_cloud(req.body.psdocnme, 6)
               } catch (err) {
                 await t.rollback();
                 console.log(err);
