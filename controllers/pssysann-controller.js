@@ -113,9 +113,9 @@ exports.detail = async (req, res) => {
             //         anncde.originalName = docmas.psdoconm;
             //     }
             // }
-            data.document_link = await file_common.retrieve_document_cloud(anncde.psdocnme)
-            data.originalName = await common.retrieveOriginalFilename(
-                data.psdocnme
+            anncde.document_link = await file_common.retrieve_document_cloud(anncde.psdocnme)
+            anncde.originalName = await common.retrieveOriginalFilename(
+                anncde.psdocnme
             );
             return returnSuccess(200, anncde, res);
         } else return returnError(req, 500, "NORECORDFOUND", res);
